@@ -1,103 +1,70 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MY FARM - You Drive!</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;touch-action:none}body{background:#222;overflow:hidden}
-.top{background:#2E7D00;color:#fff;padding:8px;display:flex;justify-content:space-between;font-size:13px;font-weight:900}
-.top span{background:#FFC400;color:#000;padding:4px 8px;border-radius:20px}
-#game{position:relative;width:100%;height:52vh;background:#7ED321;overflow:hidden;border:3px solid #fff}
-.farm{position:absolute;left:0;top:0;width:42%;height:45%;background:#C6F16D;border:3px solid #fff;border-radius:10px;padding:6px;font-size:12px;font-weight:900}
-.market{position:absolute;right:0;top:0;width:42%;height:45%;background:#FFE082;border:3px solid #fff;border-radius:10px;padding:6px;font-size:12px;font-weight:900;cursor:pointer}
-.shop{position:absolute;left:0;bottom:0;width:42%;height:35%;background:#BBDEFB;border:3px solid #fff;border-radius:10px;padding:6px;font-size:12px;font-weight:900}
-.pond{position:absolute;right:0;bottom:0;width:42%;height:35%;background:#4FC3F7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px}
-.road{position:absolute;left:0;right:0;top:46%;height:18%;background:#555;border-top:3px dashed yellow;border-bottom:3px dashed yellow}
-#player{position:absolute;font-size:34px;z-index:10;transition:all .15s}
-#car{position:absolute;font-size:44px;z-index:9;transition:all .15s}
-.animal{position:absolute;font-size:26px}
-.controls{background:#111;padding:10px;text-align:center}
-.pad{display:grid;grid-template-columns:60px 60px 60px;gap:8px;justify-content:center}
-.pad button{width:60px;height:55px;font-size:24px;border:0;border-radius:14px;background:#fff;font-weight:900}
-.pad button:active{background:#FFC400}
-.action{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.action button{padding:12px 14px;border:0;border-radius:12px;background:#FF8A00;color:#fff;font-weight:900}
-.action button.green{background:#2E7D00}.action button.blue{background:#0B1DFF}.action button.red{background:#E91E63}
-#msg{background:#fff;margin:8px;border-radius:10px;padding:10px;text-align:center;font-weight:700;font-size:13px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
-.modal>div{background:#fff;width:100%;max-width:400px;border-radius:16px;padding:18px;text-align:center}
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BD PLAY STORE - Vice City Games</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f1f1f1}
+.header{background:#fff;padding:12px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.logo{font-size:22px;font-weight:900;color:#01875f} .logo span{color:#000}
+.search{flex:1;background:#eee;border-radius:30px;padding:10px 14px;display:flex;gap:8px}
+.search input{border:0;background:transparent;outline:none;width:100%;font-size:14px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#fff;white-space:nowrap}
+.cats button{border:1px solid #ddd;background:#fff;padding:8px 16px;border-radius:20px;font-weight:700}
+.cats button.active{background:#01875f;color:#fff;border-color:#01875f}
+.banner{background:linear-gradient(90deg,#0A3D00,#2E7D00);color:#fff;margin:12px;border-radius:16px;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.banner h2{font-size:20px} .banner p{font-size:13px;opacity:.9;margin:6px 0}
+.banner button{background:#FFC400;border:0;padding:10px 18px;border-radius:20px;font-weight:900}
+.sec{padding:4px 12px 12px} .sec h3{margin:8px 0;font-size:16px}
+.game{background:#fff;border-radius:14px;padding:12px;display:flex;gap:12px;margin-bottom:10px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.game img{width:70px;height:70px;border-radius:16px;object-fit:cover;font-size:40px;display:flex;align-items:center;justify-content:center}
+.game .info{flex:1} .game .info b{font-size:15px} .game .info p{font-size:12px;color:#666;margin:3px 0} .stars{color:#FFA000;font-size:12px}
+.install{background:#01875f;color:#fff;border:0;padding:8px 18px;border-radius:20px;font-weight:900;height:36px;align-self:center}
+.install.done{background:#ddd;color:#333}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-end;justify-content:center;z-index:99}
+.modal>div{background:#fff;width:100%;max-width:500px;border-radius:20px 20px 0 0;padding:18px;max-height:85vh;overflow:auto}
+.shots{display:flex;gap:8px;overflow-x:auto;margin:10px 0} .shots div{min-width:120px;height:180px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:40px}
+.feat{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0} .feat span{background:#E8F5E9;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.bar{height:8px;background:#eee;border-radius:10px;overflow:hidden;margin:8px 0} .bar i{display:block;height:100%;background:#01875f;width:0%;transition:width .3s}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #eee;font-size:12px;font-weight:700}
+.bottom div{text-align:center} .bottom .on{color:#01875f}
 </style></head><body>
-<div class="top"><span>🌾 MY FARM</span><span>💰 ৳ <span id="money">500</span></span><span>🥚 <span id="eggs">0</span></span><span id="mode">🚶 হাঁটতেছো</span></div>
+<div class="header"><div class="logo">▶️ BD <span>Play</span></div><div class="search">🔍 <input id="searchInput" placeholder="Vice City, Police, Bangladesh..." oninput="searchGame(this.value)"></div><div>👮‍♂️</div></div>
 
-<div id="game">
-<div class="farm">🏡 খামার<br><span style="font-weight:400">মুরগি 🐔 হাঁস 🦆 গরু 🐄</span><div class="animal" style="left:10px;top:40px">🐔</div><div class="animal" style="left:50px;top:70px">🦆</div><div class="animal" style="left:90px;top:40px">🐄</div></div>
-<div class="market" onclick="tryMarket()">🛒 বাজার<br><span style="font-weight:400">গাড়ি নিয়ে এখানে আসো!</span><div style="font-size:28px">🧑‍🌾🍅🧅🍟🧃</div></div>
-<div class="road"></div>
-<div class="shop">🏪 আমার দোকান<br><span style="font-weight:400">এখানে বিক্রি করো</span><div style="font-size:24px">🥚🥛</div></div>
-<div class="pond">🦆💦</div>
-<div id="car">🚙</div>
-<div id="player">🧑‍🌾</div>
-</div>
+<div class="cats"><button class="active" onclick="filterCat('all',this)">সব</button><button onclick="filterCat('vice',this)">Vice City</button><button onclick="filterCat('police',this)">Police</button><button onclick="filterCat('open',this)">Open World</button><button onclick="filterCat('bangla',this)">বাংলাদেশ</button></div>
 
-<div id="msg">🧑‍🌾 তুমি খামারে আছো। গাড়ির কাছে যাও → গাড়িতে ওঠো → গাড়ি চালায় বাজারে যাও!</div>
+<div class="banner"><div><h2>🇧🇩 BANGLADESH VICE CITY</h2><p>পুলিশ অফিসার হও • বর্ডারে পাসপোর্ট চেক করো • বন্দুক কেনো • লেভেল আপ!</p><p>⭐ 4.9 • 10M+ ডাউনলোড • 250 MB</p></div><button onclick="openGame(0)">INSTALL ▶️</button></div>
 
-<div class="controls">
-<div class="pad">
-<div></div><button onclick="move(0,-1)">⬆️</button><div></div>
-<button onclick="move(-1,0)">⬅️</button><button onclick="move(0,1)">⬇️</button><button onclick="move(1,0)">➡️</button>
-</div>
-<div class="action">
-<button class="green" id="enterBtn" onclick="enterCar()">🚗 গাড়িতে ওঠো</button>
-<button class="red" id="exitBtn" onclick="exitCar()" style="display:none">⬇️ গাড়ি থেকে নামো</button>
-<button class="blue" onclick="collect()">🥚 ডিম নাও</button>
-<button onclick="tryMarket()">🛒 বাজার দেখো</button>
-</div>
-</div>
+<div class="sec"><h3>🔥 তোমার জন্য Vice City গেম</h3><div id="list"></div></div>
 
-<div class="modal" id="marketModal"><div>
-<h2>🛒 বাজার - রহিমের দোকান</h2><p style="margin:8px 0">দোকানদার: "আসেন ভাই! টমেটো <b>৳<span id="price">50</span></b>!"</p>
-<button style="width:100%;padding:12px;border:0;border-radius:10px;background:#FF8A00;color:#fff;font-weight:900;margin:4px" onclick="haggle()">💬 "ভাই ৩০ টাকা দিবো!" - দাম কমাও</button>
-<button style="width:100%;padding:12px;border:0;border-radius:10px;background:#2E7D00;color:#fff;font-weight:900;margin:4px" onclick="buyItem()">✅ এই দামে কিনো (৳<span id="price2">50</span>)</button>
-<button style="width:100%;padding:12px;border:0;border-radius:10px;background:#ddd;font-weight:900;margin:4px" onclick="closeMarket()">❌ বাজার থেকে বের হও</button>
-<p style="font-size:12px;color:#888;margin-top:8px">গাড়ি দিয়ে আসছো বলে দোকানদার খুশি!</p>
-</div></div>
+<div class="modal" id="detail"><div id="detailBox"></div></div>
+
+<div style="height:70px"></div>
+<div class="bottom"><div class="on">🎮<br>Games</div><div>🔍<br>Search</div><div>📚<br>My Apps</div><div>👤<br>Profile</div></div>
 
 <script>
-let px=30, py=150, cx=120, cy=210, inCar=false, money=500, eggs=0, price=50;
-function render(){
- let p=document.getElementById('player'), c=document.getElementById('car');
- if(inCar){ c.style.left=cx+'px'; c.style.top=cy+'px'; p.style.left=(cx+8)+'px'; p.style.top=(cy-5)+'px'; p.innerText=''; c.innerText='🚙🧑‍🌾'; }
- else { p.style.left=px+'px'; p.style.top=py+'px'; p.innerText='🧑‍🌾'; c.style.left=cx+'px'; c.style.top=cy+'px'; c.innerText='🚙'; }
- document.getElementById('money').innerText=money; document.getElementById('eggs').innerText=eggs;
+let games=[
+ {id:0,icon:'🇧🇩',color:'#2E7D00',name:'Bangladesh Vice City',dev:'BD Games Studio',star:'4.9',dl:'10M+',size:'250 MB',cat:'vice bangla police',desc:'তুমি পুলিশ অফিসার! ঢাকা শহরে গাড়ি চালাও, বর্ডারে পাসপোর্ট চেক করো, চোর ধরো, সংসদ ভবন দেখো।',feats:['👮‍♂️ পুলিশ ক্যারেক্টার','🚓 পুলিশ গাড়ি','🏛️ সংসদ ভবন','🛂 বর্ডার মিশন','🔫 বন্দুকের দোকান','🏠 নিজের বাড়ি','📝 রিপোর্ট মিশন'],shots:['👮‍♂️','#2E7D00','🚓','#333','🏛️','#FFE082','🛂','#BBDEFB']},
+ {id:1,icon:'🚓',color:'#0B1DFF',name:'Police Vice City - Dhaka',dev:'Police Games BD',star:'4.7',dl:'5M+',size:'180 MB',cat:'police vice',desc:'ঢাকা পুলিশের গল্প। ট্রাফিক সামলাও, চোর ধাওয়া করো, সাইরেন বাজাও!',feats:['🚓 পুলিশ গাড়ি','🚨 সাইরেন','🚦 ট্রাফিক','🏃 চোর ধাওয়া'],shots:['🚓','#0B1DFF','🚨','#FFCDD2','🏃','#FFF9C4']},
+ {id:2,icon:'🏙️',color:'#FF8A00',name:'Dhaka Open World City',dev:'Open World Lab',star:'4.6',dl:'1M+',size:'320 MB',cat:'open bangla',desc:'পুরা ঢাকা শহর ঘুরো — গুলশান, মিরপুর, উত্তরা, সংসদ, বাজার। বড় বড় বাড়ি, রাস্তা, বাস-ট্রাক!',feats:['🏙️ বড় শহর','🚌 বাস-ট্রাক','🏠 অনেক বাড়ি','🛒 বাজার'],shots:['🏙️','#FF8A00','🚌','#FFE082','🏠','#C8E6C9']},
+ {id:3,icon:'🛂',color:'#E91E63',name:'Border Police Simulator',dev:'Border Studio',star:'4.8',dl:'2M+',size:'150 MB',cat:'police vice',desc:'বর্ডারে গেট খোলো, পাসপোর্ট চেক করো, YES হলে ছাড়ো, NO হলে জেল / জরিমানা!',feats:['🛂 পাসপোর্ট চেক','🔒 জেলখানা','💰 জরিমানা','🚚 ট্রাক চেক'],shots:['🛂','#E91E63','🔒','#333','💰','#FFC400']},
+ {id:4,icon:'🔫',color:'#333',name:'Gun Shop Tycoon BD',dev:'BD Tycoon',star:'4.5',dl:'500K+',size:'95 MB',cat:'open',desc:'বন্দুকের দোকান চালাও, দামাদামি করে বন্দুক কেনো-বেচো, পুলিশকে সাপ্লাই দাও!',feats:['🔫 বন্দুক','💬 দামাদামি','🏪 দোকান'],shots:['🔫','#333','🏪','#BBDEFB']},
+];
+function renderList(arr){ document.getElementById('list').innerHTML=arr.map(g=>`
+ <div class="game" onclick="openGame(${g.id})"><div style="width:70px;height:70px;border-radius:16px;background:${g.color};font-size:38px;display:flex;align-items:center;justify-content:center">${g.icon}</div>
+ <div class="info"><b>${g.name}</b><p>${g.dev}</p><p><span class="stars">⭐ ${g.star}</span> • ${g.dl} • ${g.size}</p></div>
+ <button class="install" onclick="event.stopPropagation();install(this,${g.id})">INSTALL</button></div>`).join(''); }
+renderList(games);
+function searchGame(v){ let q=v.toLowerCase(); renderList(games.filter(g=>g.name.toLowerCase().includes(q)||g.cat.includes(q))); }
+function filterCat(c,btn){ document.querySelectorAll('.cats button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); if(c=='all') renderList(games); else renderList(games.filter(g=>g.cat.includes(c))); }
+function openGame(id){ let g=games.find(x=>x.id==id); let shots=''; for(let i=0;i<g.shots.length;i+=2){ shots+=`<div style="background:${g.shots[i+1]}">${g.shots[i]}</div>`; }
+ document.getElementById('detailBox').innerHTML=`
+ <div style="display:flex;gap:12px"><div style="width:80px;height:80px;border-radius:18px;background:${g.color};font-size:45px;display:flex;align-items:center;justify-content:center">${g.icon}</div><div><h2>${g.name}</h2><p style="color:#01875f;font-weight:700">${g.dev}</p><p>⭐ ${g.star} • ${g.dl} ডাউনলোড • ${g.size}</p></div></div>
+ <div class="shots">${shots}</div>
+ <p style="font-size:14px;line-height:1.5">${g.desc}</p>
+ <h3 style="margin:10px 0 4px">✨ এই গেমে কি কি আছে</h3><div class="feat">${g.feats.map(f=>`<span>${f}</span>`).join('')}</div>
+ <div id="prog" style="display:none"><p id="progText">Downloading... 0%</p><div class="bar"><i id="barFill"></i></div></div>
+ <button class="install" style="width:100%;padding:14px;font-size:16px;margin-top:10px" onclick="startDownload(this)">⬇️ INSTALL - ${g.size}</button>
+ <button style="width:100%;padding:12px;border:0;background:#eee;border-radius:20px;font-weight:900;margin-top:8px" onclick="closeDetail()">❌ বন্ধ করো</button>`;
+ document.getElementById('detail').style.display='flex';
 }
-render();
-function move(dx,dy){
- let step=inCar?22:18;
- if(inCar){ cx+=dx*step; cy+=dy*step; cx=Math.max(0,Math.min(320,cx)); cy=Math.max(0,Math.min(280,cy)); }
- else { px+=dx*step; py+=dy*step; px=Math.max(0,Math.min(320,px)); py=Math.max(0,Math.min(280,py)); }
- render();
- // বাজারে পৌঁছাইছো কিনা চেক
- let x=inCar?cx:px, y=inCar?cy:py;
- if(x>200 && y<80){ document.getElementById('msg').innerText='🎉 বাজারে পৌঁছে গেছো! "বাজার দেখো" চাপো!'; }
- else if(inCar){ document.getElementById('msg').innerText='🚗 তুমি গাড়ি চালাচ্ছো! ➡️ চাপে বাজারে যাও (ডান উপরে)'; }
- else { document.getElementById('msg').innerText='🚶 তুমি হাঁটতেছো। গাড়ির কাছে যাও!'; }
- checkNearCar();
-}
-function checkNearCar(){
- let d=Math.abs(px-cx)+Math.abs(py-cy);
- let b=document.getElementById('enterBtn');
- if(!inCar && d<45){ b.style.background='#00C853'; b.innerText='🚗 গাড়ির কাছে আছো! ওঠো!'; }
- else if(!inCar){ b.style.background='#FF8A00'; b.innerText='🚗 গাড়িতে ওঠো'; }
-}
-function enterCar(){
- let d=Math.abs(px-cx)+Math.abs(py-cy);
- if(d>50) return alert('আগে গাড়ির কাছে যাও! ⬆️⬇️⬅️➡️ দিয়ে হেঁটে গাড়ির কাছে যাও');
- inCar=true; document.getElementById('mode').innerText='🚗 গাড়ি চালাচ্ছো'; document.getElementById('enterBtn').style.display='none'; document.getElementById('exitBtn').style.display='block';
- document.getElementById('msg').innerText='✅ গাড়িতে উঠছো! এখন ⬆️⬇️⬅️➡️ দিয়ে তুমি নিজে গাড়ি চালাও! বাজার ডান উপরে!';
- render();
-}
-function exitCar(){ inCar=false; px=cx+30; py=cy+20; document.getElementById('mode').innerText='🚶 হাঁটতেছো'; document.getElementById('enterBtn').style.display='block'; document.getElementById('exitBtn').style.display='none'; document.getElementById('msg').innerText='⬇️ গাড়ি থেকে নামছো! এখন হেঁটে খামারে যাও'; render(); }
-function collect(){ eggs+=3; render(); document.getElementById('msg').innerText='🥚 ৩টা ডিম পাইছো! মুরগি: কক কক!'; }
-function tryMarket(){ let x=inCar?cx:px, y=inCar?cy:py; if(x<180 || y>100){ alert('বাজারে যাও নাই! আগে গাড়ি চালায় ডান উপরে বাজারে যাও!'); return; } document.getElementById('marketModal').style.display='flex'; }
-function haggle(){ price=Math.max(25, price-10); document.getElementById('price').innerText=price; document.getElementById('price2').innerText=price; document.getElementById('msg').innerText='🧑‍🌾 দোকানদার: "আচ্ছা '+price+' টাকা দেন!"'; }
-function buyItem(){ if(money<price) return alert('টাকা নাই!'); money-=price; eggs+=2; closeMarket(); render(); document.getElementById('msg').innerText='✅ টমেটো কিনছো ৳'+price+' দিয়ে! এখন দোকানে বেচতে পারবা'; price=50; }
-function closeMarket(){ document.getElementById('marketModal').style.display='none'; }
-// কিবোর্ড দিয়েও চালানো যাবে
-document.addEventListener('keydown',e=>{ if(e.key=='ArrowUp') move(0,-1); if(e.key=='ArrowDown') move(0,1); if(e.key=='ArrowLeft') move(-1,0); if(e.key=='ArrowRight') move(1,0); });
+function closeDetail(){ document.getElementById('detail').style.display='none'; }
+function install(btn,id){ btn.innerText='...'; btn.classList.add('done'); let p=0; let iv=setInterval(()=>{ p+=15; btn.innerText=p+'%'; if(p>=100){ clearInterval(iv); btn.innerText='✅ PLAY'; btn.style.background='#FF8A00'; alert('🎉 '+games.find(g=>g.id==id).name+' ডাউনলোড হয়ে গেছে! এখন PLAY চাপো!'); } },200); }
+function startDownload(btn){ let p=0; document.getElementById('prog').style.display='block'; let iv=setInterval(()=>{ p+=10; document.getElementById('barFill').style.width=p+'%'; document.getElementById('progText').innerText='Downloading... '+p+'%'; if(p>=100){ clearInterval(iv); btn.innerText='🎮 PLAY NOW'; btn.style.background='#FF8A00'; alert('🎉 গেম রেডি! এখন খেলতে পারবা!'); } },300); }
 </script></body></html>
