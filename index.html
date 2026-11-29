@@ -1,68 +1,359 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>THE REAL MAN OF BANGLADESH - Full Game</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#0A0A1A;color:#fff}
-.top{background:#FF3D00;padding:10px;display:flex;justify-content:space-between;font-weight:900;position:sticky;top:0;z-index:30}
-.top small{font-weight:400;font-size:11px;display:block}
-.nav{display:flex;gap:5px;overflow-x:auto;padding:8px;background:#111;position:sticky;top:52px;z-index:29} .nav button{border:1px solid #444;background:#222;color:#fff;padding:8px 12px;border-radius:20px;white-space:nowrap;font-weight:700;font-size:12px} .nav button.on{background:#FF3D00}
-.card{background:#1A1A2E;margin:10px;padding:14px;border-radius:14px} .card h2{font-size:16px} .card p{font-size:13px;color:#ccc;margin:6px 0;line-height:1.5}
-.btn{background:#FF3D00;color:#fff;border:0;padding:11px;border-radius:20px;font-weight:900;width:100%;margin-top:8px} .btn.green{background:#0B8A00} .btn.blue{background:#1877F2} .btn.yellow{background:#FFC400;color:#000}
-.row{display:flex;gap:8px} .row button{flex:1}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px} .grid div{background:#222;padding:12px;border-radius:12px;text-align:center;cursor:pointer} .grid div b{font-size:12px} .grid div p{font-size:11px;color:#aaa}
-.inp{width:100%;padding:12px;border:1px solid #444;border-radius:10px;background:#222;color:#fff;margin:6px 0}
-.item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #333;font-size:13px} .item button{background:#FF3D00;color:#fff;border:0;padding:6px 12px;border-radius:20px;font-weight:900}
-.charBox{width:200px;height:260px;margin:0 auto;background:linear-gradient(#2A0A4A,#000);border-radius:16px;border:3px solid #FF3D00;display:flex;align-items:center;justify-content:center;font-size:90px;position:relative}
-.map{height:280px;background:#2E7D32;border-radius:14px;position:relative;overflow:hidden;margin:10px 0} .loc{position:absolute;background:#fff;color:#000;padding:6px 8px;border-radius:10px;font-weight:900;font-size:11px;cursor:pointer;text-align:center}
-</style></head><body>
-<div class="top"><div>🇧🇩 THE REAL MAN<small>NxT × GAMER | Vice City of Bangladesh</small></div><div style="text-align:right">💰 ৳<span id="money">5000</span><br><span id="topInfo">📍 ঢাকা • Lv 1 • 🪪 পাসপোর্ট নাই</span></div></div>
-<div class="nav"><button class="on" onclick="show('home',this)">🏠 হোম</button><button onclick="show('char',this)">👑 ক্যারেক্টার</button><button onclick="show('city',this)">🗺️ ঢাকা সিটি</button><button onclick="show('bus',this)">🚌 বাস স্টেশন</button><button onclick="show('train',this)">🚆 রেল স্টেশন</button><button onclick="show('airport',this)">✈️ বিমানবন্দর</button><button onclick="show('army',this)">🪖 আর্মি + PM + বর্ডার</button><button onclick="show('shop',this)">🏪 দোকান + বাড়ি</button><button onclick="show('mission',this)">🎬 মিশন</button></div>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bangladesh Open World — Dhaka Prototype</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:system-ui,"Noto Sans Bengali",sans-serif;color:#fff}
+  #game{position:fixed;inset:0} canvas{display:block}
+  #hud{position:fixed;inset:0;pointer-events:none}
+  .panel{position:absolute;background:#101820d9;border:1px solid #ffffff30;border-radius:12px;padding:10px 13px;backdrop-filter:blur(8px)}
+  #brand{top:12px;left:12px;font-weight:800;font-size:14px}
+  #status{top:12px;right:12px;text-align:right;font-size:12px}
+  #help{left:12px;bottom:12px;font-size:12px;max-width:220px;line-height:1.55}
+  #mission{left:50%;top:12px;transform:translateX(-50%);font-size:12px;text-align:center}
+  #controls{position:fixed;bottom:18px;right:18px;display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px;touch-action:none}
+  .ctl{pointer-events:auto;border:1px solid #ffffff55;border-radius:14px;background:#172b3ddd;color:white;font-size:20px;font-weight:700;touch-action:none}
+  .ctl:active{background:#2878a8}
+  #actions{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+  #actions button{pointer-events:auto;border:1px solid #ffffff55;border-radius:12px;background:#172b3ddd;color:white;padding:12px 14px;font-weight:700}
+  #start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#07111acc,#07111aee);z-index:5;padding:22px}
+  #start .card{max-width:430px;background:#132333;border:1px solid #ffffff35;border-radius:20px;padding:24px;text-align:center;box-shadow:0 20px 70px #0008}
+  #start h1{font-size:25px;margin:0 0 8px}#start p{color:#c6d5df;line-height:1.6;font-size:14px}
+  #start button{border:0;border-radius:12px;background:#18a66a;color:white;padding:13px 22px;font-size:16px;font-weight:800}
+  @media(min-width:800px){#controls{opacity:.75}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div id="brand" class="panel">🇧🇩 BANGLADESH OPEN WORLD</div>
+  <div id="status" class="panel">ঢাকা প্রোটোটাইপ<br><span id="speed">হাঁটা</span></div>
+  <div id="mission" class="panel">মিশন: সবুজ মার্কারে পৌঁছাও</div>
+  <div id="help" class="panel">কম্পিউটার: WASD / Arrow keys<br>মোবাইল: নিচের বোতাম ব্যবহার করো<br>ক্যামেরা: চরিত্রের পেছনে</div>
+</div>
+<div id="controls" aria-label="movement controls">
+  <button class="ctl" data-key="ArrowUp" style="grid-column:2">▲</button>
+  <button class="ctl" data-key="ArrowLeft" style="grid-column:1;grid-row:2">◀</button>
+  <button class="ctl" data-key="ArrowDown" style="grid-column:2;grid-row:2">▼</button>
+  <button class="ctl" data-key="ArrowRight" style="grid-column:3;grid-row:2">▶</button>
+</div>
+<div id="actions"><button id="run">দৌড়</button><button id="enter">গাড়িতে উঠুন</button></div>
+<div id="start"><div class="card">
+  <h1>বাংলাদেশ ওপেন ওয়ার্ল্ড</h1>
+  <p>এটি একটি প্রাথমিক 3D ঢাকা শহর প্রোটোটাইপ। চরিত্র চালাও, রাস্তা ঘুরে দেখো এবং সবুজ মিশন মার্কারে পৌঁছাও।</p>
+  <button id="play">গেম শুরু</button>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-<!-- HOME -->
-<div id="p-home"><div class="card"><h2>🎉 স্বাগতম THE REAL MAN!</h2><p>তুমি এখন <b>পুরা বাংলাদেশে</b>! একটাই গেমে সব আছে — বাস, ট্রেন, বিমান, আর্মি, প্রধানমন্ত্রী, বর্ডার, দোকান, বাড়ি, চাকরি!</p><p>👇 নিচে দেখো তুমি কোথায় যাইতে চাও?</p><div class="grid"><div onclick="show('city',null)">🗺️<br><b>ঢাকা সিটি</b><p>যমুনা, মেট্রো</p></div><div onclick="show('bus',null)">🚌<br><b>বাস স্টেশন</b><p>সব জেলা</p></div><div onclick="show('train',null)">🚆<br><b>কমলাপুর</b><p>ট্রেন</p></div><div onclick="show('airport',null)">✈️<br><b>শাহজালাল</b><p>বিমান</p></div><div onclick="show('army',null)">🪖<br><b>আর্মি + PM</b><p>বর্ডার</p></div><div onclick="show('shop',null)">🏪<br><b>দোকান</b><p>কিনো বেচো</p></div></div></div></div>
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c7e8);
+scene.fog=new THREE.Fog(0x91c7e8,55,190);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+mount.appendChild(renderer.domElement);
 
-<!-- CHARACTER -->
-<div id="p-char" style="display:none"><div class="card" style="text-align:center"><div class="charBox">🧑‍🦱<span style="position:absolute;bottom:8px;right:8px;font-size:30px">🐹</span></div><h2 style="margin-top:10px">👑 NxT × GAMER - Shadow Hunter</h2><p>ID: 11374330512 • Free Fire Style<br>লগইন করলেই এই ক্যারেক্টার ফ্রি পাইছো!</p><div class="row"><div style="background:#222;padding:10px;border-radius:10px">⚡ Speed<br><b>90</b></div><div style="background:#222;padding:10px;border-radius:10px">🔫 Damage<br><b>95</b></div><div style="background:#222;padding:10px;border-radius:10px">❤️ HP<br><b>100</b></div><div style="background:#222;padding:10px;border-radius:10px">🐹 Pet<br><b>NxT MINI</b></div></div><button class="btn" onclick="alert('👕 জামা বদলাইছো! এখন নতুন জামা পরছো!')">👕 জামা বদলাও</button><button class="btn green" onclick="alert('💇 চুল কাটছো! এখন নতুন স্টাইল!')">💇 চুল কাটো</button><button class="btn blue" onclick="eatFood()">🍔 খাবার খাও - ৳100</button></div></div>
+scene.add(new THREE.HemisphereLight(0xdff3ff,0x52604c,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(-35,65,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 
-<!-- CITY -->
-<div id="p-city" style="display:none"><div class="card"><h2>🗺️ ঢাকা সিটি - Real Map</h2><p>ম্যাপে ক্লিক করো — ওই জায়গায় যাইবা!</p><div class="map"><div style="position:absolute;left:0;right:0;top:100px;height:30px;background:#333"></div><div style="position:absolute;top:0;bottom:0;left:120px;width:30px;background:#333"></div><div class="loc" style="left:10px;top:10px" onclick="goPlace('যমুনা ফিউচার পার্ক')">🏬 যমুনা<br>ফিউচার পার্ক</div><div class="loc" style="left:180px;top:10px" onclick="goPlace('উত্তরা - বিমানবন্দর')">✈️ উত্তরা</div><div class="loc" style="left:10px;top:150px" onclick="goPlace('মিরপুর স্টেডিয়াম')">🏟️ মিরপুর</div><div class="loc" style="left:180px;top:150px" onclick="goPlace('গুলশান')">🏙️ গুলশান</div><div class="loc" style="left:10px;top:210px" onclick="goPlace('কমলাপুর')">🚆 কমলাপুর</div><div class="loc" style="left:180px;top:210px" onclick="goPlace('ধানমন্ডি - বাড়ি')">🏠 ধানমন্ডি</div><div style="position:absolute;left:100px;top:180px;font-size:28px">🧑‍🦱</div><div style="position:absolute;left:10px;top:105px;font-size:22px">🛺 🚌 🚖</div></div><p id="cityMsg">তুমি এখন ঢাকায়! রিক্সা, বাস, সিএনজি চলতেছে!</p><div class="row"><button class="btn green" onclick="ride('রিক্সা',20)">🛺 রিক্সা - ৳20</button><button class="btn blue" onclick="ride('বাস',10)">🚌 বাস - ৳10</button><button class="btn" onclick="ride('সিএনজি',50)">🚖 সিএনজি - ৳50</button></div></div>
-<div class="card"><h2>🗺️ ৬৪ জেলা - পুরা বাংলাদেশ</h2><div class="grid"><div onclick="travel('চট্টগ্রাম')"><b>🌊 চট্টগ্রাম</b><p>সমুদ্র</p></div><div onclick="travel('সিলেট')"><b>🍵 সিলেট</b><p>চা বাগান</p></div><div onclick="travel('খুলনা')"><b>🐅 খুলনা</b><p>সুন্দরবন</p></div><div onclick="travel('রাজশাহী')"><b>🥭 রাজশাহী</b><p>আম</p></div><div onclick="travel('রংপুর')"><b>🌾 রংপুর</b><p>ধান</p></div><div onclick="travel('বরিশাল')"><b>🚣 বরিশাল</b><p>লঞ্চ</p></div><div onclick="travel('কক্সবাজার')"><b>🏖️ কক্সবাজার</b><p>বিচ</p></div><div onclick="travel('ময়মনসিংহ')"><b>🏫 ময়মনসিংহ</b><p>কৃষি</p></div></div></div></div>
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x668b55}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-<!-- BUS -->
-<div id="p-bus" style="display:none"><div class="card"><h2>🚌 মহাখালী / গাবতলী বাস স্টেশন</h2><p>এখান থেকে বাসে করে সারা বাংলাদেশে যাইতে পারবা!</p><div id="busList"></div></div></div>
+// Roads form a simple Dhaka-inspired street grid.
+function road(x,z,w,d){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,.08,d),new THREE.MeshStandardMaterial({color:0x30363b}));
+ m.position.set(x,.05,z);m.receiveShadow=true;scene.add(m);
+}
+road(0,0,18,260);road(0,0,260,18);road(-65,0,12,260);road(65,0,12,260);road(0,-65,260,12);road(0,65,260,12);
+const lineMat=new THREE.MeshStandardMaterial({color:0xf2e6a3});
+for(let z=-120;z<125;z+=9){const l=new THREE.Mesh(new THREE.BoxGeometry(.22,.1,4),lineMat);l.position.set(0,.12,z);scene.add(l)}
+for(let x=-120;x<125;x+=9){const l=new THREE.Mesh(new THREE.BoxGeometry(4,.1,.22),lineMat);l.position.set(x,.12,0);scene.add(l)}
 
-<!-- TRAIN -->
-<div id="p-train" style="display:none"><div class="card"><h2>🚆 কমলাপুর রেল স্টেশন</h2><p>ট্রেন আসতেছে! টিকিট কাটো, ট্রেনে উঠো!</p><div id="trainList"></div></div></div>
+// Buildings, shops and landmarks.
+const buildingMats=[0xc9b9a2,0xb5c8cf,0xd5d0bd,0xaeb8a6,0xd2a98c].map(c=>new THREE.MeshStandardMaterial({color:c}));
+function building(x,z,w,d,h,i){
+ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMats[i%buildingMats.length]);
+ b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w*.35,.5,d*.35),new THREE.MeshStandardMaterial({color:0x777777}));
+ roof.position.set(x,h+.25,z);scene.add(roof);
+}
+for(let x=-110;x<=110;x+=22)for(let z=-110;z<=110;z+=22){
+ if(Math.abs(x)<15||Math.abs(z)<15)continue;
+ const h=8+Math.random()*24;building(x+(Math.random()*5-2.5),z+(Math.random()*5-2.5),9,9,h,Math.floor(Math.random()*5));
+}
+// Landmark signboards.
+function sign(text,x,z,color=0x174c77){
+ const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
+ ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillRect(0,0,512,128);
+ ctx.fillStyle='white';ctx.font='bold 42px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,78);
+ const tex=new THREE.CanvasTexture(c);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(13,3.25),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+ m.position.set(x,5,z);scene.add(m);
+}
+sign('MOTIJHEEL',-18,-18);sign('DHAKA CITY',18,18);sign('AIRPORT ROAD',83,-18);
 
-<!-- AIRPORT -->
-<div id="p-airport" style="display:none"><div class="card"><h2>✈️ হযরত শাহজালাল আন্তর্জাতিক বিমানবন্দর</h2><p>বাংলাদেশের সবচেয়ে বড় বিমানবন্দর! ভিতরে চেক-ইন, পাসপোর্ট চেক, দোকান, ফুড কোর্ট!</p><button class="btn blue" onclick="alert('✈️ বিমানবন্দরের ভিতরে ঢুকছো! চেক-ইন করো!')">✈️ ভিতরে ঢুকো</button><button class="btn" onclick="makePassport()">🪪 পাসপোর্ট বানাও - ৳1000</button><h3 style="margin-top:12px">🎫 বিমানের টিকিট</h3><select class="inp" id="flightSel"><option>সিলেট - ৳3500 - 45 মিনিট</option><option>রংপুর - ৳3200 - 50 মিনিট</option><option>চট্টগ্রাম - ৳3800 - 40 মিনিট</option><option>কক্সবাজার - ৳5500 - 1 ঘন্টা</option><option>দুবাই - ৳45000 - 5 ঘন্টা</option><option>লন্ডন - ৳85000 - 11 ঘন্টা</option><option>সৌদি মক্কা - ৳55000 - 6 ঘন্টা</option></select><button class="btn green" onclick="buyFlight()">✈️ টিকিট কাটো + বিমানে উঠো</button><div id="flightMsg"></div></div></div>
+// Player character: capsule-like simple placeholder.
+const player=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),new THREE.MeshStandardMaterial({color:0x1769aa}));
+body.position.y=1.15;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),new THREE.MeshStandardMaterial({color:0xd9a77b}));
+head.position.y=2;player.add(head);
+const legs=new THREE.Mesh(new THREE.BoxGeometry(.55,.65,.35),new THREE.MeshStandardMaterial({color:0x222b38}));
+legs.position.y=.42;player.add(legs);
+player.position.set(0,0,30);scene.add(player);
 
-<!-- ARMY PM BORDER -->
-<div id="p-army" style="display:none"><div class="card"><h2>🪖 বাংলাদেশ আর্মি - ক্যান্টনমেন্ট</h2><p>আর্মিতে জয়েন করো, ট্রেনিং নাও, বেতন ৳20,000 পাবা, বর্ডারে ডিউটি করবা!</p><button class="btn green" onclick="joinArmy()">🪖 আর্মিতে জয়েন করো</button><p id="armyMsg">তুমি এখনো আর্মি না।</p></div><div class="card"><h2>👑 প্রধানমন্ত্রী - সংসদ ভবন</h2><p>প্রধানমন্ত্রী সংসদে বসে। আর্মিরা গার্ড দিতেছে।</p><button class="btn blue" onclick="alert('👑 প্রধানমন্ত্রী: তুমি The Real Man! দেশের জন্য কাজ করো!')">👑 প্রধানমন্ত্রীর সাথে দেখা করো</button></div><div class="card"><h2>🛂 বেনাপোল বর্ডার - আর্মি পাহারা</h2><p>আর্মি পাহারা দেয়। পাসপোর্ট ছাড়া যাইতে পারবা না!</p><button class="btn" onclick="crossBorder()">🛂 বর্ডার পার হও</button><p id="borderMsg">🪖 আর্মি: দাঁড়াও! পাসপোর্ট দেখাও!</p></div></div>
+// Parked and moving traffic.
+const cars=[];
+function makeCar(x,z,color=0xd63b32){
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.BoxGeometry(2.2,.75,4),new THREE.MeshStandardMaterial({color}));
+ base.position.y=.65;base.castShadow=true;g.add(base);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.7,1.8),new THREE.MeshStandardMaterial({color:0x9fc4d4,metalness:.2,roughness:.35}));
+ cabin.position.set(0,1.32,-.2);g.add(cabin);
+ g.position.set(x,0,z);scene.add(g);cars.push(g);return g;
+}
+makeCar(5,24,0xd63b32);makeCar(-5,-30,0xe3bd32);makeCar(25,5,0x2876b8);makeCar(-28,-5,0xeeeeee);
+const traffic=makeCar(0,-70,0x239b68);traffic.userData.moving=true;
 
-<!-- SHOP -->
-<div id="p-shop" style="display:none"><div class="card"><h2>🏪 দোকান + বাড়ি + চাকরি</h2><p>টাকা কামাও, মাল কিনো, বাড়ি কিনো!</p><div id="shopList"></div><button class="btn yellow" onclick="work()">💼 কাজ করো - ৳500 পাবা</button><button class="btn green" onclick="buyHouse()">🏠 বাড়ি কিনো - ৳50,000</button></div></div>
+// Mission marker
+const marker=new THREE.Group();
+const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.22,8,32),new THREE.MeshBasicMaterial({color:0x35ff8a}));
+ring.rotation.x=Math.PI/2;ring.position.y=.25;marker.add(ring);
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5,8),new THREE.MeshBasicMaterial({color:0x35ff8a,transparent:true,opacity:.35}));
+beam.position.y=2.5;marker.add(beam);marker.position.set(38,0,-38);scene.add(marker);
 
-<!-- MISSION -->
-<div id="p-mission" style="display:none"><div class="card"><h2>🎬 THE REAL MAN - সিনেমা মিশন</h2><p>তোমার গল্প শুরু! মিশন শেষ করো, হিরো হও!</p><div class="item"><span>1. রিক্সা চালায় ৳500 কামাও</span><button onclick="doMission(500,'রিক্সা মিশন শেষ!')">শুরু</button></div><div class="item"><span>2. প্রধানমন্ত্রীর মিশন - VIP কে রিসিভ করো</span><button onclick="doMission(1000,'PM মিশন শেষ!')">শুরু</button></div><div class="item"><span>3. বর্ডারে আর্মিদের খাবার দাও</span><button onclick="doMission(800,'বর্ডার মিশন শেষ!')">শুরু</button></div><div class="item"><span>4. বিমানে করে সিলেট যাও</span><button onclick="doMission(1500,'সিলেট মিশন শেষ!')">শুরু</button></div><div class="item"><span>5. যমুনা ফিউচার পার্কে দোকান দাও</span><button onclick="doMission(2000,'দোকান মিশন শেষ!')">শুরু</button></div></div></div>
+const keys={};let running=false,inCar=false,carRef=null,missionDone=false;
+function setKey(k,v){keys[k]=v}
+addEventListener('keydown',e=>{setKey(e.key.toLowerCase(),true);setKey(e.key,true);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+addEventListener('keyup',e=>{setKey(e.key.toLowerCase(),false);setKey(e.key,false)});
+document.querySelectorAll('[data-key]').forEach(b=>{
+ const k=b.dataset.key;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});
+ for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>setKey(k,false));
+});
+document.querySelector('#run').addEventListener('pointerdown',()=>running=true);
+for(const ev of ['pointerup','pointerleave','pointercancel'])document.querySelector('#run').addEventListener(ev,()=>running=false);
+document.querySelector('#enter').onclick=()=>{
+ if(!inCar){let nearest=null,dist=5;for(const c of cars){const d=c.position.distanceTo(player.position);if(d<dist){nearest=c;dist=d}}
+  if(nearest){inCar=true;carRef=nearest;document.querySelector('#enter').textContent='গাড়ি ছাড়ুন'}
+ }else{player.position.copy(carRef.position).add(new THREE.Vector3(2,0,0));inCar=false;carRef=null;document.querySelector('#enter').textContent='গাড়িতে উঠুন'}
+};
+document.querySelector('#play').onclick=()=>document.querySelector('#start').style.display='none';
 
-<script>
-let money=5000, hasPassport=false, isArmy=false;
-let buses=[['ঢাকা → চট্টগ্রাম','৳800','6 ঘন্টা','🚌'],['ঢাকা → সিলেট','৳600','5 ঘন্টা','🚌'],['ঢাকা → রংপুর','৳700','6 ঘন্টা','🚌'],['ঢাকা → খুলনা','৳650','5 ঘন্টা','🚌'],['ঢাকা → রাজশাহী','৳550','4 ঘন্টা','🚌'],['ঢাকা → কক্সবাজার','৳1200','10 ঘন্টা','🚌']];
-let trains=[['ঢাকা → চট্টগ্রাম','৳350','সকাল 9টা','🚆'],['ঢাকা → সিলেট','৳300','সকাল 11টা','🚆'],['ঢাকা → খুলনা','৳400','দুপুর 2টা','🚆'],['ঢাকা → রাজশাহী','৳320','বিকাল 4টা','🚆'],['ঢাকা → রংপুর','৳380','রাত 8টা','🚆']];
-let shops=[['👕 জামা','৳800'],['📱 মোবাইল','৳5000'],['🍔 বার্গার','৳250'],['⌚ ঘড়ি','৳950'],['👟 জুতা','৳1150'],['🏍️ বাইক','৳80000']];
-function renderLists(){ document.getElementById('busList').innerHTML=buses.map(b=>`<div class="item"><span>${b[3]} ${b[0]}<br><small>${b[2]}</small></span><b>${b[1]} <button onclick="buyTicket('${b[0]}','${b[1]}','বাস')">টিকিট</button></b></div>`).join(''); document.getElementById('trainList').innerHTML=trains.map(b=>`<div class="item"><span>${b[3]} ${b[0]}<br><small>${b[2]}</small></span><b>${b[1]} <button onclick="buyTicket('${b[0]}','${b[1]}','ট্রেন')">টিকিট</button></b></div>`).join(''); document.getElementById('shopList').innerHTML=shops.map(s=>`<div class="item"><span>${s[0]}</span><b>${s[1]} <button onclick="buyShop('${s[0]}','${s[1]}')">কিনো</button></b></div>`).join(''); } renderLists();
-function show(id,btn){ if(btn){ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); } ['home','char','city','bus','train','airport','army','shop','mission'].forEach(p=>document.getElementById('p-'+p).style.display=p==id?'block':'none'); window.scrollTo(0,0); }
-function goPlace(p){ document.getElementById('cityMsg').innerText='✅ তুমি এখন '+p+' এ! এখানে দোকান, মানুষ, সব আছে!'; alert('📍 তুমি '+p+' এ আসছো!'); }
-function travel(c){ alert('🚌 তুমি '+c+' যাইতেছো! ওইখানে নতুন জায়গা, নতুন মানুষ!'); }
-function ride(v,price){ if(money<price) return alert('টাকা নাই! আগে কাজ করো'); money-=price; update(); alert(v+' তে উঠছো! ভাড়া ৳'+price); }
-function eatFood(){ if(money<100) return alert('টাকা নাই'); money-=100; update(); alert('🍔 খাবার খাইছো! HP বাড়ছে!'); }
-function buyTicket(route,price,type){ let p=parseInt(price.replace(/[^0-9]/g,'')); if(money<p) return alert('টাকা কম! তোমার টাকা ৳'+money); money-=p; update(); alert('🎉 '+type+' টিকিট হয়ে গেছে! '+route+' - '+price+'%0Aতুমি এখন '+type+' এ!'); }
-function buyFlight(){ let v=document.getElementById('flightSel').value; let price=parseInt(v.match(/৳(\d+)/)[1]); if(!hasPassport) return alert('🛂 পাসপোর্ট লাগবে! আগে পাসপোর্ট বানাও!'); if(money<price) return alert('টাকা কম!'); money-=price; update(); document.getElementById('flightMsg').innerHTML=`<div style="background:#0B8A00;padding:12px;border-radius:10px;margin-top:10px;text-align:center"><b>✈️ তুমি বিমানে!</b><br>ঢাকা → ${v}<br><span style="font-size:40px">✈️ ☁️ ☁️</span><br>পৌঁছে গেছো!</div>`; }
-function makePassport(){ if(hasPassport) return alert('পাসপোর্ট আছে!'); if(money<1000) return alert('টাকা কম!'); money-=1000; hasPassport=true; update(); alert('🪪 পাসপোর্ট হয়ে গেছে!'); }
-function joinArmy(){ if(isArmy) return alert('তুমি already আর্মি!'); isArmy=true; money+=20000; update(); document.getElementById('armyMsg').innerText='🎉 তুমি এখন আর্মি! সৈনিক! বেতন ৳20,000 পাইছো!'; alert('🪖 তুমি আর্মি!'); }
-function crossBorder(){ if(!hasPassport) return alert('🪖 আর্মি: দাঁড়াও! পাসপোর্ট কই?'); alert('✅ বর্ডার পার হইছো! এখন ভারতে!'); }
-function buyShop(n,p){ let price=parseInt(p.replace(/[^0-9]/g,'')); if(money<price) return alert('টাকা কম!'); money-=price; update(); alert('✅ '+n+' কিনছো!'); }
-function work(){ money+=500; update(); alert('💼 কাজ করছো! ৳500 পাইছো!'); }
-function buyHouse(){ if(money<50000) return alert('টাকা কম! ৳50,000 লাগবে! তোমার টাকা ৳'+money); money-=50000; update(); alert('🏠 বাড়ি কিনছো! এখন তোমার নিজের বাড়ি!'); }
-function doMission(amount,msg){ money+=amount; update(); alert('🎬 '+msg+' ৳'+amount+' পাইছো!'); }
-function update(){ document.getElementById('money').innerText=money; document.getElementById('topInfo').innerText='📍 ঢাকা • Lv 1 • '+(hasPassport?'🪪 পাসপোর্ট আছে':'🪪 পাসপোর্ট নাই')+(isArmy?' • 🪖 আর্মি':''); }
-</script></body></html>
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ const forward=(keys.w||keys.W||keys.ArrowUp?1:0)-(keys.s||keys.S||keys.ArrowDown?1:0);
+ const side=(keys.d||keys.D||keys.ArrowRight?1:0)-(keys.a||keys.A||keys.ArrowLeft?1:0);
+ const speed=(running?13:7)*dt;
+ if(inCar&&carRef){
+  carRef.position.z-=forward*speed*1.8;carRef.position.x+=side*speed*1.8;
+  player.position.copy(carRef.position);
+ }else{
+  player.position.z-=forward*speed;player.position.x+=side*speed;
+  if(forward||side)player.rotation.y=Math.atan2(side,-forward);
+ }
+ traffic.position.x+=Math.sin(clock.elapsedTime*.5)*dt*2;
+ const target=inCar?carRef.position:player.position;
+ const desired=new THREE.Vector3(target.x,7,target.z+12);
+ camera.position.lerp(desired,.09);camera.lookAt(target.x,1.2,target.z-2);
+ marker.rotation.y+=dt*.7;
+ if(!missionDone&&player.position.distanceTo(marker.position)<4){
+  missionDone=true;document.querySelector('#mission').textContent='মিশন সম্পন্ন! ঢাকা শহর ঘুরে দেখো 🎉';
+  marker.visible=false;
+ }
+ document.querySelector('#speed').textContent=inCar?'গাড়ি চালাচ্ছো':running?'দৌড়াচ্ছো':'হাঁটছো';
+ renderer.render(scene,camera);
+}
+camera.position.set(0,7,42);animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html><!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bangladesh Open World — Dhaka Prototype</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:system-ui,"Noto Sans Bengali",sans-serif;color:#fff}
+  #game{position:fixed;inset:0} canvas{display:block}
+  #hud{position:fixed;inset:0;pointer-events:none}
+  .panel{position:absolute;background:#101820d9;border:1px solid #ffffff30;border-radius:12px;padding:10px 13px;backdrop-filter:blur(8px)}
+  #brand{top:12px;left:12px;font-weight:800;font-size:14px}
+  #status{top:12px;right:12px;text-align:right;font-size:12px}
+  #help{left:12px;bottom:12px;font-size:12px;max-width:220px;line-height:1.55}
+  #mission{left:50%;top:12px;transform:translateX(-50%);font-size:12px;text-align:center}
+  #controls{position:fixed;bottom:18px;right:18px;display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px;touch-action:none}
+  .ctl{pointer-events:auto;border:1px solid #ffffff55;border-radius:14px;background:#172b3ddd;color:white;font-size:20px;font-weight:700;touch-action:none}
+  .ctl:active{background:#2878a8}
+  #actions{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+  #actions button{pointer-events:auto;border:1px solid #ffffff55;border-radius:12px;background:#172b3ddd;color:white;padding:12px 14px;font-weight:700}
+  #start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#07111acc,#07111aee);z-index:5;padding:22px}
+  #start .card{max-width:430px;background:#132333;border:1px solid #ffffff35;border-radius:20px;padding:24px;text-align:center;box-shadow:0 20px 70px #0008}
+  #start h1{font-size:25px;margin:0 0 8px}#start p{color:#c6d5df;line-height:1.6;font-size:14px}
+  #start button{border:0;border-radius:12px;background:#18a66a;color:white;padding:13px 22px;font-size:16px;font-weight:800}
+  @media(min-width:800px){#controls{opacity:.75}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div id="brand" class="panel">🇧🇩 BANGLADESH OPEN WORLD</div>
+  <div id="status" class="panel">ঢাকা প্রোটোটাইপ<br><span id="speed">হাঁটা</span></div>
+  <div id="mission" class="panel">মিশন: সবুজ মার্কারে পৌঁছাও</div>
+  <div id="help" class="panel">কম্পিউটার: WASD / Arrow keys<br>মোবাইল: নিচের বোতাম ব্যবহার করো<br>ক্যামেরা: চরিত্রের পেছনে</div>
+</div>
+<div id="controls" aria-label="movement controls">
+  <button class="ctl" data-key="ArrowUp" style="grid-column:2">▲</button>
+  <button class="ctl" data-key="ArrowLeft" style="grid-column:1;grid-row:2">◀</button>
+  <button class="ctl" data-key="ArrowDown" style="grid-column:2;grid-row:2">▼</button>
+  <button class="ctl" data-key="ArrowRight" style="grid-column:3;grid-row:2">▶</button>
+</div>
+<div id="actions"><button id="run">দৌড়</button><button id="enter">গাড়িতে উঠুন</button></div>
+<div id="start"><div class="card">
+  <h1>বাংলাদেশ ওপেন ওয়ার্ল্ড</h1>
+  <p>এটি একটি প্রাথমিক 3D ঢাকা শহর প্রোটোটাইপ। চরিত্র চালাও, রাস্তা ঘুরে দেখো এবং সবুজ মিশন মার্কারে পৌঁছাও।</p>
+  <button id="play">গেম শুরু</button>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c7e8);
+scene.fog=new THREE.Fog(0x91c7e8,55,190);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+mount.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdff3ff,0x52604c,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(-35,65,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x668b55}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// Roads form a simple Dhaka-inspired street grid.
+function road(x,z,w,d){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,.08,d),new THREE.MeshStandardMaterial({color:0x30363b}));
+ m.position.set(x,.05,z);m.receiveShadow=true;scene.add(m);
+}
+road(0,0,18,260);road(0,0,260,18);road(-65,0,12,260);road(65,0,12,260);road(0,-65,260,12);road(0,65,260,12);
+const lineMat=new THREE.MeshStandardMaterial({color:0xf2e6a3});
+for(let z=-120;z<125;z+=9){const l=new THREE.Mesh(new THREE.BoxGeometry(.22,.1,4),lineMat);l.position.set(0,.12,z);scene.add(l)}
+for(let x=-120;x<125;x+=9){const l=new THREE.Mesh(new THREE.BoxGeometry(4,.1,.22),lineMat);l.position.set(x,.12,0);scene.add(l)}
+
+// Buildings, shops and landmarks.
+const buildingMats=[0xc9b9a2,0xb5c8cf,0xd5d0bd,0xaeb8a6,0xd2a98c].map(c=>new THREE.MeshStandardMaterial({color:c}));
+function building(x,z,w,d,h,i){
+ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMats[i%buildingMats.length]);
+ b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w*.35,.5,d*.35),new THREE.MeshStandardMaterial({color:0x777777}));
+ roof.position.set(x,h+.25,z);scene.add(roof);
+}
+for(let x=-110;x<=110;x+=22)for(let z=-110;z<=110;z+=22){
+ if(Math.abs(x)<15||Math.abs(z)<15)continue;
+ const h=8+Math.random()*24;building(x+(Math.random()*5-2.5),z+(Math.random()*5-2.5),9,9,h,Math.floor(Math.random()*5));
+}
+// Landmark signboards.
+function sign(text,x,z,color=0x174c77){
+ const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
+ ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillRect(0,0,512,128);
+ ctx.fillStyle='white';ctx.font='bold 42px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,78);
+ const tex=new THREE.CanvasTexture(c);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(13,3.25),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+ m.position.set(x,5,z);scene.add(m);
+}
+sign('MOTIJHEEL',-18,-18);sign('DHAKA CITY',18,18);sign('AIRPORT ROAD',83,-18);
+
+// Player character: capsule-like simple placeholder.
+const player=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),new THREE.MeshStandardMaterial({color:0x1769aa}));
+body.position.y=1.15;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),new THREE.MeshStandardMaterial({color:0xd9a77b}));
+head.position.y=2;player.add(head);
+const legs=new THREE.Mesh(new THREE.BoxGeometry(.55,.65,.35),new THREE.MeshStandardMaterial({color:0x222b38}));
+legs.position.y=.42;player.add(legs);
+player.position.set(0,0,30);scene.add(player);
+
+// Parked and moving traffic.
+const cars=[];
+function makeCar(x,z,color=0xd63b32){
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.BoxGeometry(2.2,.75,4),new THREE.MeshStandardMaterial({color}));
+ base.position.y=.65;base.castShadow=true;g.add(base);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.7,1.8),new THREE.MeshStandardMaterial({color:0x9fc4d4,metalness:.2,roughness:.35}));
+ cabin.position.set(0,1.32,-.2);g.add(cabin);
+ g.position.set(x,0,z);scene.add(g);cars.push(g);return g;
+}
+makeCar(5,24,0xd63b32);makeCar(-5,-30,0xe3bd32);makeCar(25,5,0x2876b8);makeCar(-28,-5,0xeeeeee);
+const traffic=makeCar(0,-70,0x239b68);traffic.userData.moving=true;
+
+// Mission marker
+const marker=new THREE.Group();
+const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.22,8,32),new THREE.MeshBasicMaterial({color:0x35ff8a}));
+ring.rotation.x=Math.PI/2;ring.position.y=.25;marker.add(ring);
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5,8),new THREE.MeshBasicMaterial({color:0x35ff8a,transparent:true,opacity:.35}));
+beam.position.y=2.5;marker.add(beam);marker.position.set(38,0,-38);scene.add(marker);
+
+const keys={};let running=false,inCar=false,carRef=null,missionDone=false;
+function setKey(k,v){keys[k]=v}
+addEventListener('keydown',e=>{setKey(e.key.toLowerCase(),true);setKey(e.key,true);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+addEventListener('keyup',e=>{setKey(e.key.toLowerCase(),false);setKey(e.key,false)});
+document.querySelectorAll('[data-key]').forEach(b=>{
+ const k=b.dataset.key;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});
+ for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>setKey(k,false));
+});
+document.querySelector('#run').addEventListener('pointerdown',()=>running=true);
+for(const ev of ['pointerup','pointerleave','pointercancel'])document.querySelector('#run').addEventListener(ev,()=>running=false);
+document.querySelector('#enter').onclick=()=>{
+ if(!inCar){let nearest=null,dist=5;for(const c of cars){const d=c.position.distanceTo(player.position);if(d<dist){nearest=c;dist=d}}
+  if(nearest){inCar=true;carRef=nearest;document.querySelector('#enter').textContent='গাড়ি ছাড়ুন'}
+ }else{player.position.copy(carRef.position).add(new THREE.Vector3(2,0,0));inCar=false;carRef=null;document.querySelector('#enter').textContent='গাড়িতে উঠুন'}
+};
+document.querySelector('#play').onclick=()=>document.querySelector('#start').style.display='none';
+
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ const forward=(keys.w||keys.W||keys.ArrowUp?1:0)-(keys.s||keys.S||keys.ArrowDown?1:0);
+ const side=(keys.d||keys.D||keys.ArrowRight?1:0)-(keys.a||keys.A||keys.ArrowLeft?1:0);
+ const speed=(running?13:7)*dt;
+ if(inCar&&carRef){
+  carRef.position.z-=forward*speed*1.8;carRef.position.x+=side*speed*1.8;
+  player.position.copy(carRef.position);
+ }else{
+  player.position.z-=forward*speed;player.position.x+=side*speed;
+  if(forward||side)player.rotation.y=Math.atan2(side,-forward);
+ }
+ traffic.position.x+=Math.sin(clock.elapsedTime*.5)*dt*2;
+ const target=inCar?carRef.position:player.position;
+ const desired=new THREE.Vector3(target.x,7,target.z+12);
+ camera.position.lerp(desired,.09);camera.lookAt(target.x,1.2,target.z-2);
+ marker.rotation.y+=dt*.7;
+ if(!missionDone&&player.position.distanceTo(marker.position)<4){
+  missionDone=true;document.querySelector('#mission').textContent='মিশন সম্পন্ন! ঢাকা শহর ঘুরে দেখো 🎉';
+  marker.visible=false;
+ }
+ document.querySelector('#speed').textContent=inCar?'গাড়ি চালাচ্ছো':running?'দৌড়াচ্ছো':'হাঁটছো';
+ renderer.render(scene,camera);
+}
+camera.position.set(0,7,42);animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
