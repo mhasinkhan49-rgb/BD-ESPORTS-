@@ -1,70 +1,78 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BD PLAY STORE - Vice City Games</title>
+<title>BD PLAY STORE PRO - All Apps</title>
 <style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f1f1f1}
-.header{background:#fff;padding:12px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-.logo{font-size:22px;font-weight:900;color:#01875f} .logo span{color:#000}
-.search{flex:1;background:#eee;border-radius:30px;padding:10px 14px;display:flex;gap:8px}
-.search input{border:0;background:transparent;outline:none;width:100%;font-size:14px}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#fff;white-space:nowrap}
-.cats button{border:1px solid #ddd;background:#fff;padding:8px 16px;border-radius:20px;font-weight:700}
-.cats button.active{background:#01875f;color:#fff;border-color:#01875f}
-.banner{background:linear-gradient(90deg,#0A3D00,#2E7D00);color:#fff;margin:12px;border-radius:16px;padding:18px;display:flex;justify-content:space-between;align-items:center}
-.banner h2{font-size:20px} .banner p{font-size:13px;opacity:.9;margin:6px 0}
-.banner button{background:#FFC400;border:0;padding:10px 18px;border-radius:20px;font-weight:900}
-.sec{padding:4px 12px 12px} .sec h3{margin:8px 0;font-size:16px}
-.game{background:#fff;border-radius:14px;padding:12px;display:flex;gap:12px;margin-bottom:10px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.game img{width:70px;height:70px;border-radius:16px;object-fit:cover;font-size:40px;display:flex;align-items:center;justify-content:center}
-.game .info{flex:1} .game .info b{font-size:15px} .game .info p{font-size:12px;color:#666;margin:3px 0} .stars{color:#FFA000;font-size:12px}
-.install{background:#01875f;color:#fff;border:0;padding:8px 18px;border-radius:20px;font-weight:900;height:36px;align-self:center}
-.install.done{background:#ddd;color:#333}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-end;justify-content:center;z-index:99}
-.modal>div{background:#fff;width:100%;max-width:500px;border-radius:20px 20px 0 0;padding:18px;max-height:85vh;overflow:auto}
-.shots{display:flex;gap:8px;overflow-x:auto;margin:10px 0} .shots div{min-width:120px;height:180px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:40px}
-.feat{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0} .feat span{background:#E8F5E9;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700}
-.bar{height:8px;background:#eee;border-radius:10px;overflow:hidden;margin:8px 0} .bar i{display:block;height:100%;background:#01875f;width:0%;transition:width .3s}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #eee;font-size:12px;font-weight:700}
-.bottom div{text-align:center} .bottom .on{color:#01875f}
+.hd{background:#fff;padding:10px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.logo{font-weight:900;font-size:20px;color:#01875f}.logo span{color:#000}
+.search{flex:1;background:#eee;border-radius:30px;padding:9px 12px;display:flex;gap:6px}.search input{border:0;background:transparent;outline:none;width:100%}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px;background:#fff} .tabs button{border:1px solid #ddd;background:#fff;padding:8px 14px;border-radius:20px;font-weight:700;white-space:nowrap} .tabs button.on{background:#01875f;color:#fff}
+.app{background:#fff;border-radius:14px;padding:12px;display:flex;gap:12px;margin:0 12px 10px;cursor:pointer}
+.app .ic{width:64px;height:64px;border-radius:16px;font-size:34px;display:flex;align-items:center;justify-content:center;color:#fff}
+.info{flex:1}.info b{font-size:14px}.info p{font-size:11px;color:#666}
+.btn{background:#01875f;color:#fff;border:0;padding:8px 16px;border-radius:20px;font-weight:900;height:34px;align-self:center}
+.btn.done{background:#ddd;color:#333}
+.homeScreen{display:none;padding:12px} .homeScreen h3{margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.happ{background:#fff;border-radius:16px;padding:12px 4px;text-align:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.1)} .happ .ic{width:52px;height:52px;border-radius:14px;margin:0 auto 6px;font-size:26px;display:flex;align-items:center;justify-content:center;color:#fff} .happ span{font-size:11px;font-weight:700}
+.modal{position:fixed;inset:0;background:#000;display:none;z-index:99;flex-direction:column} .modalTop{background:#fff;padding:10px;display:flex;justify-content:space-between;font-weight:900}
+.content{flex:1;overflow:auto;background:#fff;padding:12px}
+.feed{margin-bottom:12px;border:1px solid #eee;border-radius:12px;overflow:hidden} .feed .vid{height:220px;display:flex;align-items:center;justify-content:center;font-size:60px;color:#fff} .feed .meta{padding:10px;display:flex;justify-content:space-between}
+.gameBox{height:260px;background:#7ED321;position:relative;border-radius:12px;overflow:hidden} .road{position:absolute;left:0;right:0;top:60%;height:40%;background:#555} #char{position:absolute;font-size:38px;transition:all .15s}
+.ctl{display:flex;justify-content:center;gap:8px;margin:10px 0} .ctl button{width:58px;height:52px;font-size:22px;border-radius:12px;border:0;background:#eee}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #eee;font-weight:700;font-size:12px;z-index:30} .nav .on{color:#01875f}
 </style></head><body>
-<div class="header"><div class="logo">▶️ BD <span>Play</span></div><div class="search">🔍 <input id="searchInput" placeholder="Vice City, Police, Bangladesh..." oninput="searchGame(this.value)"></div><div>👮‍♂️</div></div>
+<div class="hd"><div class="logo">▶️ BD <span>Play</span></div><div class="search">🔍 <input placeholder="TikTok, Facebook, Daraz, Cycle..." oninput="searchApp(this.value)"></div><div>👤</div></div>
 
-<div class="cats"><button class="active" onclick="filterCat('all',this)">সব</button><button onclick="filterCat('vice',this)">Vice City</button><button onclick="filterCat('police',this)">Police</button><button onclick="filterCat('open',this)">Open World</button><button onclick="filterCat('bangla',this)">বাংলাদেশ</button></div>
+<!-- STORE VIEW -->
+<div id="storeView">
+<div class="tabs"><button class="on" onclick="filterCat('all',this)">সব</button><button onclick="filterCat('social',this)">Social</button><button onclick="filterCat('shop',this)">Shopping</button><button onclick="filterCat('game',this)">Games</button><button onclick="filterCat('kids',this)">বাচ্চাদের</button><button onclick="filterCat('vice',this)">Vice City</button></div>
+<div style="background:linear-gradient(90deg,#0A3D00,#2E7D00);color:#fff;margin:12px;border-radius:14px;padding:16px"><h2>🇧🇩 BANGLADESH VICE CITY</h2><p style="font-size:12px;margin:4px 0">পুলিশ হও • বর্ডার চেক • বন্দুক কেনো</p><button class="btn" style="background:#FFC400;color:#000" onclick="installApp(0,this)">INSTALL ▶️</button></div>
+<div id="appList"></div><div style="height:80px"></div>
+</div>
 
-<div class="banner"><div><h2>🇧🇩 BANGLADESH VICE CITY</h2><p>পুলিশ অফিসার হও • বর্ডারে পাসপোর্ট চেক করো • বন্দুক কেনো • লেভেল আপ!</p><p>⭐ 4.9 • 10M+ ডাউনলোড • 250 MB</p></div><button onclick="openGame(0)">INSTALL ▶️</button></div>
+<!-- HOME SCREEN VIEW - ডাউনলোড করলে এখানে আসবে -->
+<div id="homeView" class="homeScreen"><h3>📱 তোমার মোবাইল - Home Screen</h3><p style="font-size:12px;color:#666;margin-bottom:10px">ডাউনলোড করা অ্যাপ এখানে আসবে। ক্লিক করলেই অ্যাপ খুলবে!</p><div class="grid" id="homeGrid"></div><div style="margin-top:14px;background:#FFF3E0;padding:12px;border-radius:12px;font-size:13px">💡 <b>টিপস:</b> Store থেকে INSTALL করো → Home Screen এ অ্যাপ চলে আসবে → ক্লিক করে খেলো!</div></div>
 
-<div class="sec"><h3>🔥 তোমার জন্য Vice City গেম</h3><div id="list"></div></div>
+<!-- APP OPENER -->
+<div class="modal" id="appModal"><div class="modalTop"><span id="appTitle">App</span><button onclick="closeApp()" style="border:0;background:#eee;padding:6px 12px;border-radius:20px;font-weight:900">✕ বন্ধ</button></div><div class="content" id="appContent"></div></div>
 
-<div class="modal" id="detail"><div id="detailBox"></div></div>
-
-<div style="height:70px"></div>
-<div class="bottom"><div class="on">🎮<br>Games</div><div>🔍<br>Search</div><div>📚<br>My Apps</div><div>👤<br>Profile</div></div>
+<div class="nav"><div class="on" id="navStore" onclick="showView('store')">🎮<br>Play Store</div><div id="navHome" onclick="showView('home')">🏠<br>Home Screen <span id="homeBadge" style="background:#E91E63;color:#fff;padding:1px 6px;border-radius:10px">0</span></div></div>
 
 <script>
-let games=[
- {id:0,icon:'🇧🇩',color:'#2E7D00',name:'Bangladesh Vice City',dev:'BD Games Studio',star:'4.9',dl:'10M+',size:'250 MB',cat:'vice bangla police',desc:'তুমি পুলিশ অফিসার! ঢাকা শহরে গাড়ি চালাও, বর্ডারে পাসপোর্ট চেক করো, চোর ধরো, সংসদ ভবন দেখো।',feats:['👮‍♂️ পুলিশ ক্যারেক্টার','🚓 পুলিশ গাড়ি','🏛️ সংসদ ভবন','🛂 বর্ডার মিশন','🔫 বন্দুকের দোকান','🏠 নিজের বাড়ি','📝 রিপোর্ট মিশন'],shots:['👮‍♂️','#2E7D00','🚓','#333','🏛️','#FFE082','🛂','#BBDEFB']},
- {id:1,icon:'🚓',color:'#0B1DFF',name:'Police Vice City - Dhaka',dev:'Police Games BD',star:'4.7',dl:'5M+',size:'180 MB',cat:'police vice',desc:'ঢাকা পুলিশের গল্প। ট্রাফিক সামলাও, চোর ধাওয়া করো, সাইরেন বাজাও!',feats:['🚓 পুলিশ গাড়ি','🚨 সাইরেন','🚦 ট্রাফিক','🏃 চোর ধাওয়া'],shots:['🚓','#0B1DFF','🚨','#FFCDD2','🏃','#FFF9C4']},
- {id:2,icon:'🏙️',color:'#FF8A00',name:'Dhaka Open World City',dev:'Open World Lab',star:'4.6',dl:'1M+',size:'320 MB',cat:'open bangla',desc:'পুরা ঢাকা শহর ঘুরো — গুলশান, মিরপুর, উত্তরা, সংসদ, বাজার। বড় বড় বাড়ি, রাস্তা, বাস-ট্রাক!',feats:['🏙️ বড় শহর','🚌 বাস-ট্রাক','🏠 অনেক বাড়ি','🛒 বাজার'],shots:['🏙️','#FF8A00','🚌','#FFE082','🏠','#C8E6C9']},
- {id:3,icon:'🛂',color:'#E91E63',name:'Border Police Simulator',dev:'Border Studio',star:'4.8',dl:'2M+',size:'150 MB',cat:'police vice',desc:'বর্ডারে গেট খোলো, পাসপোর্ট চেক করো, YES হলে ছাড়ো, NO হলে জেল / জরিমানা!',feats:['🛂 পাসপোর্ট চেক','🔒 জেলখানা','💰 জরিমানা','🚚 ট্রাক চেক'],shots:['🛂','#E91E63','🔒','#333','💰','#FFC400']},
- {id:4,icon:'🔫',color:'#333',name:'Gun Shop Tycoon BD',dev:'BD Tycoon',star:'4.5',dl:'500K+',size:'95 MB',cat:'open',desc:'বন্দুকের দোকান চালাও, দামাদামি করে বন্দুক কেনো-বেচো, পুলিশকে সাপ্লাই দাও!',feats:['🔫 বন্দুক','💬 দামাদামি','🏪 দোকান'],shots:['🔫','#333','🏪','#BBDEFB']},
+let apps=[
+ {id:0,name:'Bangladesh Vice City',dev:'BD Games',icon:'🇧🇩',color:'#2E7D00',cat:'vice game',star:'4.9',dl:'10M+',size:'250 MB',type:'vice'},
+ {id:1,name:'TikTok',dev:'TikTok Pte',icon:'🎵',color:'#000',cat:'social',star:'4.5',dl:'1B+',size:'180 MB',type:'tiktok'},
+ {id:2,name:'Facebook',dev:'Meta',icon:'f',color:'#1877F2',cat:'social',star:'4.3',dl:'5B+',size:'120 MB',type:'facebook'},
+ {id:3,name:'Daraz',dev:'Daraz',icon:'🛒',color:'#FF6A00',cat:'shop',star:'4.6',dl:'100M+',size:'95 MB',type:'daraz'},
+ {id:4,name:'Amazon',dev:'Amazon',icon:'a',color:'#FF9900',cat:'shop',star:'4.7',dl:'500M+',size:'110 MB',type:'amazon'},
+ {id:5,name:'Cycle Race Game',dev:'Kids Games',icon:'🚲',color:'#00C853',cat:'game kids',star:'4.8',dl:'50M+',size:'80 MB',type:'cycle'},
+ {id:6,name:'Bike Riding 3D',dev:'Bike Studio',icon:'🏍️',color:'#E91E63',cat:'game',star:'4.7',dl:'100M+',size:'220 MB',type:'bike'},
+ {id:7,name:'Football Soccer',dev:'Football Lab',icon:'⚽',color:'#0B1DFF',cat:'game kids',star:'4.9',dl:'200M+',size:'190 MB',type:'football'},
+ {id:8,name:'Kids Coloring',dev:'Kids World',icon:'🎨',color:'#FF00AA',cat:'kids',star:'4.9',dl:'20M+',size:'45 MB',type:'kids'},
+ {id:9,name:'Police Vice City',dev:'Police Games',icon:'🚓',color:'#333',cat:'vice game',star:'4.7',dl:'5M+',size:'180 MB',type:'vice'},
 ];
-function renderList(arr){ document.getElementById('list').innerHTML=arr.map(g=>`
- <div class="game" onclick="openGame(${g.id})"><div style="width:70px;height:70px;border-radius:16px;background:${g.color};font-size:38px;display:flex;align-items:center;justify-content:center">${g.icon}</div>
- <div class="info"><b>${g.name}</b><p>${g.dev}</p><p><span class="stars">⭐ ${g.star}</span> • ${g.dl} • ${g.size}</p></div>
- <button class="install" onclick="event.stopPropagation();install(this,${g.id})">INSTALL</button></div>`).join(''); }
-renderList(games);
-function searchGame(v){ let q=v.toLowerCase(); renderList(games.filter(g=>g.name.toLowerCase().includes(q)||g.cat.includes(q))); }
-function filterCat(c,btn){ document.querySelectorAll('.cats button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); if(c=='all') renderList(games); else renderList(games.filter(g=>g.cat.includes(c))); }
-function openGame(id){ let g=games.find(x=>x.id==id); let shots=''; for(let i=0;i<g.shots.length;i+=2){ shots+=`<div style="background:${g.shots[i+1]}">${g.shots[i]}</div>`; }
- document.getElementById('detailBox').innerHTML=`
- <div style="display:flex;gap:12px"><div style="width:80px;height:80px;border-radius:18px;background:${g.color};font-size:45px;display:flex;align-items:center;justify-content:center">${g.icon}</div><div><h2>${g.name}</h2><p style="color:#01875f;font-weight:700">${g.dev}</p><p>⭐ ${g.star} • ${g.dl} ডাউনলোড • ${g.size}</p></div></div>
- <div class="shots">${shots}</div>
- <p style="font-size:14px;line-height:1.5">${g.desc}</p>
- <h3 style="margin:10px 0 4px">✨ এই গেমে কি কি আছে</h3><div class="feat">${g.feats.map(f=>`<span>${f}</span>`).join('')}</div>
- <div id="prog" style="display:none"><p id="progText">Downloading... 0%</p><div class="bar"><i id="barFill"></i></div></div>
- <button class="install" style="width:100%;padding:14px;font-size:16px;margin-top:10px" onclick="startDownload(this)">⬇️ INSTALL - ${g.size}</button>
- <button style="width:100%;padding:12px;border:0;background:#eee;border-radius:20px;font-weight:900;margin-top:8px" onclick="closeDetail()">❌ বন্ধ করো</button>`;
- document.getElementById('detail').style.display='flex';
+let installed=[];
+function renderApps(list){ document.getElementById('appList').innerHTML=list.map(a=>`
+ <div class="app"><div class="ic" style="background:${a.color}">${a.icon}</div><div class="info"><b>${a.name}</b><p>${a.dev}</p><p>⭐ ${a.star} • ${a.dl} • ${a.size}</p></div><button class="btn ${installed.includes(a.id)?'done':''}" onclick="installApp(${a.id},this)">${installed.includes(a.id)?'✅ OPEN':'INSTALL'}</button></div>`).join(''); }
+renderApps(apps);
+function searchApp(v){ let q=v.toLowerCase(); renderApps(apps.filter(a=>a.name.toLowerCase().includes(q)||a.cat.includes(q))); }
+function filterCat(c,btn){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); if(c=='all') renderApps(apps); else renderApps(apps.filter(a=>a.cat.includes(c))); }
+function showView(v){ document.getElementById('storeView').style.display=v=='store'?'block':'none'; document.getElementById('homeView').style.display=v=='home'?'block':'none'; document.getElementById('navStore').className=v=='store'?'on':''; document.getElementById('navHome').className=v=='home'?'on':''; renderHome(); }
+function installApp(id,btn){ if(installed.includes(id)){ openApp(id); return; } let a=apps.find(x=>x.id==id); btn.innerText='0%'; let p=0; let iv=setInterval(()=>{ p+=20; btn.innerText=p+'%'; if(p>=100){ clearInterval(iv); installed.push(id); btn.innerText='✅ OPEN'; btn.classList.add('done'); document.getElementById('homeBadge').innerText=installed.length; alert('🎉 '+a.name+' ডাউনলোড হয়ে গেছে! এখন Home Screen এ চলে গেছে! 🏠 Home Screen চাপো!'); renderApps(apps); } },200); }
+function renderHome(){ let g=document.getElementById('homeGrid'); if(installed.length==0){ g.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#888;padding:20px">এখনো কিছু ডাউনলোড করো নাই।<br>Store থেকে INSTALL করো!</p>'; return; } g.innerHTML=installed.map(id=>{ let a=apps.find(x=>x.id==id); return `<div class="happ" onclick="openApp(${id})"><div class="ic" style="background:${a.color}">${a.icon}</div><span>${a.name}</span></div>`; }).join(''); }
+
+let gx=20, gy=80, score=0, likes=0;
+function openApp(id){ let a=apps.find(x=>x.id==id); document.getElementById('appTitle').innerText=a.icon+' '+a.name; let c=document.getElementById('appContent');
+ if(a.type=='facebook'){ c.innerHTML=`<h3>📘 Facebook - Reels</h3>${[1,2,3].map(i=>`<div class="feed"><div class="vid" style="background:#${['1877F2','E91E63','2E7D00'][i-1]}">🎬<br>Reel ${i}</div><div class="meta"><span>👤 Rahim • ঢাকার ভিডিও ${i}</span><button onclick="like(this)" style="border:0;background:#eee;padding:6px 12px;border-radius:20px">❤️ Like</button></div></div>`).join('')}<p>👍 তুমি Facebook এর ভিতরে! Reels দেখতেছো!</p>`; }
+ else if(a.type=='tiktok'){ c.innerHTML=`<h3>🎵 TikTok - For You</h3><div class="feed"><div class="vid" style="background:#000">🎵<br>Funny Video</div><div class="meta"><span>@rahim_bangladesh</span><button onclick="like(this)" style="border:0;background:#eee;padding:6px 12px;border-radius:20px">❤️ 1.2K</button></div></div><button style="width:100%;padding:12px;background:#000;color:#fff;border:0;border-radius:12px;font-weight:900" onclick="alert('⏭️ পরের ভিডিও!')">⏭️ পরের ভিডিও দেখো</button>`; }
+ else if(a.type=='daraz'||a.type=='amazon'){ c.innerHTML=`<h3>🛒 ${a.name} - Shopping</h3>${[['📱 মোবাইল','৳12,000'],['👟 জুতা','৳1,500'],['🎧 হেডফোন','৳900']].map(p=>`<div class="feed" style="padding:12px;display:flex;justify-content:space-between"><span>${p[0]} - <b>${p[1]}</b></span><button onclick="alert('✅ কার্টে Add হইছে!')" style="background:#FF6A00;color:#fff;border:0;padding:8px 14px;border-radius:20px;font-weight:900">Add to Cart</button></div>`).join('')}`; }
+ else if(a.type=='cycle'){ c.innerHTML=`<h3>🚲 Cycle Game - তুমি সাইকেল চালাও!</h3><div class="gameBox"><div class="road"></div><div id="char" style="left:20px;top:80px">🚲🧑</div></div><div class="ctl"><button onclick="moveChar(0,-1)">⬆️</button><button onclick="moveChar(-1,0)">⬅️</button><button onclick="moveChar(0,1)">⬇️</button><button onclick="moveChar(1,0)">➡️</button></div><p id="score">Score: 0 • সাইকেল চালায় সামনে যাও!</p>`; gx=20;gy=80; }
+ else if(a.type=='bike'){ c.innerHTML=`<h3>🏍️ Bike Riding - বাইক চালাও!</h3><div class="gameBox" style="background:#FF9800"><div class="road"></div><div id="char" style="left:20px;top:80px">🏍️</div></div><div class="ctl"><button onclick="moveChar(0,-1)">⬆️</button><button onclick="moveChar(-1,0)">⬅️</button><button onclick="moveChar(0,1)">⬇️</button><button onclick="moveChar(1,0)">➡️</button></div><p>🏍️ ভ্রুম ভ্রুম! বাইক চালাচ্ছো!</p>`; gx=20;gy=80; }
+ else if(a.type=='football'){ c.innerHTML=`<h3>⚽ Football - গোল দাও!</h3><div class="gameBox" style="background:#4CAF50"><div style="position:absolute;right:10px;top:80px;font-size:50px">🥅</div><div id="char" style="left:20px;top:100px">⚽🧑</div></div><div class="ctl"><button onclick="moveChar(0,-1)">⬆️</button><button onclick="moveChar(-1,0)">⬅️</button><button onclick="moveChar(0,1)">⬇️</button><button onclick="moveChar(1,0)">➡️</button></div><p id="score">⚽ বল নিয়ে গোলপোস্টে (ডান দিকে) যাও!</p>`; gx=20;gy=100; }
+ else if(a.type=='kids'){ c.innerHTML=`<h3>🎨 Kids Coloring</h3><p>কোন রঙ দিবা?</p><div style="display:flex;gap:8px;margin:10px 0">${['🔴','🟢','🔵','🟡'].map(col=>`<button onclick="document.getElementById('paint').style.background='${col=='🔴'?'red':col=='🟢'?'green':col=='🔵'?'blue':'yellow'}'" style="font-size:30px;border:0;background:#eee;padding:10px;border-radius:12px">${col}</button>`).join('')}</div><div id="paint" style="height:180px;background:#fff;border:3px solid #333;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:60px">🐶</div><p>কুকুরটাকে রঙ করো!</p>`; }
+ else { c.innerHTML=`<h3>${a.icon} ${a.name}</h3><div class="gameBox"><div class="road"></div><div id="char" style="left:20px;top:80px">👮‍♂️🚓</div></div><div class="ctl"><button onclick="moveChar(0,-1)">⬆️</button><button onclick="moveChar(-1,0)">⬅️</button><button onclick="moveChar(0,1)">⬇️</button><button onclick="moveChar(1,0)">➡️</button></div><p>👮‍♂️ তুমি পুলিশ! গাড়ি চালায় বর্ডারে যাও!</p>`; gx=20;gy=80; }
+ document.getElementById('appModal').style.display='flex';
 }
-function closeDetail(){ document.getElementById('detail').style.display='none'; }
-function install(btn,id){ btn.innerText='...'; btn.classList.add('done'); let p=0; let iv=setInterval(()=>{ p+=15; btn.innerText=p+'%'; if(p>=100){ clearInterval(iv); btn.innerText='✅ PLAY'; btn.style.background='#FF8A00'; alert('🎉 '+games.find(g=>g.id==id).name+' ডাউনলোড হয়ে গেছে! এখন PLAY চাপো!'); } },200); }
-function startDownload(btn){ let p=0; document.getElementById('prog').style.display='block'; let iv=setInterval(()=>{ p+=10; document.getElementById('barFill').style.width=p+'%'; document.getElementById('progText').innerText='Downloading... '+p+'%'; if(p>=100){ clearInterval(iv); btn.innerText='🎮 PLAY NOW'; btn.style.background='#FF8A00'; alert('🎉 গেম রেডি! এখন খেলতে পারবা!'); } },300); }
+function moveChar(dx,dy){ gx+=dx*25; gy+=dy*25; gx=Math.max(0,Math.min(300,gx)); gy=Math.max(0,Math.min(180,gy)); let el=document.getElementById('char'); if(el){ el.style.left=gx+'px'; el.style.top=gy+'px'; } if(gx>260){ let s=document.getElementById('score'); if(s) s.innerText='🎉 GOOOAL! তুমি গোল দিছো!'; } }
+function like(btn){ btn.innerText='❤️ Liked!'; btn.style.background='#FFCDD2'; }
+function closeApp(){ document.getElementById('appModal').style.display='none'; }
 </script></body></html>
