@@ -1,109 +1,72 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BD GAMES WORLD - 4 Big Games</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#111;color:#fff}
-.hd{background:#FF6A00;padding:12px;text-align:center;font-weight:900;font-size:18px;position:sticky;top:0;z-index:20}
-.hd small{font-weight:400;font-size:12px;display:block}
-.list{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:#222;border-radius:16px;padding:14px;text-align:center;cursor:pointer;border:2px solid #333}
-.card .big{font-size:50px} .card b{font-size:14px;display:block;margin:6px 0 2px} .card p{font-size:11px;color:#aaa} .card button{background:#FF6A00;color:#fff;border:0;padding:8px 16px;border-radius:20px;font-weight:900;margin-top:8px;width:100%}
-.gameView{display:none;padding:12px} .topbar{display:flex;justify-content:space-between;background:#222;padding:10px;border-radius:10px;font-weight:900;font-size:13px}
-.area{position:relative;height:340px;background:#2E7D32;border-radius:14px;overflow:hidden;margin:10px 0;border:3px solid #fff}
-.enemy{position:absolute;font-size:32px;transition:all .3s} .arrow{position:absolute;font-size:26px;transition:all .2s}
-.ctl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap} .ctl button{padding:14px 18px;border:0;border-radius:14px;background:#fff;font-weight:900;font-size:16px} .ctl button:active{background:#FFC400}
-.ctl button.big{background:#FF6A00;color:#fff;width:100%;font-size:18px}
-.shop{background:#222;padding:10px;border-radius:12px;margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center} .shop button{background:#333;color:#fff;border:1px solid #555;padding:8px 12px;border-radius:10px;font-weight:700}
-.back{background:#fff;color:#000;border:0;padding:10px 16px;border-radius:20px;font-weight:900;width:100%;margin-top:10px}
+<title>DARAZ Online Shop - সবকিছু কম দামে!</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f5f5f5}
+.top{background:#FF6A00;color:#fff;padding:10px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+.top b{font-size:18px} .top span{background:#fff;color:#FF6A00;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:900;cursor:pointer}
+.banner{background:linear-gradient(90deg,#FF6A00,#FF9800);color:#fff;padding:18px;text-align:center}
+.banner h1{font-size:22px} .banner p{font-size:13px;margin:6px 0}
+.banner button{background:#fff;color:#FF6A00;border:0;padding:10px 20px;border-radius:20px;font-weight:900}
+.search{padding:10px;background:#fff;display:flex;gap:8px} .search input{flex:1;padding:12px;border:1px solid #ddd;border-radius:20px;outline:none} .search button{background:#FF6A00;color:#fff;border:0;padding:0 18px;border-radius:20px;font-weight:900}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff} .cats button{border:1px solid #ddd;background:#fff;padding:8px 14px;border-radius:20px;white-space:nowrap;font-weight:700} .cats button.on{background:#FF6A00;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.1)}
+.card .img{height:130px;display:flex;align-items:center;justify-content:center;font-size:55px} .card .info{padding:10px} .card .info b{font-size:13px;display:block} .card .info small{color:#888;font-size:11px}
+.price{color:#FF6A00;font-weight:900;font-size:16px} .old{color:#aaa;text-decoration:line-through;font-size:12px;margin-left:4px} .off{background:#FF3D00;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px}
+.add{width:100%;background:#FF6A00;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:900;margin-top:8px}
+.cartBtn{position:fixed;bottom:20px;right:15px;background:#FF6A00;color:#fff;border:0;padding:14px 20px;border-radius:30px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:30}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:99}
+.modal>div{background:#fff;width:100%;max-width:500px;border-radius:20px 20px 0 0;padding:18px;max-height:85vh;overflow:auto}
+.inp{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0} .pay{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0} .pay button{flex:1;border:1px solid #ddd;background:#fff;padding:10px;border-radius:10px;font-weight:700} .pay button.on{background:#E8F5E9;border-color:#00C853}
+.orderBtn{width:100%;background:#00C853;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:900;font-size:16px;margin-top:10px}
 </style></head><body>
-<div class="hd">🎮 BD GAMES WORLD <small>৪টা বড় গেম • প্রতিটার ১০০ লেভেল • সব খেলা যায়!</small></div>
+<div class="top"><b>🛒 DARAZ <span style="background:transparent;color:#fff;padding:0">Online Shop</span></b><span onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</span></div>
+<div class="banner"><h1>🔥 ঈদ অফার - ৫০% ছাড়!</h1><p>সারা বাংলাদেশে হোম ডেলিভারি • ক্যাশ অন ডেলিভারি</p><button onclick="document.getElementById('grid').scrollIntoView()">🛍️ এখনই কেনাকাটা করো</button></div>
+<div class="search"><input id="searchInput" placeholder="🔍 শাড়ি, জামা, জুতা, ঘড়ি, মোবাইল..." oninput="searchP(this.value)"><button onclick="searchP(document.getElementById('searchInput').value)">Search</button></div>
+<div class="cats"><button class="on" onclick="filterP('all',this)">সব</button><button onclick="filterP('jama',this)">👗 জামা</button><button onclick="filterP('shari',this)">🥻 শাড়ি</button><button onclick="filterP('juta',this)">👟 জুতা</button><button onclick="filterP('watch',this)">⌚ ঘড়ি</button><button onclick="filterP('mobile',this)">📱 মোবাইল</button><button onclick="filterP('cosmetic',this)">💄 কসমেটিক</button></div>
 
-<!-- HOME - GAME LIST -->
-<div id="home">
-<div class="list">
-<div class="card" onclick="openGame('archery')"><div class="big">🏹</div><b>তীর ধনুক - গুন্ডা মারো</b><p>⭐ 4.9 • 100 Level • গুন্ডা আসবে</p><button>▶️ PLAY</button></div>
-<div class="card" onclick="openGame('gun')"><div class="big">🔫</div><b>বন্দুক - এনিমি মারো</b><p>⭐ 4.8 • 100 Level • গুলি মারো</p><button>▶️ PLAY</button></div>
-<div class="card" onclick="openGame('temple')"><div class="big">🏃‍♂️🦈</div><b>Temple Run - হাঙ্গর</b><p>⭐ 4.9 • কয়েন • প্যারাসুট</p><button>▶️ PLAY</button></div>
-<div class="card" onclick="openGame('car')"><div class="big">🚗🚆</div><b>গাড়ি - কয়েন + ট্রেন</b><p>⭐ 4.7 • ট্রেন আসবে • কয়েন</p><button>▶️ PLAY</button></div>
-</div>
-<div style="background:#222;margin:0 12px 12px;padding:14px;border-radius:14px;text-align:center"><h3>🏆 তোমার রেকর্ড</h3><p style="font-size:13px;color:#aaa;margin-top:6px">🏹 তীর: <span id="rArch">Lv 1</span> | 🔫 বন্দুক: <span id="rGun">Lv 1</span><br>🏃 Temple: <span id="rTemple">0 কয়েন</span> | 🚗 গাড়ি: <span id="rCar">0 কয়েন</span></p></div>
-</div>
+<div class="grid" id="grid"></div>
 
-<!-- 1. ARCHERY -->
-<div id="game-archery" class="gameView">
-<div class="topbar"><span>🏹 তীর ধনুক</span><span>Level <span id="aLevel">1</span>/100</span><span>🪙 <span id="aCoin">0</span></span><span>❤️ <span id="aLife">3</span></span></div>
-<div class="area" id="aArea" style="background:linear-gradient(#87CEEB,#2E7D32)"><div id="aPlayer" style="position:absolute;left:10px;top:150px;font-size:38px">🏹🧑</div></div>
-<div class="shop"><button onclick="upgradeBow()">🏹 তীর আপডেট - 🪙50 (Power: <span id="aPower">1</span>)</button><button onclick="buyLife()">❤️ লাইফ কিনো - 🪙30</button></div>
-<div class="ctl"><button class="big" onclick="shootArrow()">🏹 তীর মারো!</button></div>
-<p style="text-align:center;font-size:12px;color:#aaa;margin-top:8px">গুন্ডা আসবে → তীর মারো → ৫টা মারলেই পরের লেভেল! প্রতি লেভেলে নতুন গুন্ডা!</p>
-<button class="back" onclick="goHome()">⬅️ সব গেমে ফেরত</button>
-</div>
+<button class="cartBtn" onclick="openCart()">🛒 Cart দেখো (<span id="cartCount2">0</span>)</button>
 
-<!-- 2. GUN -->
-<div id="game-gun" class="gameView">
-<div class="topbar"><span>🔫 বন্দুক</span><span>Level <span id="gLevel">1</span>/100</span><span>🪙 <span id="gCoin">0</span></span><span>🔫 <span id="gGun">পিস্তল</span></span></div>
-<div class="area" id="gArea" style="background:linear-gradient(#333,#111)"><div style="position:absolute;left:10px;top:150px;font-size:38px">👮‍♂️🔫</div></div>
-<div class="shop"><button onclick="upgradeGun()">🔫 বন্দুক আপডেট - 🪙80 (<span id="gGun2">পিস্তল</span> → রাইফেল → AK-47)</button></div>
-<div class="ctl"><button class="big" onclick="shootGun()">🔫 গুলি মারো!</button></div>
-<p style="text-align:center;font-size:12px;color:#aaa;margin-top:8px">সামনে এনিমি আসবে → গুলি মারো → ৫টা মারলেই পরের লেভেল! লেভেল যত বাড়বে এনিমি তত দ্রুত!</p>
-<button class="back" onclick="goHome()">⬅️ সব গেমে ফেরত</button>
-</div>
-
-<!-- 3. TEMPLE RUN -->
-<div id="game-temple" class="gameView">
-<div class="topbar"><span>🏃 Temple Run</span><span>🪙 <span id="tCoin">0</span></span><span>📏 <span id="tDist">0</span>m</span><span>🦈 হাঙ্গর আসতেছে!</span></div>
-<div class="area" id="tArea" style="background:linear-gradient(#FF9800,#8D6E63)"><div id="tPlayer" style="position:absolute;left:120px;top:220px;font-size:38px">🏃‍♂️</div><div id="tShark" style="position:absolute;left:10px;top:230px;font-size:38px">🦈</div></div>
-<div class="ctl"><button onclick="templeMove(-1)">⬅️ বাম</button><button onclick="templeJump()">⬆️ লাফ / 🪂 প্যারাসুট</button><button onclick="templeMove(1)">➡️ ডান</button></div>
-<div class="ctl"><button class="big" onclick="startTemple()">🏃 দৌড় শুরু করো!</button></div>
-<p style="text-align:center;font-size:12px;color:#aaa;margin-top:8px">কয়েন নাও, পাথর থেকে বাঁচো, হাঙ্গর তোমাকে ধরতে পারবে না!</p>
-<button class="back" onclick="goHome()">⬅️ সব গেমে ফেরত</button>
-</div>
-
-<!-- 4. CAR -->
-<div id="game-car" class="gameView">
-<div class="topbar"><span>🚗 গাড়ি গেম</span><span>🪙 <span id="cCoin">0</span></span><span>🚆 ট্রেন আসতেছে!</span><span>💨 <span id="cSpeed">60</span></span></div>
-<div class="area" id="cArea" style="background:#333"><div id="cPlayer" style="position:absolute;left:120px;top:240px;font-size:40px">🚗</div><div id="cTrain" style="position:absolute;left:260px;top:-60px;font-size:50px">🚆</div></div>
-<div class="ctl"><button onclick="carMove(-1)">⬅️ বাম</button><button onclick="carMove(1)">➡️ ডান</button><button onclick="carBoost()">💨 স্পিড!</button></div>
-<div class="ctl"><button class="big" onclick="startCar()">🚗 গাড়ি চালাও!</button></div>
-<p style="text-align:center;font-size:12px;color:#aaa;margin-top:8px">কয়েন নাও, ট্রেন আর অন্য গাড়ি থেকে বাঁচো!</p>
-<button class="back" onclick="goHome()">⬅️ সব গেমে ফেরত</button>
-</div>
+<div class="modal" id="cartModal"><div>
+<h2>🛒 তোমার কার্ট</h2><div id="cartItems"></div>
+<p style="margin:10px 0;font-weight:900">মোট: ৳<span id="total">0</span> • ডেলিভারি: ৳60 • <b>সবমোট: ৳<span id="grand">0</span></b></p>
+<h3>📦 অর্ডার করতে তোমার তথ্য দাও</h3>
+<input class="inp" id="cName" placeholder="👤 তোমার নাম - যেমন: রহিম">
+<input class="inp" id="cPhone" placeholder="📞 মোবাইল নম্বর - 01xxxxxxxx>
+<input class="inp" id="cAddr" placeholder="🏠 ঠিকানা - গ্রাম / থানা / জেলা">
+<p><b>💰 কিভাবে টাকা দিবা?</b></p>
+<div class="pay"><button onclick="selPay(this,'Cash on Delivery')">💵 ক্যাশ অন ডেলিভারি</button><button onclick="selPay(this,'bKash')">📱 bKash</button><button onclick="selPay(this,'Nagad')">📱 নগদ</button></div>
+<p id="payInfo" style="font-size:12px;color:#666">মাল হাতে পেয়ে টাকা দিবা।</p>
+<button class="orderBtn" onclick="placeOrder()">✅ অর্ডার কনফার্ম করো</button>
+<button style="width:100%;padding:12px;border:0;background:#eee;border-radius:12px;font-weight:900;margin-top:8px" onclick="closeCart()">❌ বন্ধ করো</button>
+</div></div>
 
 <script>
-function openGame(n){ document.getElementById('home').style.display='none'; document.querySelectorAll('.gameView').forEach(d=>d.style.display='none'); document.getElementById('game-'+n).style.display='block'; if(n=='archery') spawnArchery(); if(n=='gun') spawnGun(); }
-function goHome(){ document.getElementById('home').style.display='block'; document.querySelectorAll('.gameView').forEach(d=>d.style.display='none'); document.getElementById('rArch').innerText='Lv '+aLevel; document.getElementById('rGun').innerText='Lv '+gLevel; document.getElementById('rTemple').innerText=tCoin+' কয়েন'; document.getElementById('rCar').innerText=cCoin+' কয়েন'; }
-
-// ===== 1. ARCHERY =====
-let aLevel=1,aCoin=0,aLife=3,aPower=1,aKills=0,aEnemies=[];
-let goondas=['😡','😈','👹','🤬','💀','🦹','👺'];
-function spawnArchery(){ let area=document.getElementById('aArea'); area.querySelectorAll('.enemy').forEach(e=>e.remove()); aEnemies=[]; for(let i=0;i<3+aLevel;i++){ let e=document.createElement('div'); e.className='enemy'; e.innerText=goondas[Math.floor(Math.random()*goondas.length)]; e.style.left=(180+Math.random()*120)+'px'; e.style.top=(30+Math.random()*260)+'px'; e.onclick=()=>hitEnemy(e,'arch'); area.appendChild(e); aEnemies.push(e); } }
-function shootArrow(){ let area=document.getElementById('aArea'); let ar=document.createElement('div'); ar.className='arrow'; ar.innerText='🏹'; ar.style.left='50px'; ar.style.top=(150+Math.random()*40)+'px'; area.appendChild(ar); setTimeout(()=>{ ar.style.left='320px'; setTimeout(()=>{ if(aEnemies.length>0){ let target=aEnemies[0]; hitEnemy(target,'arch'); } ar.remove(); },250); },50); }
-function hitEnemy(e,type){ e.innerText='💥'; setTimeout(()=>e.remove(),200); if(type=='arch'){ aEnemies=aEnemies.filter(x=>x!==e); aCoin+=10*aPower; aKills++; document.getElementById('aCoin').innerText=aCoin; if(aKills>=5){ aLevel++; aKills=0; document.getElementById('aLevel').innerText=aLevel; alert('🎉 তীর গেম - Level '+aLevel+'! নতুন গুন্ডা আসছে! Level '+aLevel+'/100'); spawnArchery(); } else if(aEnemies.length==0) spawnArchery(); } else { gCoin+=10; gKills++; document.getElementById('gCoin').innerText=gCoin; if(gKills>=5){ gLevel++; gKills=0; document.getElementById('gLevel').innerText=gLevel; alert('🎉 বন্দুক গেম - Level '+gLevel+'! এনিমি আরো দ্রুত!'); spawnGun(); } } }
-function upgradeBow(){ if(aCoin<50) return alert('কয়েন কম! আগে গুন্ডা মারো'); aCoin-=50; aPower++; document.getElementById('aCoin').innerText=aCoin; document.getElementById('aPower').innerText=aPower; alert('🏹 তীর আপডেট হইছে! এখন Power '+aPower+'! এক তীরে বেশি ড্যামেজ!'); }
-function buyLife(){ if(aCoin<30) return alert('কয়েন কম!'); aCoin-=30; aLife++; document.getElementById('aCoin').innerText=aCoin; document.getElementById('aLife').innerText=aLife; }
-
-// ===== 2. GUN =====
-let gLevel=1,gCoin=0,gKills=0,gGunIdx=0,gGuns=['পিস্তল','রাইফেল','AK-47','স্নাইপার'];
-function spawnGun(){ let area=document.getElementById('gArea'); area.querySelectorAll('.enemy').forEach(e=>e.remove()); for(let i=0;i<3+gLevel;i++){ let e=document.createElement('div'); e.className='enemy'; e.innerText=['🧟','😡','👹','🦹','💀'][Math.floor(Math.random()*5)]; e.style.left=(180+Math.random()*120)+'px'; e.style.top=(30+Math.random()*260)+'px'; e.onclick=()=>hitEnemy(e,'gun'); area.appendChild(e); } }
-function shootGun(){ let area=document.getElementById('gArea'); let b=document.createElement('div'); b.className='arrow'; b.innerText='💥'; b.style.left='50px'; b.style.top=(150+Math.random()*40)+'px'; area.appendChild(b); setTimeout(()=>{ b.style.left='320px'; let en=area.querySelector('.enemy'); if(en) hitEnemy(en,'gun'); b.remove(); },200); }
-function upgradeGun(){ if(gCoin<80) return alert('কয়েন কম! আগে এনিমি মারো'); gCoin-=80; gGunIdx=Math.min(3,gGunIdx+1); document.getElementById('gCoin').innerText=gCoin; document.getElementById('gGun').innerText=gGuns[gGunIdx]; document.getElementById('gGun2').innerText=gGuns[gGunIdx]; alert('🔫 নতুন বন্দুক: '+gGuns[gGunIdx]+'!'); }
-
-// ===== 3. TEMPLE RUN =====
-let tCoin=0,tDist=0,tX=120,tRunning=false,tCoins=[];
-function startTemple(){ if(tRunning) return; tRunning=true; tDist=0; let area=document.getElementById('tArea'); area.querySelectorAll('.enemy').forEach(e=>e.remove()); let iv=setInterval(()=>{ if(!tRunning){ clearInterval(iv); return; } tDist+=5; document.getElementById('tDist').innerText=tDist; // কয়েন আসবে
- if(Math.random()>0.6){ let c=document.createElement('div'); c.className='enemy'; c.innerText='🪙'; c.style.left='300px'; c.style.top=(80+Math.random()*180)+'px'; area.appendChild(c); setTimeout(()=>{ c.style.left='10px'; setTimeout(()=>{ if(Math.abs(parseInt(c.style.top)-220)<40 && parseInt(c.style.left)<150){ tCoin+=5; document.getElementById('tCoin').innerText=tCoin; c.innerText='✨'; } c.remove(); },800); },50); }
- // হাঙ্গর কাছে আসবে
- let sh=document.getElementById('tShark'); let sx=parseInt(sh.style.left)+8; if(sx>100) sx=10; sh.style.left=sx+'px';
- if(tDist>500){ tRunning=false; alert('🎉 500m দৌড়াইছো! 🪂 প্যারাসুট খুলছে! তুমি উড়তেছো! কয়েন: '+tCoin); }
- },300); }
-function templeMove(d){ tX+=d*60; tX=Math.max(20,Math.min(280,tX)); document.getElementById('tPlayer').style.left=tX+'px'; }
-function templeJump(){ let p=document.getElementById('tPlayer'); p.style.top='120px'; p.innerText='🪂🧑'; setTimeout(()=>{ p.style.top='220px'; p.innerText='🏃‍♂️'; },600); }
-
-// ===== 4. CAR GAME =====
-let cCoin=0,cX=120,cRunning=false;
-function startCar(){ if(cRunning) return; cRunning=true; let area=document.getElementById('cArea'); let iv=setInterval(()=>{ if(!cRunning){ clearInterval(iv); return; } // কয়েন
- if(Math.random()>0.5){ let c=document.createElement('div'); c.className='enemy'; c.innerText='🪙'; c.style.left=(60+Math.random()*200)+'px'; c.style.top='-20px'; area.appendChild(c); setTimeout(()=>{ c.style.top='320px'; setTimeout(()=>{ if(Math.abs(parseInt(c.style.left)-cX)<30){ cCoin+=10; document.getElementById('cCoin').innerText=cCoin; } c.remove(); },700); },50); }
- // ট্রেন সাইড দিয়ে যাবে
- let tr=document.getElementById('cTrain'); let ty=parseInt(tr.style.top)+60; if(ty>350){ ty=-60; tr.style.left=(60+Math.random()*200)+'px'; } tr.style.top=ty+'px';
- },400); }
-function carMove(d){ cX+=d*60; cX=Math.max(20,Math.min(280,cX)); document.getElementById('cPlayer').style.left=cX+'px'; }
-function carBoost(){ document.getElementById('cSpeed').innerText='120'; setTimeout(()=>document.getElementById('cSpeed').innerText='60',1000); alert('💨 স্পিড বাড়াইছো! 120!'); }
+let products=[
+ {id:1,name:'মেয়েদের থ্রি-পিস - সুন্দর ডিজাইন',cat:'jama',emoji:'👗',color:'#FCE4EC',price:850,old:1700,off:'50%',sold:'1.2k বিক্রি'},
+ {id:2,name:'জামদানি শাড়ি - লাল',cat:'shari',emoji:'🥻',color:'#FFCDD2',price:1450,old:2900,off:'50%',sold:'800 বিক্রি'},
+ {id:3,name:'ছেলেদের স্নিকার জুতা',cat:'juta',emoji:'👟',color:'#E3F2FD',price:1150,old:2300,off:'50%',sold:'2k বিক্রি'},
+ {id:4,name:'স্মার্ট ওয়াচ - কল + হার্ট রেট',cat:'watch',emoji:'⌚',color:'#FFF3E0',price:950,old:1900,off:'50%',sold:'3k বিক্রি'},
+ {id:5,name:'মেয়েদের হিল জুতা',cat:'juta',emoji:'👠',color:'#F3E5F5',price:650,old:1300,off:'50%',sold:'900 বিক্রি'},
+ {id:6,name:'মোবাইল - 4GB RAM',cat:'mobile',emoji:'📱',color:'#E8F5E9',price:8950,old:12900,off:'31%',sold:'500 বিক্রি'},
+ {id:7,name:'লিপস্টিক সেট - 6 পিস',cat:'cosmetic',emoji:'💄',color:'#FCE4EC',price:450,old:900,off:'50%',sold:'1.5k বিক্রি'},
+ {id:8,name:'পাঞ্জাবি - ছেলেদের ঈদ কালেকশন',cat:'jama',emoji:'👕',color:'#FFFDE7',price:750,old:1500,off:'50%',sold:'2.5k বিক্রি'},
+ {id:9,name:'হেডফোন - ব্লুটুথ',cat:'mobile',emoji:'🎧',color:'#E0F7FA',price:550,old:1100,off:'50%',sold:'4k বিক্রি'},
+ {id:10,name:'বোরকা - কালো সুন্দর',cat:'jama',emoji:'🧕',color:'#ECEFF1',price:1050,old:2100,off:'50%',sold:'700 বিক্রি'},
+];
+let cart=[], payMethod='Cash on Delivery';
+function render(list){ document.getElementById('grid').innerHTML=list.map(p=>`
+ <div class="card"><div class="img" style="background:${p.color}">${p.emoji}</div><div class="info"><b>${p.name}</b><small>⭐ 4.8 • ${p.sold}</small><div><span class="price">৳${p.price}</span><span class="old">৳${p.old}</span> <span class="off">-${p.off}</span></div><button class="add" onclick="addCart(${p.id})">🛒 Add to Cart</button></div></div>`).join(''); }
+render(products);
+function searchP(v){ let q=v.toLowerCase(); render(products.filter(p=>p.name.toLowerCase().includes(q)||p.cat.includes(q))); }
+function filterP(c,btn){ document.querySelectorAll('.cats button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); if(c=='all') render(products); else render(products.filter(p=>p.cat==c)); }
+function addCart(id){ let p=products.find(x=>x.id==id); cart.push(p); document.getElementById('cartCount').innerText=cart.length; document.getElementById('cartCount2').innerText=cart.length; alert('✅ '+p.name+' কার্টে গেছে!'); }
+function openCart(){ if(cart.length==0) return alert('কার্ট খালি! আগে কিছু Add করো'); document.getElementById('cartItems').innerHTML=cart.map((p,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><span>${p.emoji} ${p.name}</span><b>৳${p.price} <span onclick="removeItem(${i})" style="color:red;cursor:pointer">❌</span></b></div>`).join(''); let t=cart.reduce((s,p)=>s+p.price,0); document.getElementById('total').innerText=t; document.getElementById('grand').innerText=t+60; document.getElementById('cartModal').style.display='flex'; }
+function removeItem(i){ cart.splice(i,1); document.getElementById('cartCount').innerText=cart.length; document.getElementById('cartCount2').innerText=cart.length; openCart(); }
+function closeCart(){ document.getElementById('cartModal').style.display='none'; }
+function selPay(btn,m){ document.querySelectorAll('.pay button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); payMethod=m; document.getElementById('payInfo').innerText=m=='Cash on Delivery'?'মাল হাতে পেয়ে টাকা দিবা।':m+' এ টাকা পাঠাও: 01XXXXXXXXX (পরে নম্বর বসাবা) - তারপর অর্ডার কনফার্ম করো।'; }
+function placeOrder(){ let n=document.getElementById('cName').value, ph=document.getElementById('cPhone').value, ad=document.getElementById('cAddr').value; if(!n||!ph||!ad) return alert('নাম, ফোন, ঠিকানা তিনটাই দাও!'); let t=cart.reduce((s,p)=>s+p.price,0)+60; let msg='🛒 নতুন অর্ডার - DARAZ Online Shop%0A👤 নাম: '+n+'%0A📞 ফোন: '+ph+'%0A🏠 ঠিকানা: '+ad+'%0A💰 পেমেন্ট: '+payMethod+'%0A📦 মাল: '+cart.map(p=>p.name+' ৳'+p.price).join(', ')+'%0A💵 মোট: ৳'+t; alert('🎉 অর্ডার হয়ে গেছে '+n+'!%0Aমোট: ৳'+t+'%0Aআমরা তোমাকে কল দিবো!'); // WhatsApp এ পাঠাতে চাইলে নিচের লাইনটা চালু করো - তোমার নম্বর বসাও
+ // window.open('https://wa.me/8801756596482?text='+msg,'_blank');
+ cart=[]; document.getElementById('cartCount').innerText=0; document.getElementById('cartCount2').innerText=0; closeCart(); }
 </script></body></html>
