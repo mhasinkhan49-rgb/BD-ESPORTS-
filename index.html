@@ -1,78 +1,109 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BD PLAY STORE PRO - All Apps</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f1f1f1}
-.hd{background:#fff;padding:10px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-.logo{font-weight:900;font-size:20px;color:#01875f}.logo span{color:#000}
-.search{flex:1;background:#eee;border-radius:30px;padding:9px 12px;display:flex;gap:6px}.search input{border:0;background:transparent;outline:none;width:100%}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px;background:#fff} .tabs button{border:1px solid #ddd;background:#fff;padding:8px 14px;border-radius:20px;font-weight:700;white-space:nowrap} .tabs button.on{background:#01875f;color:#fff}
-.app{background:#fff;border-radius:14px;padding:12px;display:flex;gap:12px;margin:0 12px 10px;cursor:pointer}
-.app .ic{width:64px;height:64px;border-radius:16px;font-size:34px;display:flex;align-items:center;justify-content:center;color:#fff}
-.info{flex:1}.info b{font-size:14px}.info p{font-size:11px;color:#666}
-.btn{background:#01875f;color:#fff;border:0;padding:8px 16px;border-radius:20px;font-weight:900;height:34px;align-self:center}
-.btn.done{background:#ddd;color:#333}
-.homeScreen{display:none;padding:12px} .homeScreen h3{margin:6px 0}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.happ{background:#fff;border-radius:16px;padding:12px 4px;text-align:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.1)} .happ .ic{width:52px;height:52px;border-radius:14px;margin:0 auto 6px;font-size:26px;display:flex;align-items:center;justify-content:center;color:#fff} .happ span{font-size:11px;font-weight:700}
-.modal{position:fixed;inset:0;background:#000;display:none;z-index:99;flex-direction:column} .modalTop{background:#fff;padding:10px;display:flex;justify-content:space-between;font-weight:900}
-.content{flex:1;overflow:auto;background:#fff;padding:12px}
-.feed{margin-bottom:12px;border:1px solid #eee;border-radius:12px;overflow:hidden} .feed .vid{height:220px;display:flex;align-items:center;justify-content:center;font-size:60px;color:#fff} .feed .meta{padding:10px;display:flex;justify-content:space-between}
-.gameBox{height:260px;background:#7ED321;position:relative;border-radius:12px;overflow:hidden} .road{position:absolute;left:0;right:0;top:60%;height:40%;background:#555} #char{position:absolute;font-size:38px;transition:all .15s}
-.ctl{display:flex;justify-content:center;gap:8px;margin:10px 0} .ctl button{width:58px;height:52px;font-size:22px;border-radius:12px;border:0;background:#eee}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #eee;font-weight:700;font-size:12px;z-index:30} .nav .on{color:#01875f}
+<title>BD GAMES WORLD - 4 Big Games</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#111;color:#fff}
+.hd{background:#FF6A00;padding:12px;text-align:center;font-weight:900;font-size:18px;position:sticky;top:0;z-index:20}
+.hd small{font-weight:400;font-size:12px;display:block}
+.list{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#222;border-radius:16px;padding:14px;text-align:center;cursor:pointer;border:2px solid #333}
+.card .big{font-size:50px} .card b{font-size:14px;display:block;margin:6px 0 2px} .card p{font-size:11px;color:#aaa} .card button{background:#FF6A00;color:#fff;border:0;padding:8px 16px;border-radius:20px;font-weight:900;margin-top:8px;width:100%}
+.gameView{display:none;padding:12px} .topbar{display:flex;justify-content:space-between;background:#222;padding:10px;border-radius:10px;font-weight:900;font-size:13px}
+.area{position:relative;height:340px;background:#2E7D32;border-radius:14px;overflow:hidden;margin:10px 0;border:3px solid #fff}
+.enemy{position:absolute;font-size:32px;transition:all .3s} .arrow{position:absolute;font-size:26px;transition:all .2s}
+.ctl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap} .ctl button{padding:14px 18px;border:0;border-radius:14px;background:#fff;font-weight:900;font-size:16px} .ctl button:active{background:#FFC400}
+.ctl button.big{background:#FF6A00;color:#fff;width:100%;font-size:18px}
+.shop{background:#222;padding:10px;border-radius:12px;margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center} .shop button{background:#333;color:#fff;border:1px solid #555;padding:8px 12px;border-radius:10px;font-weight:700}
+.back{background:#fff;color:#000;border:0;padding:10px 16px;border-radius:20px;font-weight:900;width:100%;margin-top:10px}
 </style></head><body>
-<div class="hd"><div class="logo">▶️ BD <span>Play</span></div><div class="search">🔍 <input placeholder="TikTok, Facebook, Daraz, Cycle..." oninput="searchApp(this.value)"></div><div>👤</div></div>
+<div class="hd">🎮 BD GAMES WORLD <small>৪টা বড় গেম • প্রতিটার ১০০ লেভেল • সব খেলা যায়!</small></div>
 
-<!-- STORE VIEW -->
-<div id="storeView">
-<div class="tabs"><button class="on" onclick="filterCat('all',this)">সব</button><button onclick="filterCat('social',this)">Social</button><button onclick="filterCat('shop',this)">Shopping</button><button onclick="filterCat('game',this)">Games</button><button onclick="filterCat('kids',this)">বাচ্চাদের</button><button onclick="filterCat('vice',this)">Vice City</button></div>
-<div style="background:linear-gradient(90deg,#0A3D00,#2E7D00);color:#fff;margin:12px;border-radius:14px;padding:16px"><h2>🇧🇩 BANGLADESH VICE CITY</h2><p style="font-size:12px;margin:4px 0">পুলিশ হও • বর্ডার চেক • বন্দুক কেনো</p><button class="btn" style="background:#FFC400;color:#000" onclick="installApp(0,this)">INSTALL ▶️</button></div>
-<div id="appList"></div><div style="height:80px"></div>
+<!-- HOME - GAME LIST -->
+<div id="home">
+<div class="list">
+<div class="card" onclick="openGame('archery')"><div class="big">🏹</div><b>তীর ধনুক - গুন্ডা মারো</b><p>⭐ 4.9 • 100 Level • গুন্ডা আসবে</p><button>▶️ PLAY</button></div>
+<div class="card" onclick="openGame('gun')"><div class="big">🔫</div><b>বন্দুক - এনিমি মারো</b><p>⭐ 4.8 • 100 Level • গুলি মারো</p><button>▶️ PLAY</button></div>
+<div class="card" onclick="openGame('temple')"><div class="big">🏃‍♂️🦈</div><b>Temple Run - হাঙ্গর</b><p>⭐ 4.9 • কয়েন • প্যারাসুট</p><button>▶️ PLAY</button></div>
+<div class="card" onclick="openGame('car')"><div class="big">🚗🚆</div><b>গাড়ি - কয়েন + ট্রেন</b><p>⭐ 4.7 • ট্রেন আসবে • কয়েন</p><button>▶️ PLAY</button></div>
+</div>
+<div style="background:#222;margin:0 12px 12px;padding:14px;border-radius:14px;text-align:center"><h3>🏆 তোমার রেকর্ড</h3><p style="font-size:13px;color:#aaa;margin-top:6px">🏹 তীর: <span id="rArch">Lv 1</span> | 🔫 বন্দুক: <span id="rGun">Lv 1</span><br>🏃 Temple: <span id="rTemple">0 কয়েন</span> | 🚗 গাড়ি: <span id="rCar">0 কয়েন</span></p></div>
 </div>
 
-<!-- HOME SCREEN VIEW - ডাউনলোড করলে এখানে আসবে -->
-<div id="homeView" class="homeScreen"><h3>📱 তোমার মোবাইল - Home Screen</h3><p style="font-size:12px;color:#666;margin-bottom:10px">ডাউনলোড করা অ্যাপ এখানে আসবে। ক্লিক করলেই অ্যাপ খুলবে!</p><div class="grid" id="homeGrid"></div><div style="margin-top:14px;background:#FFF3E0;padding:12px;border-radius:12px;font-size:13px">💡 <b>টিপস:</b> Store থেকে INSTALL করো → Home Screen এ অ্যাপ চলে আসবে → ক্লিক করে খেলো!</div></div>
+<!-- 1. ARCHERY -->
+<div id="game-archery" class="gameView">
+<div class="topbar"><span>🏹 তীর ধনুক</span><span>Level <span id="aLevel">1</span>/100</span><span>🪙 <span id="aCoin">0</span></span><span>❤️ <span id="aLife">3</span></span></div>
+<div class="area" id="aArea" style="background:linear-gradient(#87CEEB,#2E7D32)"><div id="aPlayer" style="position:absolute;left:10px;top:150px;font-size:38px">🏹🧑</div></div>
+<div class="shop"><button onclick="upgradeBow()">🏹 তীর আপডেট - 🪙50 (Power: <span id="aPower">1</span>)</button><button onclick="buyLife()">❤️ লাইফ কিনো - 🪙30</button></div>
+<div class="ctl"><button class="big" onclick="shootArrow()">🏹 তীর মারো!</button></div>
+<p style="text-align:center;font-size:12px;color:#aaa;margin-top:8px">গুন্ডা আসবে → তীর মারো → ৫টা মারলেই পরের লেভেল! প্রতি লেভেলে নতুন গুন্ডা!</p>
+<button class="back" onclick="goHome()">⬅️ সব গেমে ফেরত</button>
+</div>
 
-<!-- APP OPENER -->
-<div class="modal" id="appModal"><div class="modalTop"><span id="appTitle">App</span><button onclick="closeApp()" style="border:0;background:#eee;padding:6px 12px;border-radius:20px;font-weight:900">✕ বন্ধ</button></div><div class="content" id="appContent"></div></div>
+<!-- 2. GUN -->
+<div id="game-gun" class="gameView">
+<div class="topbar"><span>🔫 বন্দুক</span><span>Level <span id="gLevel">1</span>/100</span><span>🪙 <span id="gCoin">0</span></span><span>🔫 <span id="gGun">পিস্তল</span></span></div>
+<div class="area" id="gArea" style="background:linear-gradient(#333,#111)"><div style="position:absolute;left:10px;top:150px;font-size:38px">👮‍♂️🔫</div></div>
+<div class="shop"><button onclick="upgradeGun()">🔫 বন্দুক আপডেট - 🪙80 (<span id="gGun2">পিস্তল</span> → রাইফেল → AK-47)</button></div>
+<div class="ctl"><button class="big" onclick="shootGun()">🔫 গুলি মারো!</button></div>
+<p style="text-align:center;font-size:12px;color:#aaa;margin-top:8px">সামনে এনিমি আসবে → গুলি মারো → ৫টা মারলেই পরের লেভেল! লেভেল যত বাড়বে এনিমি তত দ্রুত!</p>
+<button class="back" onclick="goHome()">⬅️ সব গেমে ফেরত</button>
+</div>
 
-<div class="nav"><div class="on" id="navStore" onclick="showView('store')">🎮<br>Play Store</div><div id="navHome" onclick="showView('home')">🏠<br>Home Screen <span id="homeBadge" style="background:#E91E63;color:#fff;padding:1px 6px;border-radius:10px">0</span></div></div>
+<!-- 3. TEMPLE RUN -->
+<div id="game-temple" class="gameView">
+<div class="topbar"><span>🏃 Temple Run</span><span>🪙 <span id="tCoin">0</span></span><span>📏 <span id="tDist">0</span>m</span><span>🦈 হাঙ্গর আসতেছে!</span></div>
+<div class="area" id="tArea" style="background:linear-gradient(#FF9800,#8D6E63)"><div id="tPlayer" style="position:absolute;left:120px;top:220px;font-size:38px">🏃‍♂️</div><div id="tShark" style="position:absolute;left:10px;top:230px;font-size:38px">🦈</div></div>
+<div class="ctl"><button onclick="templeMove(-1)">⬅️ বাম</button><button onclick="templeJump()">⬆️ লাফ / 🪂 প্যারাসুট</button><button onclick="templeMove(1)">➡️ ডান</button></div>
+<div class="ctl"><button class="big" onclick="startTemple()">🏃 দৌড় শুরু করো!</button></div>
+<p style="text-align:center;font-size:12px;color:#aaa;margin-top:8px">কয়েন নাও, পাথর থেকে বাঁচো, হাঙ্গর তোমাকে ধরতে পারবে না!</p>
+<button class="back" onclick="goHome()">⬅️ সব গেমে ফেরত</button>
+</div>
+
+<!-- 4. CAR -->
+<div id="game-car" class="gameView">
+<div class="topbar"><span>🚗 গাড়ি গেম</span><span>🪙 <span id="cCoin">0</span></span><span>🚆 ট্রেন আসতেছে!</span><span>💨 <span id="cSpeed">60</span></span></div>
+<div class="area" id="cArea" style="background:#333"><div id="cPlayer" style="position:absolute;left:120px;top:240px;font-size:40px">🚗</div><div id="cTrain" style="position:absolute;left:260px;top:-60px;font-size:50px">🚆</div></div>
+<div class="ctl"><button onclick="carMove(-1)">⬅️ বাম</button><button onclick="carMove(1)">➡️ ডান</button><button onclick="carBoost()">💨 স্পিড!</button></div>
+<div class="ctl"><button class="big" onclick="startCar()">🚗 গাড়ি চালাও!</button></div>
+<p style="text-align:center;font-size:12px;color:#aaa;margin-top:8px">কয়েন নাও, ট্রেন আর অন্য গাড়ি থেকে বাঁচো!</p>
+<button class="back" onclick="goHome()">⬅️ সব গেমে ফেরত</button>
+</div>
 
 <script>
-let apps=[
- {id:0,name:'Bangladesh Vice City',dev:'BD Games',icon:'🇧🇩',color:'#2E7D00',cat:'vice game',star:'4.9',dl:'10M+',size:'250 MB',type:'vice'},
- {id:1,name:'TikTok',dev:'TikTok Pte',icon:'🎵',color:'#000',cat:'social',star:'4.5',dl:'1B+',size:'180 MB',type:'tiktok'},
- {id:2,name:'Facebook',dev:'Meta',icon:'f',color:'#1877F2',cat:'social',star:'4.3',dl:'5B+',size:'120 MB',type:'facebook'},
- {id:3,name:'Daraz',dev:'Daraz',icon:'🛒',color:'#FF6A00',cat:'shop',star:'4.6',dl:'100M+',size:'95 MB',type:'daraz'},
- {id:4,name:'Amazon',dev:'Amazon',icon:'a',color:'#FF9900',cat:'shop',star:'4.7',dl:'500M+',size:'110 MB',type:'amazon'},
- {id:5,name:'Cycle Race Game',dev:'Kids Games',icon:'🚲',color:'#00C853',cat:'game kids',star:'4.8',dl:'50M+',size:'80 MB',type:'cycle'},
- {id:6,name:'Bike Riding 3D',dev:'Bike Studio',icon:'🏍️',color:'#E91E63',cat:'game',star:'4.7',dl:'100M+',size:'220 MB',type:'bike'},
- {id:7,name:'Football Soccer',dev:'Football Lab',icon:'⚽',color:'#0B1DFF',cat:'game kids',star:'4.9',dl:'200M+',size:'190 MB',type:'football'},
- {id:8,name:'Kids Coloring',dev:'Kids World',icon:'🎨',color:'#FF00AA',cat:'kids',star:'4.9',dl:'20M+',size:'45 MB',type:'kids'},
- {id:9,name:'Police Vice City',dev:'Police Games',icon:'🚓',color:'#333',cat:'vice game',star:'4.7',dl:'5M+',size:'180 MB',type:'vice'},
-];
-let installed=[];
-function renderApps(list){ document.getElementById('appList').innerHTML=list.map(a=>`
- <div class="app"><div class="ic" style="background:${a.color}">${a.icon}</div><div class="info"><b>${a.name}</b><p>${a.dev}</p><p>⭐ ${a.star} • ${a.dl} • ${a.size}</p></div><button class="btn ${installed.includes(a.id)?'done':''}" onclick="installApp(${a.id},this)">${installed.includes(a.id)?'✅ OPEN':'INSTALL'}</button></div>`).join(''); }
-renderApps(apps);
-function searchApp(v){ let q=v.toLowerCase(); renderApps(apps.filter(a=>a.name.toLowerCase().includes(q)||a.cat.includes(q))); }
-function filterCat(c,btn){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); if(c=='all') renderApps(apps); else renderApps(apps.filter(a=>a.cat.includes(c))); }
-function showView(v){ document.getElementById('storeView').style.display=v=='store'?'block':'none'; document.getElementById('homeView').style.display=v=='home'?'block':'none'; document.getElementById('navStore').className=v=='store'?'on':''; document.getElementById('navHome').className=v=='home'?'on':''; renderHome(); }
-function installApp(id,btn){ if(installed.includes(id)){ openApp(id); return; } let a=apps.find(x=>x.id==id); btn.innerText='0%'; let p=0; let iv=setInterval(()=>{ p+=20; btn.innerText=p+'%'; if(p>=100){ clearInterval(iv); installed.push(id); btn.innerText='✅ OPEN'; btn.classList.add('done'); document.getElementById('homeBadge').innerText=installed.length; alert('🎉 '+a.name+' ডাউনলোড হয়ে গেছে! এখন Home Screen এ চলে গেছে! 🏠 Home Screen চাপো!'); renderApps(apps); } },200); }
-function renderHome(){ let g=document.getElementById('homeGrid'); if(installed.length==0){ g.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#888;padding:20px">এখনো কিছু ডাউনলোড করো নাই।<br>Store থেকে INSTALL করো!</p>'; return; } g.innerHTML=installed.map(id=>{ let a=apps.find(x=>x.id==id); return `<div class="happ" onclick="openApp(${id})"><div class="ic" style="background:${a.color}">${a.icon}</div><span>${a.name}</span></div>`; }).join(''); }
+function openGame(n){ document.getElementById('home').style.display='none'; document.querySelectorAll('.gameView').forEach(d=>d.style.display='none'); document.getElementById('game-'+n).style.display='block'; if(n=='archery') spawnArchery(); if(n=='gun') spawnGun(); }
+function goHome(){ document.getElementById('home').style.display='block'; document.querySelectorAll('.gameView').forEach(d=>d.style.display='none'); document.getElementById('rArch').innerText='Lv '+aLevel; document.getElementById('rGun').innerText='Lv '+gLevel; document.getElementById('rTemple').innerText=tCoin+' কয়েন'; document.getElementById('rCar').innerText=cCoin+' কয়েন'; }
 
-let gx=20, gy=80, score=0, likes=0;
-function openApp(id){ let a=apps.find(x=>x.id==id); document.getElementById('appTitle').innerText=a.icon+' '+a.name; let c=document.getElementById('appContent');
- if(a.type=='facebook'){ c.innerHTML=`<h3>📘 Facebook - Reels</h3>${[1,2,3].map(i=>`<div class="feed"><div class="vid" style="background:#${['1877F2','E91E63','2E7D00'][i-1]}">🎬<br>Reel ${i}</div><div class="meta"><span>👤 Rahim • ঢাকার ভিডিও ${i}</span><button onclick="like(this)" style="border:0;background:#eee;padding:6px 12px;border-radius:20px">❤️ Like</button></div></div>`).join('')}<p>👍 তুমি Facebook এর ভিতরে! Reels দেখতেছো!</p>`; }
- else if(a.type=='tiktok'){ c.innerHTML=`<h3>🎵 TikTok - For You</h3><div class="feed"><div class="vid" style="background:#000">🎵<br>Funny Video</div><div class="meta"><span>@rahim_bangladesh</span><button onclick="like(this)" style="border:0;background:#eee;padding:6px 12px;border-radius:20px">❤️ 1.2K</button></div></div><button style="width:100%;padding:12px;background:#000;color:#fff;border:0;border-radius:12px;font-weight:900" onclick="alert('⏭️ পরের ভিডিও!')">⏭️ পরের ভিডিও দেখো</button>`; }
- else if(a.type=='daraz'||a.type=='amazon'){ c.innerHTML=`<h3>🛒 ${a.name} - Shopping</h3>${[['📱 মোবাইল','৳12,000'],['👟 জুতা','৳1,500'],['🎧 হেডফোন','৳900']].map(p=>`<div class="feed" style="padding:12px;display:flex;justify-content:space-between"><span>${p[0]} - <b>${p[1]}</b></span><button onclick="alert('✅ কার্টে Add হইছে!')" style="background:#FF6A00;color:#fff;border:0;padding:8px 14px;border-radius:20px;font-weight:900">Add to Cart</button></div>`).join('')}`; }
- else if(a.type=='cycle'){ c.innerHTML=`<h3>🚲 Cycle Game - তুমি সাইকেল চালাও!</h3><div class="gameBox"><div class="road"></div><div id="char" style="left:20px;top:80px">🚲🧑</div></div><div class="ctl"><button onclick="moveChar(0,-1)">⬆️</button><button onclick="moveChar(-1,0)">⬅️</button><button onclick="moveChar(0,1)">⬇️</button><button onclick="moveChar(1,0)">➡️</button></div><p id="score">Score: 0 • সাইকেল চালায় সামনে যাও!</p>`; gx=20;gy=80; }
- else if(a.type=='bike'){ c.innerHTML=`<h3>🏍️ Bike Riding - বাইক চালাও!</h3><div class="gameBox" style="background:#FF9800"><div class="road"></div><div id="char" style="left:20px;top:80px">🏍️</div></div><div class="ctl"><button onclick="moveChar(0,-1)">⬆️</button><button onclick="moveChar(-1,0)">⬅️</button><button onclick="moveChar(0,1)">⬇️</button><button onclick="moveChar(1,0)">➡️</button></div><p>🏍️ ভ্রুম ভ্রুম! বাইক চালাচ্ছো!</p>`; gx=20;gy=80; }
- else if(a.type=='football'){ c.innerHTML=`<h3>⚽ Football - গোল দাও!</h3><div class="gameBox" style="background:#4CAF50"><div style="position:absolute;right:10px;top:80px;font-size:50px">🥅</div><div id="char" style="left:20px;top:100px">⚽🧑</div></div><div class="ctl"><button onclick="moveChar(0,-1)">⬆️</button><button onclick="moveChar(-1,0)">⬅️</button><button onclick="moveChar(0,1)">⬇️</button><button onclick="moveChar(1,0)">➡️</button></div><p id="score">⚽ বল নিয়ে গোলপোস্টে (ডান দিকে) যাও!</p>`; gx=20;gy=100; }
- else if(a.type=='kids'){ c.innerHTML=`<h3>🎨 Kids Coloring</h3><p>কোন রঙ দিবা?</p><div style="display:flex;gap:8px;margin:10px 0">${['🔴','🟢','🔵','🟡'].map(col=>`<button onclick="document.getElementById('paint').style.background='${col=='🔴'?'red':col=='🟢'?'green':col=='🔵'?'blue':'yellow'}'" style="font-size:30px;border:0;background:#eee;padding:10px;border-radius:12px">${col}</button>`).join('')}</div><div id="paint" style="height:180px;background:#fff;border:3px solid #333;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:60px">🐶</div><p>কুকুরটাকে রঙ করো!</p>`; }
- else { c.innerHTML=`<h3>${a.icon} ${a.name}</h3><div class="gameBox"><div class="road"></div><div id="char" style="left:20px;top:80px">👮‍♂️🚓</div></div><div class="ctl"><button onclick="moveChar(0,-1)">⬆️</button><button onclick="moveChar(-1,0)">⬅️</button><button onclick="moveChar(0,1)">⬇️</button><button onclick="moveChar(1,0)">➡️</button></div><p>👮‍♂️ তুমি পুলিশ! গাড়ি চালায় বর্ডারে যাও!</p>`; gx=20;gy=80; }
- document.getElementById('appModal').style.display='flex';
-}
-function moveChar(dx,dy){ gx+=dx*25; gy+=dy*25; gx=Math.max(0,Math.min(300,gx)); gy=Math.max(0,Math.min(180,gy)); let el=document.getElementById('char'); if(el){ el.style.left=gx+'px'; el.style.top=gy+'px'; } if(gx>260){ let s=document.getElementById('score'); if(s) s.innerText='🎉 GOOOAL! তুমি গোল দিছো!'; } }
-function like(btn){ btn.innerText='❤️ Liked!'; btn.style.background='#FFCDD2'; }
-function closeApp(){ document.getElementById('appModal').style.display='none'; }
+// ===== 1. ARCHERY =====
+let aLevel=1,aCoin=0,aLife=3,aPower=1,aKills=0,aEnemies=[];
+let goondas=['😡','😈','👹','🤬','💀','🦹','👺'];
+function spawnArchery(){ let area=document.getElementById('aArea'); area.querySelectorAll('.enemy').forEach(e=>e.remove()); aEnemies=[]; for(let i=0;i<3+aLevel;i++){ let e=document.createElement('div'); e.className='enemy'; e.innerText=goondas[Math.floor(Math.random()*goondas.length)]; e.style.left=(180+Math.random()*120)+'px'; e.style.top=(30+Math.random()*260)+'px'; e.onclick=()=>hitEnemy(e,'arch'); area.appendChild(e); aEnemies.push(e); } }
+function shootArrow(){ let area=document.getElementById('aArea'); let ar=document.createElement('div'); ar.className='arrow'; ar.innerText='🏹'; ar.style.left='50px'; ar.style.top=(150+Math.random()*40)+'px'; area.appendChild(ar); setTimeout(()=>{ ar.style.left='320px'; setTimeout(()=>{ if(aEnemies.length>0){ let target=aEnemies[0]; hitEnemy(target,'arch'); } ar.remove(); },250); },50); }
+function hitEnemy(e,type){ e.innerText='💥'; setTimeout(()=>e.remove(),200); if(type=='arch'){ aEnemies=aEnemies.filter(x=>x!==e); aCoin+=10*aPower; aKills++; document.getElementById('aCoin').innerText=aCoin; if(aKills>=5){ aLevel++; aKills=0; document.getElementById('aLevel').innerText=aLevel; alert('🎉 তীর গেম - Level '+aLevel+'! নতুন গুন্ডা আসছে! Level '+aLevel+'/100'); spawnArchery(); } else if(aEnemies.length==0) spawnArchery(); } else { gCoin+=10; gKills++; document.getElementById('gCoin').innerText=gCoin; if(gKills>=5){ gLevel++; gKills=0; document.getElementById('gLevel').innerText=gLevel; alert('🎉 বন্দুক গেম - Level '+gLevel+'! এনিমি আরো দ্রুত!'); spawnGun(); } } }
+function upgradeBow(){ if(aCoin<50) return alert('কয়েন কম! আগে গুন্ডা মারো'); aCoin-=50; aPower++; document.getElementById('aCoin').innerText=aCoin; document.getElementById('aPower').innerText=aPower; alert('🏹 তীর আপডেট হইছে! এখন Power '+aPower+'! এক তীরে বেশি ড্যামেজ!'); }
+function buyLife(){ if(aCoin<30) return alert('কয়েন কম!'); aCoin-=30; aLife++; document.getElementById('aCoin').innerText=aCoin; document.getElementById('aLife').innerText=aLife; }
+
+// ===== 2. GUN =====
+let gLevel=1,gCoin=0,gKills=0,gGunIdx=0,gGuns=['পিস্তল','রাইফেল','AK-47','স্নাইপার'];
+function spawnGun(){ let area=document.getElementById('gArea'); area.querySelectorAll('.enemy').forEach(e=>e.remove()); for(let i=0;i<3+gLevel;i++){ let e=document.createElement('div'); e.className='enemy'; e.innerText=['🧟','😡','👹','🦹','💀'][Math.floor(Math.random()*5)]; e.style.left=(180+Math.random()*120)+'px'; e.style.top=(30+Math.random()*260)+'px'; e.onclick=()=>hitEnemy(e,'gun'); area.appendChild(e); } }
+function shootGun(){ let area=document.getElementById('gArea'); let b=document.createElement('div'); b.className='arrow'; b.innerText='💥'; b.style.left='50px'; b.style.top=(150+Math.random()*40)+'px'; area.appendChild(b); setTimeout(()=>{ b.style.left='320px'; let en=area.querySelector('.enemy'); if(en) hitEnemy(en,'gun'); b.remove(); },200); }
+function upgradeGun(){ if(gCoin<80) return alert('কয়েন কম! আগে এনিমি মারো'); gCoin-=80; gGunIdx=Math.min(3,gGunIdx+1); document.getElementById('gCoin').innerText=gCoin; document.getElementById('gGun').innerText=gGuns[gGunIdx]; document.getElementById('gGun2').innerText=gGuns[gGunIdx]; alert('🔫 নতুন বন্দুক: '+gGuns[gGunIdx]+'!'); }
+
+// ===== 3. TEMPLE RUN =====
+let tCoin=0,tDist=0,tX=120,tRunning=false,tCoins=[];
+function startTemple(){ if(tRunning) return; tRunning=true; tDist=0; let area=document.getElementById('tArea'); area.querySelectorAll('.enemy').forEach(e=>e.remove()); let iv=setInterval(()=>{ if(!tRunning){ clearInterval(iv); return; } tDist+=5; document.getElementById('tDist').innerText=tDist; // কয়েন আসবে
+ if(Math.random()>0.6){ let c=document.createElement('div'); c.className='enemy'; c.innerText='🪙'; c.style.left='300px'; c.style.top=(80+Math.random()*180)+'px'; area.appendChild(c); setTimeout(()=>{ c.style.left='10px'; setTimeout(()=>{ if(Math.abs(parseInt(c.style.top)-220)<40 && parseInt(c.style.left)<150){ tCoin+=5; document.getElementById('tCoin').innerText=tCoin; c.innerText='✨'; } c.remove(); },800); },50); }
+ // হাঙ্গর কাছে আসবে
+ let sh=document.getElementById('tShark'); let sx=parseInt(sh.style.left)+8; if(sx>100) sx=10; sh.style.left=sx+'px';
+ if(tDist>500){ tRunning=false; alert('🎉 500m দৌড়াইছো! 🪂 প্যারাসুট খুলছে! তুমি উড়তেছো! কয়েন: '+tCoin); }
+ },300); }
+function templeMove(d){ tX+=d*60; tX=Math.max(20,Math.min(280,tX)); document.getElementById('tPlayer').style.left=tX+'px'; }
+function templeJump(){ let p=document.getElementById('tPlayer'); p.style.top='120px'; p.innerText='🪂🧑'; setTimeout(()=>{ p.style.top='220px'; p.innerText='🏃‍♂️'; },600); }
+
+// ===== 4. CAR GAME =====
+let cCoin=0,cX=120,cRunning=false;
+function startCar(){ if(cRunning) return; cRunning=true; let area=document.getElementById('cArea'); let iv=setInterval(()=>{ if(!cRunning){ clearInterval(iv); return; } // কয়েন
+ if(Math.random()>0.5){ let c=document.createElement('div'); c.className='enemy'; c.innerText='🪙'; c.style.left=(60+Math.random()*200)+'px'; c.style.top='-20px'; area.appendChild(c); setTimeout(()=>{ c.style.top='320px'; setTimeout(()=>{ if(Math.abs(parseInt(c.style.left)-cX)<30){ cCoin+=10; document.getElementById('cCoin').innerText=cCoin; } c.remove(); },700); },50); }
+ // ট্রেন সাইড দিয়ে যাবে
+ let tr=document.getElementById('cTrain'); let ty=parseInt(tr.style.top)+60; if(ty>350){ ty=-60; tr.style.left=(60+Math.random()*200)+'px'; } tr.style.top=ty+'px';
+ },400); }
+function carMove(d){ cX+=d*60; cX=Math.max(20,Math.min(280,cX)); document.getElementById('cPlayer').style.left=cX+'px'; }
+function carBoost(){ document.getElementById('cSpeed').innerText='120'; setTimeout(()=>document.getElementById('cSpeed').innerText='60',1000); alert('💨 স্পিড বাড়াইছো! 120!'); }
 </script></body></html>
