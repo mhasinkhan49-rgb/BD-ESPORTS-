@@ -1,108 +1,84 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>বাংলাদেশ ওপেন ওয়ার্ল্ড — 3D ঢাকা</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TOY BD Football</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:white;font-family:system-ui,"Noto Sans Bengali",sans-serif}
-#view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
-#intro{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(#07131ddd,#07131d99);z-index:5}
-.panel{width:min(560px,100%);padding:26px 22px;text-align:center;border:1px solid #627586;border-radius:24px;background:#142638f2}
-h1{font-size:clamp(26px,6vw,40px);margin:0 0 12px}.panel p{line-height:1.65;color:#d7e2e9}
-button{border:1px solid #b9cad6;border-radius:15px;background:#142638dc;color:#fff;padding:13px 17px;font-size:17px;font-weight:700;touch-action:none}
-#start{background:#0eaa70;border:0;padding:15px 30px;font-size:20px}
-#hud{display:none;position:fixed;top:12px;left:12px;right:12px;justify-content:space-between;gap:8px;pointer-events:none}
-.pill{background:#07131ddc;padding:9px 12px;border-radius:12px;font-size:14px}
-#controls{display:none;position:fixed;left:14px;right:14px;bottom:18px;justify-content:space-between;align-items:end;pointer-events:none}
-.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}
-.pad button{padding:0;font-size:20px;background:#102538d9}
-.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
-.actions{display:flex;gap:7px;pointer-events:auto}.actions button{font-size:13px;padding:12px 10px;max-width:100px}
-#hint{position:fixed;bottom:125px;left:50%;transform:translateX(-50%);background:#07131ddd;border-radius:12px;padding:8px 12px;font-size:13px;display:none;white-space:nowrap}
-#error{display:none;position:fixed;inset:auto 12px 12px;background:#5c1d1d;padding:12px;border-radius:12px;z-index:10}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b12;font-family:system-ui,Arial;color:#fff;touch-action:none}
+#game{display:block;width:100%;height:100%}
+#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#101827dd;border:2px solid #f6e600;border-radius:10px;padding:7px 12px;font-weight:800;white-space:nowrap;box-shadow:0 3px 12px #0008}
+#hud b{color:#ffe500}#hint{position:fixed;top:66px;left:50%;transform:translateX(-50%);font-size:12px;background:#0008;padding:5px 9px;border-radius:20px;white-space:nowrap}
+#left{position:fixed;bottom:22px;left:20px;width:118px;height:118px;border-radius:50%;background:#ffffff24;border:2px solid #ffffff80}
+#stick{position:absolute;left:34px;top:34px;width:46px;height:46px;border-radius:50%;background:#fff9;border:2px solid white}
+.actions{position:fixed;right:18px;bottom:22px;display:flex;gap:12px;align-items:end}
+.act{width:68px;height:68px;border-radius:50%;border:2px solid #fff;background:#152b49dd;color:white;font-weight:900;font-size:13px;box-shadow:0 3px 10px #0008}
+.act:active{background:#e6b800;color:#111}.small{width:54px;height:54px;font-size:11px}
+#start{position:fixed;inset:0;background:#04150dcc;display:grid;place-items:center}
+.panel{background:#102b20;border:2px solid #e8dc00;border-radius:18px;padding:24px;max-width:330px;text-align:center;box-shadow:0 10px 40px #0009}
+.panel h1{margin:0 0 8px;color:#ffeb00}.panel p{font-size:14px;line-height:1.5}
+#play{padding:12px 28px;border:0;border-radius:12px;background:#ffdf00;font-weight:900;font-size:17px}
+@media(min-width:800px){#left{left:35px;bottom:30px}.actions{right:35px;bottom:30px}}
 </style>
 </head>
 <body>
-<div id="view"></div>
-<div id="intro"><div class="panel"><h1>বাংলাদেশ ওপেন ওয়ার্ল্ড</h1><p>তৃতীয়-ব্যক্তির ক্যামেরাসহ 3D ঢাকা শহরের প্রোটোটাইপ। চরিত্র চালাও, শহর ঘুরে দেখো এবং গাড়ির কাছে গিয়ে গাড়িতে ওঠো।</p><button id="start">3D গেম শুরু</button><p style="font-size:12px">প্রথমবার চালু হতে ইন্টারনেট লাগবে, কারণ 3D ইঞ্জিন অনলাইনে লোড হয়।</p></div></div>
-<div id="hud"><span class="pill">বাংলাদেশ ওপেন ওয়ার্ল্ড · ঢাকা</span><span class="pill" id="state">হেঁটে চলছ</span></div>
-<div id="hint">WASD / Arrow: চলাফেরা · E: গাড়িতে ওঠা/নামা · মাউস: ক্যামেরা</div>
-<div id="controls"><div class="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div><div class="actions"><button id="run">দৌড়</button><button id="enter">গাড়িতে ওঠো</button></div></div>
-<div id="error"></div>
-<script type="module">
-const errorBox=document.querySelector('#error');
-try {
- const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
- const host=document.querySelector('#view');
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b7c8);scene.fog=new THREE.Fog(0x91b7c8,65,260);
- const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);
- const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xddeeff,0x53634a,2));
- const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-45,75,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
- const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.86});
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mat(0x52734d));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
- function box(w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
- // Road grid and lane markings
- for(let i=-4;i<=4;i++){
-  const road1=new THREE.Mesh(new THREE.PlaneGeometry(15,650),mat(0x343d45));road1.rotation.x=-Math.PI/2;road1.position.set(i*62,.005,0);scene.add(road1);
-  const road2=new THREE.Mesh(new THREE.PlaneGeometry(650,15),mat(0x343d45));road2.rotation.x=-Math.PI/2;road2.position.set(0,.006,i*62);scene.add(road2);
-  for(let z=-300;z<300;z+=18)box(.18,.025,7,0xe7d27b,i*62,.035,z);
-  for(let x=-300;x<300;x+=18)box(7,.025,.18,0xe7d27b,x,.035,i*62);
- }
- // City blocks: varied buildings with windows
- const colors=[0xb18a6e,0x8da29b,0x9baec0,0xc0a27f,0x7d9291,0xb6b8ad];
- for(let x=-275;x<=275;x+=31)for(let z=-275;z<=275;z+=31){
-  if(Math.abs(x%62)<10||Math.abs(z%62)<10)continue;
-  const w=12+Math.random()*8,d=12+Math.random()*8,h=9+Math.random()*28;
-  const b=box(w,h,d,colors[Math.floor(Math.random()*colors.length)],x,h/2,z);
-  // simple rooftop cap
-  box(w*.72,.5,d*.72,0x536b6c,x,h+.25,z);
- }
- // landmark signboards
- function sign(text,x,z,color=0x133b42){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#102b35';g.fillRect(0,0,512,128);g.fillStyle='white';g.font='bold 54px sans-serif';g.textAlign='center';g.fillText(text,256,82);const tex=new THREE.CanvasTexture(c);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(18,4.5),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));mesh.position.set(x,7,z);scene.add(mesh)}
- sign('MOTIJHEEL',-18, -28);sign('DHAKA CITY',45,32);sign('AIRPORT ROAD',-72,90);
- // Player model: body, head, limbs
- const player=new THREE.Group();scene.add(player);
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),mat(0x1769aa));body.position.y=1.35;body.castShadow=true;player.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xf0c39d));head.position.y=2.25;head.castShadow=true;player.add(head);
- const legMat=mat(0x202832),legs=[];
- for(const x of [-.23,.23]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,3,6),legMat);leg.position.set(x,.48,0);leg.castShadow=true;player.add(leg);legs.push(leg)}
- player.position.set(0,0,0);
- // Car
- const car=new THREE.Group();scene.add(car);car.position.set(10,0,-13);
- const shell=new THREE.Mesh(new THREE.BoxGeometry(4.4,1.15,2.25),mat(0xd49b27));shell.position.y=.9;shell.castShadow=true;car.add(shell);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.2,.9,1.85),mat(0x263d50));cabin.position.set(-.25,1.85,0);cabin.castShadow=true;car.add(cabin);
- for(const x of [-1.4,1.4])for(const z of [-1.15,1.15]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,16),mat(0x171b20));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);car.add(wheel)}
- // mission marker
- const marker=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,.16,32),new THREE.MeshStandardMaterial({color:0x21e58b,emissive:0x087744}));marker.position.set(-25,.12,-30);scene.add(marker);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,.12,8,32),mat(0x9affc5));ring.rotation.x=Math.PI/2;ring.position.set(-25,.25,-30);scene.add(ring);
- // a few moving traffic cars
- const traffic=[];for(let i=0;i<7;i++){const t=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(3.5,1,1.8),mat([0x2c7fbd,0xb8b8b8,0x9c3939][i%3]));base.position.y=.65;t.add(base);t.position.set(-90+i*28,0,16);scene.add(t);traffic.push(t)}
- const keys={};let started=false,carMode=false,run=false,camYaw=0,camPitch=.22,last=0;
- function keyName(k){return k.toLowerCase()}
- addEventListener('keydown',e=>{keys[keyName(e.key)]=true;if(e.key.toLowerCase()==='e')toggleCar()});
- addEventListener('keyup',e=>keys[keyName(e.key)]=false);
- document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
- const runBtn=document.querySelector('#run');runBtn.addEventListener('pointerdown',()=>run=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>runBtn.addEventListener(ev,()=>run=false));
- document.querySelector('#enter').addEventListener('click',toggleCar);
- function toggleCar(){if(!started)return;const p=carMode?car.position:player.position;if(carMode){carMode=false;player.position.set(car.position.x+3,0,car.position.z);player.visible=true}else if(p.distanceTo(car.position)<7){carMode=true;player.visible=false}else{document.querySelector('#hint').textContent='গাড়ির কাছে গিয়ে E / গাড়িতে ওঠো চাপো';return}document.querySelector('#state').textContent=carMode?'গাড়ি চালাচ্ছ':'হেঁটে চলছ';document.querySelector('#enter').textContent=carMode?'নেমে আসো':'গাড়িতে ওঠো'}
- let dragging=false,px=0,py=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){camYaw-=(e.clientX-px)*.005;camPitch=THREE.MathUtils.clamp(camPitch+(e.clientY-py)*.003,-.1,.65);px=e.clientX;py=e.clientY}});
- function start(){if(started)return;started=true;document.querySelector('#intro').style.display='none';document.querySelector('#hud').style.display='flex';document.querySelector('#controls').style.display='flex';document.querySelector('#hint').style.display='block';renderer.setAnimationLoop(animate)}
- document.querySelector('#start').addEventListener('click',start);
- document.querySelector('#start').addEventListener('touchend',e=>{e.preventDefault();start()},{passive:false});
- function animate(time){const dt=Math.min((time-last)/16.67||1,2);last=time;const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-  const target=carMode?car:player;const speed=(carMode?.24:.105)*(run?1.65:1)*dt;
-  if(forward||side){const angle=camYaw;const vx=Math.sin(angle)*forward+Math.cos(angle)*side;const vz=-Math.cos(angle)*forward+Math.sin(angle)*side;const l=Math.hypot(vx,vz)||1;target.position.x+=vx/l*speed;target.position.z+=vz/l*speed;if(!carMode)player.rotation.y=Math.atan2(vx,-vz);else car.rotation.y=Math.atan2(vx,-vz)}
-  traffic.forEach((t,i)=>{t.position.x+=.035*(i%2?1:-1)*dt;if(t.position.x>130)t.position.x=-130;if(t.position.x<-130)t.position.x=130});
-  marker.rotation.y+=.015*dt;ring.rotation.z+=.02*dt;
-  const focus=carMode?car.position:player.position;const yaw=camYaw+ (carMode?car.rotation.y:player.rotation.y)*.15;
-  const dist=carMode?11:8.5;const desired=new THREE.Vector3(focus.x+Math.sin(yaw)*dist,focus.y+4.5+camPitch*5,focus.z+Math.cos(yaw)*dist);
-  camera.position.lerp(desired,.12);camera.lookAt(focus.x,focus.y+1.25,focus.z);
-  const distance=focus.distanceTo(marker.position);if(distance<3){document.querySelector('#hint').textContent='মিশন সম্পন্ন! ঢাকা শহর ঘুরে দেখো';}else if(distance<80){document.querySelector('#hint').textContent='সবুজ মার্কারের দিকে যাও · '+Math.round(distance)+' মিটার'}
-  renderer.render(scene,camera);
- }
- addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-} catch(err){errorBox.style.display='block';errorBox.textContent='3D গেম লোড হয়নি। ইন্টারনেট সংযোগ ও Chrome আপডেট পরীক্ষা করো। বিস্তারিত: '+err.message;console.error(err)}
+<canvas id="game"></canvas>
+<div id="hud"><span>TOY BD FC</span><b id="score">0 - 0</b><span>সময় <b id="clock">00:00</b></span></div>
+<div id="hint">জয়স্টিক দিয়ে খেলোয়াড় চালাও • SHOT চাপলে শট</div>
+<div id="left"><div id="stick"></div></div>
+<div class="actions"><button class="act small" id="pass">PASS</button><button class="act" id="shoot">SHOT</button><button class="act small" id="sprint">RUN</button></div>
+<div id="start"><div class="panel"><h1>TOY BD FOOTBALL</h1><p>তোমার নিজের ছোট ফুটবল ম্যাচ!<br>বাম পাশের জয়স্টিক দিয়ে নড়াচড়া করো। PASS ও SHOT বাটন ব্যবহার করো।</p><button id="play">খেলা শুরু</button></div></div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+let W,H,dpr,started=false,score=0,seconds=0,last=0,joy={x:0,y:0},sprinting=false;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const player={x:0,y:.62,vx:0,vy:0}, ball={x:0,y:.51,vx:0,vy:0}, enemies=[];
+for(let i=0;i<5;i++)enemies.push({x:(i-2)*.13,y:.28+(i%2)*.08});
+function field(){
+ ctx.fillStyle='#167a36';ctx.fillRect(0,0,W,H);
+ // perspective pitch
+ let top=H*.12,bottom=H*.91,halfTop=W*.28,halfBot=W*.48,cx=W/2;
+ ctx.save();ctx.beginPath();ctx.moveTo(cx-halfTop,top);ctx.lineTo(cx+halfTop,top);ctx.lineTo(cx+halfBot,bottom);ctx.lineTo(cx-halfBot,bottom);ctx.closePath();ctx.clip();
+ for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#208b3d':'#187d36';ctx.fillRect(0,top+i*(bottom-top)/10,W,(bottom-top)/10+1)}
+ ctx.strokeStyle='#ffffffd9';ctx.lineWidth=2;
+ ctx.strokeRect(cx-W*.14,top+4,W*.28,H*.16);
+ ctx.strokeRect(cx-W*.25,bottom-H*.19,W*.5,H*.19);
+ ctx.beginPath();ctx.moveTo(cx-W*.25,(top+bottom)/2);ctx.lineTo(cx+W*.25,(top+bottom)/2);ctx.stroke();
+ ctx.beginPath();ctx.ellipse(cx,(top+bottom)/2,W*.095,H*.075,0,0,Math.PI*2);ctx.stroke();
+ ctx.restore();
+ // goal at far end
+ ctx.strokeStyle='white';ctx.lineWidth=4;ctx.strokeRect(cx-W*.085,H*.115,W*.17,H*.055);
+ // crowd stands
+ ctx.fillStyle='#253047';ctx.fillRect(0,0,W,H*.1);ctx.fillRect(0,H*.92,W,H*.08);
+ for(let i=0;i<150;i++){ctx.fillStyle=['#e5e7eb','#facc15','#2563eb','#ef4444'][i%4];ctx.fillRect((i*73)%W,(i*29)%(H*.095),3,5)}
+}
+function pos(x,y){return {x:W/2+x*W*.75,y:H*(.12+y*.79)}}
+function drawGuy(x,y,color,selected=false){let p=pos(x,y),r=Math.max(7,Math.min(13,W*.012));ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(p.x,p.y+r*1.3,r*1.2,r*.45,0,0,7);ctx.fill();ctx.fillStyle='#f1c7a5';ctx.beginPath();ctx.arc(p.x,p.y-r*.75,r*.55,0,7);ctx.fill();ctx.fillStyle=color;ctx.fillRect(p.x-r*.65,p.y-r*.25,r*1.3,r*1.5);ctx.fillStyle='#111';ctx.fillRect(p.x-r*.6,p.y+r*1.1,r*.45,r*.75);ctx.fillRect(p.x+r*.15,p.y+r*1.1,r*.45,r*.75);if(selected){ctx.strokeStyle='#00f5ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,r*1.7,0,7);ctx.stroke()}}
+function drawBall(){let p=pos(ball.x,ball.y);ctx.fillStyle='white';ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=1;ctx.stroke()}
+function render(){field();enemies.forEach(e=>drawGuy(e.x,e.y,'#f4f4f4'));drawGuy(player.x,player.y,'#173fbd',true);drawBall()}
+function update(dt){
+ if(!started)return;
+ let speed=(sprinting?.72:.48)*dt;
+ player.x=Math.max(-.53,Math.min(.53,player.x+joy.x*speed));
+ player.y=Math.max(.12,Math.min(.94,player.y+joy.y*speed));
+ // ball follows player when close
+ let dx=ball.x-player.x,dy=ball.y-player.y;
+ if(Math.hypot(dx,dy)<.09){ball.x=player.x+joy.x*.055;ball.y=player.y+joy.y*.055}
+ ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.08,dt);ball.vy*=Math.pow(.08,dt);
+ if(ball.x<-.56||ball.x>.56)ball.vx*=-.7;
+ if(ball.y<.1){if(Math.abs(ball.x)<.09){score++;document.getElementById('score').textContent=score+' - 0';ball.x=0;ball.y=.52;player.x=0;player.y=.65}else ball.vy*=-.7}
+ if(ball.y>.96)ball.vy*=-.7;
+ seconds+=dt;document.getElementById('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+ // simple defenders move toward ball
+ enemies.forEach(e=>{let ex=ball.x-e.x,ey=ball.y-e.y;e.x+=Math.sign(ex)*Math.min(Math.abs(ex),dt*.035);e.y+=Math.sign(ey)*Math.min(Math.abs(ey),dt*.025);if(Math.hypot(ex,ey)<.055){ball.vx+=(Math.random()-.5)*.18;ball.vy+=.18}});
+}
+function loop(t){let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+const base=document.getElementById('left'),knob=document.getElementById('stick');let active=false;
+function move(e){let r=base.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),lim=38;if(m>lim){dx*=lim/m;dy*=lim/m}knob.style.left=(34+dx)+'px';knob.style.top=(34+dy)+'px';joy.x=dx/lim;joy.y=dy/lim}
+base.addEventListener('pointerdown',e=>{active=true;base.setPointerCapture(e.pointerId);move(e)});base.addEventListener('pointermove',e=>{if(active)move(e)});function release(){active=false;joy={x:0,y:0};knob.style.left='34px';knob.style.top='34px'}base.addEventListener('pointerup',release);base.addEventListener('pointercancel',release);
+document.getElementById('sprint').onpointerdown=()=>sprinting=true;document.getElementById('sprint').onpointerup=()=>sprinting=false;
+document.getElementById('pass').onclick=()=>{ball.vx=joy.x*.65;ball.vy=joy.y*.65-.12};
+document.getElementById('shoot').onclick=()=>{ball.x=player.x;ball.y=player.y-.04;ball.vx=joy.x*.55;ball.vy=-.95};
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';last=performance.now()};
 </script>
 </body></html>
