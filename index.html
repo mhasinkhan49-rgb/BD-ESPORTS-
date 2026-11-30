@@ -1,658 +1,87 @@
-// ============================================
-// THE REAL MAN OF BANGLADESH - FOOTBALL 3D
-// খন্ড ১ - Game Manager
-// Unity 2022 / 2023 - Play Store Build
-// Total Game: 10 Khondo, 3000+ Line
-// ============================================
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>REAL FOOTBALL BANGLADESH - 22 Players</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;touch-action:none}body{background:#0A1A0A;color:#fff;overflow:hidden}
+.top{background:#111;padding:8px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px}
+.score{background:#FF3D00;padding:4px 12px;border-radius:20px}
+#field{position:relative;width:100%;height:calc(100vh - 190px);background:#2E9A3B;overflow:hidden;border:3px solid #fff}
+.line{position:absolute;border:2px solid rgba(255,255,255,.7)} .mid{left:50%;top:0;bottom:0;width:0} .circle{left:50%;top:50%;width:90px;height:90px;border-radius:50%;transform:translate(-50%,-50%)}
+.goal{position:absolute;top:50%;width:14px;height:100px;background:#fff;transform:translateY(-50%)} .goalL{left:0} .goalR{right:0}
+.box{position:absolute;top:50%;width:70px;height:150px;border:2px solid #fff;transform:translateY(-50%)} .boxL{left:0} .boxR{right:0}
+.player{position:absolute;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;border:2px solid #fff;z-index:5;transition:all .08s}
+.player small{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:8px;background:rgba(0,0,0,.7);padding:1px 4px;border-radius:8px;white-space:nowrap;color:#fff;font-weight:400}
+.me{border:3px solid #FFEB3B !important;box-shadow:0 0 10px #FFEB3B}
+#ball{position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;z-index:10;box-shadow:0 0 6px #000;font-size:9px;display:flex;align-items:center;justify-content:center}
+#crowd{height:26px;background:#222;overflow:hidden;white-space:nowrap;font-size:16px;line-height:26px}
+.controls{position:fixed;bottom:0;left:0;right:0;background:#111;padding:8px;display:flex;justify-content:space-between;align-items:center}
+#joy{width:95px;height:95px;background:#222;border-radius:50%;position:relative;border:2px solid #444} #knob{width:38px;height:38px;background:#FF3D00;border-radius:50%;position:absolute;left:28px;top:28px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end} .btns button{width:52px;height:52px;border-radius:50%;border:0;font-weight:900;color:#fff;font-size:11px} .shoot{background:#FF3D00} .pass{background:#0B8A00} .thru{background:#1877F2} .switch{background:#FFC400;color:#000} .tackle{background:#9C27B0}
+.teamSelect{padding:10px} .teamBtn{display:flex;gap:10px;align-items:center;background:#222;padding:10px;border-radius:12px;margin:6px 0;cursor:pointer;border:2px solid #333} .teamBtn b{font-size:14px} .teamBtn small{color:#aaa;font-size:11px}
+#msg{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);padding:16px 20px;border-radius:16px;font-size:22px;font-weight:900;text-align:center;z-index:50;display:none}
+</style></head><body>
+<div class="top"><span id="teamAName">🇧🇩 BAN</span><span class="score"><span id="sA">0</span> - <span id="sB">0</span> <small id="timer">90:00</small></span><span id="teamBName">🇧🇷 BRA</span></div>
+<div id="crowd">🎉👏🇧🇩🇧🇷🇦🇷🇩🇪🇫🇷🇵🇹🇪🇸⚽🎉👏🇧🇩🇧🇷🇦🇷🇩🇪🇫🇷🇵🇹🇪🇸⚽🎉👏</div>
 
-public enum GameState
-{
-    Menu,
-    TeamSelect,
-    KickOff,
-    Playing,
-    GoalCelebration,
-    Foul,
-    Offside,
-    HalfTime,
-    FullTime,
-    Penalty,
-    Paused
-}
+<!-- TEAM SELECT -->
+<div id="selectScreen" class="teamSelect">
+<h2>⚽ REAL FOOTBALL - তোমার দল বাছো</h2><p style="font-size:12px;color:#aaa;margin:6px 0">২২ জন প্লেয়ার • ৭টা দেশ • AI গোলকিপার • রেফারি • ফাউল • অফসাইড</p>
+<div id="teamList"></div>
+<p style="font-size:12px;margin-top:8px">প্রতিপক্ষ: <select id="oppSelect" style="padding:8px;border-radius:10px;background:#222;color:#fff"><option value="1">🇧🇷 ব্রাজিল</option><option value="2">🇦🇷 আর্জেন্টিনা</option><option value="0">🇧🇩 বাংলাদেশ</option><option value="3">🇩🇪 জার্মানি</option><option value="4">🇫🇷 ফ্রান্স</option><option value="5">🇵🇹 পর্তুগাল</option><option value="6">🇪🇸 স্পেন</option></select></p>
+<button onclick="startGame()" style="width:100%;padding:14px;background:#FF3D00;color:#fff;border:0;border-radius:12px;font-weight:900;margin-top:10px;font-size:16px">▶️ খেলা শুরু করো!</button>
+</div>
 
-public enum TeamSide
-{
-    Home,
-    Away
-}
+<div id="gameScreen" style="display:none">
+<div id="field"><div class="line mid"></div><div class="line circle"></div><div class="goal goalL"></div><div class="goal goalR"></div><div class="box boxL"></div><div class="box boxR"></div><div id="ball">⚽</div><div id="msg"></div></div>
+<div style="display:flex;justify-content:space-between;padding:6px 10px;font-size:11px;background:#222"><span id="modeText">⚙️ Mode: AUTO Switching</span><span id="foulText">🟨 0 | 🟥 0 | Offside: 0</span><span id="gkText">🧤 GK: Ready</span></div>
+<div class="controls"><div id="joy"><div id="knob"></div></div><div class="btns"><button class="pass" onclick="doPass()">PASS</button><button class="thru" onclick="doThrough()">THRU</button><button class="shoot" onclick="doShoot()">SHOOT</button><button class="switch" onclick="manualSwitch()">SWITCH</button><button class="tackle" onclick="doTackle()">TACKLE</button></div></div>
+</div>
 
-public class GameManager : MonoBehaviour
-{
-    // ---------- SINGLETON ----------
-    public static GameManager Instance;
-
-    [Header("=== GAME STATE ===")]
-    public GameState currentState = GameState.Menu;
-    public int homeScore = 0;
-    public int awayScore = 0;
-    public float matchTime = 0f;
-    public float matchDuration = 540f; // 9 min = 90 min in game
-    public int currentHalf = 1;
-    public bool isMatchStarted = false;
-
-    [Header("=== TEAMS ===")]
-    public TeamData homeTeam;
-    public TeamData awayTeam;
-    public string homeTeamName = "Bangladesh";
-    public string awayTeamName = "Brazil";
-    public int homeTeamID = 0;
-    public int awayTeamID = 1;
-
-    [Header("=== PLAYERS - 22 PLAYERS ===")]
-    public List<PlayerController> homePlayers = new List<PlayerController>();
-    public List<PlayerController> awayPlayers = new List<PlayerController>();
-    public PlayerController currentControlledPlayer;
-    public PlayerController ballOwner;
-    public Transform ball;
-
-    [Header("=== UI ===")]
-    public TextMeshProUGUI scoreText;
-    public TextMeshProUGUI timerText;
-    public TextMeshProUGUI teamNameText;
-    public TextMeshProUGUI messageText;
-    public GameObject goalCelebrationPanel;
-    public GameObject foulPanel;
-    public GameObject offsidePanel;
-    public GameObject pausePanel;
-    public GameObject teamSelectPanel;
-
-    [Header("=== REFEREE / CARDS ===")]
-    public int homeYellowCards = 0;
-    public int awayYellowCards = 0;
-    public int homeRedCards = 0;
-    public int awayRedCards = 0;
-    public int offsideCount = 0;
-    public int foulCount = 0;
-
-    [Header("=== STADIUM ===")]
-    public GameObject stadium;
-    public GameObject crowdParent;
-    public Light stadiumLight1;
-    public Light stadiumLight2;
-    public Light stadiumLight3;
-    public Light stadiumLight4;
-    public AudioSource crowdAudio;
-    public AudioSource whistleAudio;
-    public AudioSource goalAudio;
-    public AudioSource kickAudio;
-
-    [Header("=== CAMERA ===")]
-    public Camera mainCamera;
-    public Transform cameraTarget;
-    public float cameraDistance = 18f;
-    public float cameraHeight = 14f;
-
-    [Header("=== MOBILE CONTROLS ===")]
-    public Joystick joystick;
-    public bool isAutoSwitch = true;
-    public bool isManualSwitch = false;
-    public float autoSwitchRadius = 12f;
-
-    // ---------- AWAKE ----------
-    void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
-
-    // ---------- START ----------
-    void Start()
-    {
-        currentState = GameState.Menu;
-        UpdateScoreUI();
-        UpdateTimerUI();
-        if (crowdAudio != null)
-        {
-            crowdAudio.loop = true;
-            crowdAudio.volume = 0.5f;
-        }
-        Debug.Log("=== THE REAL MAN FOOTBALL 3D - Game Started ===");
-        Debug.Log("Teams: " + homeTeamName + " VS " + awayTeamName);
-    }
-
-    // ---------- UPDATE ----------
-    void Update()
-    {
-        if (isMatchStarted && currentState == GameState.Playing)
-        {
-            matchTime += Time.deltaTime;
-            UpdateTimerUI();
-            CheckHalfTime();
-            CheckFullTime();
-            AutoSwitchPlayer();
-            UpdateCamera();
-        }
-        // Pause Button
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            TogglePause();
-        }
-    }
-
-    // ---------- START MATCH ----------
-    public void StartMatch(int homeID, int awayID)
-    {
-        homeTeamID = homeID;
-        awayTeamID = awayID;
-        homeTeamName = TeamDatabase.GetTeamName(homeID);
-        awayTeamName = TeamDatabase.GetTeamName(awayID);
-        homeScore = 0;
-        awayScore = 0;
-        matchTime = 0f;
-        currentHalf = 1;
-        isMatchStarted = true;
-        currentState = GameState.KickOff;
-        if (teamSelectPanel != null) teamSelectPanel.SetActive(false);
-        SpawnAllPlayers();
-        StartCoroutine(KickOffCountdown());
-        Debug.Log("MATCH STARTED: " + homeTeamName + " VS " + awayTeamName);
-    }
-
-    IEnumerator KickOffCountdown()
-    {
-        ShowMessage("KICK OFF!\n" + homeTeamName + " VS " + awayTeamName);
-        yield return new WaitForSeconds(2f);
-        HideMessage();
-        currentState = GameState.Playing;
-        if (whistleAudio != null) whistleAudio.Play();
-    }
-
-    // ---------- SPAWN 22 PLAYERS ----------
-    void SpawnAllPlayers()
-    {
-        // Clear old
-        foreach (var p in homePlayers) Destroy(p.gameObject);
-        foreach (var p in awayPlayers) Destroy(p.gameObject);
-        homePlayers.Clear();
-        awayPlayers.Clear();
-
-        // Formation 4-4-2
-        Vector3[] homePos = new Vector3[]
-        {
-            new Vector3(-48, 0, 0),   // GK
-            new Vector3(-32, 0, -18), // DEF
-            new Vector3(-32, 0, -6),
-            new Vector3(-32, 0, 6),
-            new Vector3(-32, 0, 18),
-            new Vector3(-12, 0, -20), // MID
-            new Vector3(-12, 0, -7),
-            new Vector3(-12, 0, 7),
-            new Vector3(-12, 0, 20),
-            new Vector3(12, 0, -8),   // FWD
-            new Vector3(12, 0, 8),
-        };
-        Vector3[] awayPos = new Vector3[]
-        {
-            new Vector3(48, 0, 0),
-            new Vector3(32, 0, -18),
-            new Vector3(32, 0, -6),
-            new Vector3(32, 0, 6),
-            new Vector3(32, 0, 18),
-            new Vector3(12, 0, -20),
-            new Vector3(12, 0, -7),
-            new Vector3(12, 0, 7),
-            new Vector3(12, 0, 20),
-            new Vector3(-12, 0, -8),
-            new Vector3(-12, 0, 8),
-        };
-
-        for (int i = 0; i < 11; i++)
-        {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            go.name = "Home_" + TeamDatabase.GetPlayerName(homeTeamID, i);
-            go.transform.position = homePos[i];
-            go.transform.localScale = new Vector3(0.9f, 1.1f, 0.9f);
-            PlayerController pc = go.AddComponent<PlayerController>();
-            pc.playerName = TeamDatabase.GetPlayerName(homeTeamID, i);
-            pc.teamID = homeTeamID;
-            pc.teamSide = TeamSide.Home;
-            pc.isGoalkeeper = (i == 0);
-            pc.playerNumber = i + 1;
-            pc.jerseyColor = TeamDatabase.GetJerseyColor(homeTeamID);
-            go.GetComponent<Renderer>().material.color = pc.jerseyColor;
-            homePlayers.Add(pc);
-        }
-        for (int i = 0; i < 11; i++)
-        {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            go.name = "Away_" + TeamDatabase.GetPlayerName(awayTeamID, i);
-            go.transform.position = awayPos[i];
-            go.transform.localScale = new Vector3(0.9f, 1.1f, 0.9f);
-            PlayerController pc = go.AddComponent<PlayerController>();
-            pc.playerName = TeamDatabase.GetPlayerName(awayTeamID, i);
-            pc.teamID = awayTeamID;
-            pc.teamSide = TeamSide.Away;
-            pc.isGoalkeeper = (i == 0);
-            pc.playerNumber = i + 1;
-            pc.jerseyColor = TeamDatabase.GetJerseyColor(awayTeamID);
-            go.GetComponent<Renderer>().material.color = pc.jerseyColor;
-            awayPlayers.Add(pc);
-        }
-        currentControlledPlayer = homePlayers[5];
-        Debug.Log("22 Players Spawned! Home: " + homePlayers.Count + " Away: " + awayPlayers.Count);
-    }
-
-    // ---------- AUTO SWITCH ----------
-    void AutoSwitchPlayer()
-    {
-        if (!isAutoSwitch) return;
-        if (ball == null) return;
-        PlayerController best = null;
-        float bestDist = 999f;
-        foreach (var p in homePlayers)
-        {
-            if (p.isGoalkeeper) continue;
-            float d = Vector3.Distance(p.transform.position, ball.position);
-            if (d < bestDist)
-            {
-                bestDist = d;
-                best = p;
-            }
-        }
-        if (best != null && best != currentControlledPlayer && bestDist < autoSwitchRadius)
-        {
-            currentControlledPlayer = best;
-            Debug.Log("AUTO SWITCH -> " + best.playerName);
-        }
-    }
-
-    public void ManualSwitch()
-    {
-        isAutoSwitch = false;
-        int idx = homePlayers.IndexOf(currentControlledPlayer);
-        idx = (idx + 1) % homePlayers.Count;
-        if (homePlayers[idx].isGoalkeeper) idx = 1;
-        currentControlledPlayer = homePlayers[idx];
-        ShowMessage("MANUAL SWITCH\n" + currentControlledPlayer.playerName);
-        StartCoroutine(ResetAutoSwitch());
-    }
-
-    IEnumerator ResetAutoSwitch()
-    {
-        yield return new WaitForSeconds(5f);
-        isAutoSwitch = true;
-    }
-
-    // ---------- GOAL ----------
-    public void OnGoalScored(TeamSide scorer)
-    {
-        if (scorer == TeamSide.Home) homeScore++;
-        else awayScore++;
-        currentState = GameState.GoalCelebration;
-        UpdateScoreUI();
-        if (goalAudio != null) goalAudio.Play();
-        ShowMessage("GOAL!!!\n" + (scorer == TeamSide.Home ? homeTeamName : awayTeamName) + " GOAL!\n" + homeScore + " - " + awayScore);
-        if (goalCelebrationPanel != null) goalCelebrationPanel.SetActive(true);
-        StartCoroutine(AfterGoal());
-    }
-
-    IEnumerator AfterGoal()
-    {
-        yield return new WaitForSeconds(3f);
-        if (goalCelebrationPanel != null) goalCelebrationPanel.SetActive(false);
-        HideMessage();
-        ResetPositions();
-        currentState = GameState.Playing;
-    }
-
-    void ResetPositions()
-    {
-        // Ball to center
-        if (ball != null) ball.position = new Vector3(0, 0.5f, 0);
-    }
-
-    // ---------- FOUL / CARD ----------
-    public void OnFoul(PlayerController fouler, bool isSerious)
-    {
-        foulCount++;
-        currentState = GameState.Foul;
-        if (whistleAudio != null) whistleAudio.Play();
-        if (isSerious)
-        {
-            if (fouler.teamSide == TeamSide.Home) homeRedCards++;
-            else awayRedCards++;
-            ShowMessage("RED CARD!\n" + fouler.playerName + " OUT!");
-        }
-        else
-        {
-            if (fouler.teamSide == TeamSide.Home) homeYellowCards++;
-            else awayYellowCards++;
-            ShowMessage("YELLOW CARD!\n" + fouler.playerName + " FOUL!");
-        }
-        StartCoroutine(AfterFoul());
-    }
-
-    IEnumerator AfterFoul()
-    {
-        yield return new WaitForSeconds(2f);
-        HideMessage();
-        currentState = GameState.Playing;
-    }
-
-    public void OnOffside()
-    {
-        offsideCount++;
-        currentState = GameState.Offside;
-        if (whistleAudio != null) whistleAudio.Play();
-        ShowMessage("OFFSIDE!\nReferee Whistle!");
-        StartCoroutine(AfterFoul());
-    }
-
-    // ---------- HALF / FULL TIME ----------
-    void CheckHalfTime()
-    {
-        if (currentHalf == 1 && matchTime >= matchDuration / 2)
-        {
-            currentHalf = 2;
-            currentState = GameState.HalfTime;
-            ShowMessage("HALF TIME\n" + homeScore + " - " + awayScore);
-            StartCoroutine(ResumeAfterHalf());
-        }
-    }
-
-    IEnumerator ResumeAfterHalf()
-    {
-        yield return new WaitForSeconds(3f);
-        HideMessage();
-        currentState = GameState.Playing;
-    }
-
-    void CheckFullTime()
-    {
-        if (matchTime >= matchDuration)
-        {
-            currentState = GameState.FullTime;
-            isMatchStarted = false;
-            string winner = homeScore > awayScore ? homeTeamName : (awayScore > homeScore ? awayTeamName : "DRAW");
-            ShowMessage("FULL TIME!\n" + homeTeamName + " " + homeScore + " - " + awayScore + " " + awayTeamName + "\nWINNER: " + winner);
-            if (whistleAudio != null) whistleAudio.Play();
-        }
-    }
-
-    // ---------- UI ----------
-    void UpdateScoreUI()
-    {
-        if (scoreText != null) scoreText.text = homeScore + " - " + awayScore;
-        if (teamNameText != null) teamNameText.text = homeTeamName + " VS " + awayTeamName;
-    }
-
-    void UpdateTimerUI()
-    {
-        if (timerText == null) return;
-        int mins = Mathf.FloorToInt(matchTime / 60f);
-        int secs = Mathf.FloorToInt(matchTime % 60f);
-        timerText.text = mins.ToString("00") + ":" + secs.ToString("00");
-    }
-
-    public void ShowMessage(string msg)
-    {
-        if (messageText != null)
-        {
-            messageText.text = msg;
-            messageText.gameObject.SetActive(true);
-        }
-    }
-
-    public void HideMessage()
-    {
-        if (messageText != null) messageText.gameObject.SetActive(false);
-    }
-
-    void UpdateCamera()
-    {
-        if (mainCamera == null || currentControlledPlayer == null) return;
-        Vector3 target = currentControlledPlayer.transform.position;
-        Vector3 desired = target + new Vector3(-cameraDistance * 0.6f, cameraHeight, 0);
-        mainCamera.transform.position = Vector3.Lerp(mainCamera.transform.position, desired, Time.deltaTime * 3f);
-        mainCamera.transform.LookAt(target);
-    }
-
-    void TogglePause()
-    {
-        if (currentState == GameState.Playing)
-        {
-            currentState = GameState.Paused;
-            Time.timeScale = 0;
-            if (pausePanel != null) pausePanel.SetActive(true);
-        }
-        else if (currentState == GameState.Paused)
-        {
-            currentState = GameState.Playing;
-            Time.timeScale = 1;
-            if (pausePanel != null) pausePanel.SetActive(false);
-        }
-    }
-// ============================================
-// PlayerController - 3D Realistic Player
-// Run, Pass, Shoot, Tackle, Dive
-// ============================================
-using UnityEngine;
-
-public class PlayerController : MonoBehaviour
-{
-    [Header("Player Info")]
-    public string playerName = "Player";
-    public int teamID = 0;
-    public TeamSide teamSide;
-    public int playerNumber = 1;
-    public bool isGoalkeeper = false;
-    public Color jerseyColor = Color.green;
-
-    [Header("Stats - Realistic")]
-    public float speed = 6f;
-    public float sprintSpeed = 9f;
-    public float shootPower = 20f;
-    public float passPower = 12f;
-    public float stamina = 100f;
-    public float dribbleSkill = 80f;
-
-    [Header("Refs")]
-    public Rigidbody rb;
-    public Animator anim;
-    public GameManager gm;
-    public Transform ball;
-
-    private Vector3 moveDir;
-    private bool hasBall = false;
-
-    void Start()
-    {
-        rb = GetComponent<Rigidbody>();
-        if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
-        rb.freezeRotation = true;
-        gm = GameManager.Instance;
-        ball = gm != null ? gm.ball : null;
-        // Capsule collider for realistic collision
-        CapsuleCollider col = GetComponent<CapsuleCollider>();
-        if (col == null) col = gameObject.AddComponent<CapsuleCollider>();
-    }
-
-    void Update()
-    {
-        if (gm == null) return;
-        if (gm.currentState != GameState.Playing) return;
-        // Only controlled player moves by joystick
-        if (gm.currentControlledPlayer == this && teamSide == TeamSide.Home)
-        {
-            HandleJoystick();
-        }
-        else if (teamSide == TeamSide.Away)
-        {
-            HandleAI();
-        }
-        else
-        {
-            HandleTeamAI();
-        }
-        UpdateAnimation();
-        CheckBallDistance();
-    }
-
-    void HandleJoystick()
-    {
-        float h = 0, v = 0;
-        if (gm.joystick != null)
-        {
-            h = gm.joystick.Horizontal;
-            v = gm.joystick.Vertical;
-        }
-        else
-        {
-            h = Input.GetAxis("Horizontal");
-            v = Input.GetAxis("Vertical");
-        }
-        bool sprint = Input.GetKey(KeyCode.LeftShift);
-        float curSpeed = sprint ? sprintSpeed : speed;
-        moveDir = new Vector3(h, 0, v).normalized;
-        rb.velocity = new Vector3(moveDir.x * curSpeed, rb.velocity.y, moveDir.z * curSpeed);
-        if (moveDir != Vector3.zero)
-            transform.forward = Vector3.Lerp(transform.forward, moveDir, Time.deltaTime * 10f);
-        stamina -= Time.deltaTime * 0.5f;
-        if (stamina < 0) stamina = 0;
-    }
-
-    void HandleAI()
-    {
-        // Away AI - ball er dike jabe, defend korbe
-        if (ball == null) return;
-        Vector3 dir = (ball.position - transform.position).normalized;
-        // GK alada - pore khondo 5 e full GK code
-        if (isGoalkeeper)
-        {
-            Vector3 gkPos = new Vector3(transform.position.x, 0, ball.position.z * 0.3f);
-            transform.position = Vector3.MoveTowards(transform.position, gkPos, Time.deltaTime * 4f);
-            return;
-        }
-        transform.position = Vector3.MoveTowards(transform.position, ball.position, Time.deltaTime * 3.5f);
-        if (dir != Vector3.zero) transform.forward = dir;
-    }
-
-    void HandleTeamAI()
-    {
-        // Team mate AI - position e thakbe, ball asle egiye jabe
-        if (ball == null) return;
-        float dist = Vector3.Distance(transform.position, ball.position);
-        if (dist < 8f)
-        {
-            Vector3 dir = (ball.position - transform.position).normalized;
-            transform.position += dir * Time.deltaTime * 3f;
-        }
-    }
-
-    void CheckBallDistance()
-    {
-        if (ball == null) return;
-        float d = Vector3.Distance(transform.position, ball.position);
-        hasBall = d < 1.2f;
-    }
-
-    void UpdateAnimation()
-    {
-        if (anim == null) return;
-        float s = rb.velocity.magnitude;
-        anim.SetFloat("Speed", s);
-        anim.SetBool("HasBall", hasBall);
-    }
-
-    // ===== PASS =====
-    public void DoPass()
-    {
-        if (!hasBall) return;
-        // Nearest teammate khujo
-        PlayerController best = null; float bd = 999f;
-        var list = teamSide == TeamSide.Home ? gm.homePlayers : gm.awayPlayers;
-        foreach (var p in list)
-        {
-            if (p == this) continue;
-            float d = Vector3.Distance(p.transform.position, transform.position);
-            if (d < bd) { bd = d; best = p; }
-        }
-        if (best != null && ball != null)
-        {
-            Vector3 dir = (best.transform.position - ball.position).normalized;
-            Rigidbody ballRb = ball.GetComponent<Rigidbody>();
-            ballRb.velocity = dir * passPower + Vector3.up * 2f;
-            if (gm.kickAudio != null) gm.kickAudio.Play();
-        }
-    }
-
-    // ===== THROUGH PASS =====
-    public void DoThroughPass()
-    {
-        if (!hasBall) return;
-        // Offside check - pore khondo 7 e full
-        Vector3 forward = transform.forward;
-        if (ball != null)
-        {
-            Rigidbody ballRb = ball.GetComponent<Rigidbody>();
-            ballRb.velocity = forward * (passPower * 1.8f) + Vector3.up * 1f;
-        }
-    }
-
-    // ===== SHOOT =====
-    public void DoShoot()
-    {
-        if (!hasBall) return;
-        Vector3 goalPos = teamSide == TeamSide.Home ? new Vector3(52, 1, 0) : new Vector3(-52, 1, 0);
-        Vector3 dir = (goalPos - transform.position).normalized;
-        if (ball != null)
-        {
-            Rigidbody ballRb = ball.GetComponent<Rigidbody>();
-            ballRb.velocity = dir * shootPower + Vector3.up * 5f;
-            if (gm.kickAudio != null) gm.kickAudio.Play();
-        }
-    }
-
-    // ===== TACKLE =====
-    public void DoTackle()
-    {
-        // Foul chance 30%
-        float r = Random.Range(0f, 1f);
-        if (r < 0.3f)
-        {
-            bool serious = Random.Range(0f, 1f) < 0.2f;
-            gm.OnFoul(this, serious);
-        }
-        else
-        {
-            // Ball kere nao
-            if (ball != null)
-            {
-                Vector3 dir = (ball.position - transform.position).normalized;
-                Rigidbody ballRb = ball.GetComponent<Rigidbody>();
-                ballRb.velocity = dir * 5f;
-            }
-        }
-    }
-
-    void OnCollisionEnter(Collision col)
-    {
-        if (col.gameObject.CompareTag("Ball"))
-        {
-            hasBall = true;
-            if (gm != null) gm.ballOwner = this;
-        }
-    }
-}}
+<script>
+// ===== 1. 7 TEAMS - 22 PLAYERS DATA =====
+const TEAMS=[
+{name:"বাংলাদেশ",flag:"🇧🇩",short:"BAN",color:"#006A4E",players:["জামাল","তপু","সাদ","মোরসালিন","রাকিব","সোহেল","ফয়সাল","আনিস","রহিম","করিম","সুমন"],gk:"মিতুল"},
+{name:"ব্রাজিল",flag:"🇧🇷",short:"BRA",color:"#FFDF00",players:["নেইমার","ভিনি","রদ্রিগো","কাসেমিরো","মার্কুইনোস","দানিলো","আলিসন","সিলভা","লুকাস","রাফিনহা","পাকেতা"],gk:"আলিসন"},
+{name:"আর্জেন্টিনা",flag:"🇦🇷",short:"ARG",color:"#75AADB",players:["মেসি","আলভারেজ","ডি মারিয়া","ম্যাক","এনজো","রোমেরো","মলিনা","ট্যাগলিয়া","ওটামেন্ডি","পারেদেস","লাউতারো"],gk:"মার্টিনেজ"},
+{name:"জার্মানি",flag:"🇩🇪",short:"GER",color:"#FFFFFF",players:["মুসিয়ালা","হাভার্টজ","সানে","কিমিখ","গোরেৎজকা","রুডিগার","তাহ","কিম্মিখ","ফুলক্রুগ","ভির্টজ","মিটেলস্ট্যাড"],gk:"নয়ার"},
+{name:"ফ্রান্স",flag:"🇫🇷",short:"FRA",color:"#002654",players:["এমবাপ্পে","গ্রিজম্যান","ডেম্বেলে","চুয়ামেনি","কান্তে","সালিবা","কুন্ডে","থিও","উপামেকানো","বারকোলা","অলিসে"],gk:"মাইগনান"},
+{name:"পর্তুগাল",flag:"🇵🇹",short:"POR",color:"#FF0000",players:["রোনালদো","ফার্নান্দেস","সিলভা","লিয়াও","ভিটিনহা","দিয়াস","কানসেলো","নুনো","পালহিনহা","নেতো","জোটা"],gk:"কোস্টা"},
+{name:"স্পেন",flag:"🇪🇸",short:"ESP",color:"#C60B1E",players:["ইয়ামাল","উইলিয়ামস","ওলমো","পেদ্রি","রদ্রি","কুবারসি","কারভাহাল","লাপোর্তে","কুকুরেয়া","মোরাতা","মেরিনো"],gk:"সিমন"},
+];
+let myTeam=0, oppTeam=1, scoreA=0, scoreB=0, foulY=0, foulR=0, offsideCount=0, myPlayers=[], oppPlayers=[], ball={x:50,y:50}, myIdx=5, joy={x:0,y:0}, autoMode=true, timeLeft=5400;
+let field, ballEl;
+function renderTeams(){ document.getElementById('teamList').innerHTML=TEAMS.map((t,i)=>`<div class="teamBtn" onclick="myTeam=${i};document.querySelectorAll('.teamBtn').forEach(b=>b.style.border='2px solid #333');event.currentTarget.style.border='2px solid #FF3D00'"><span style="font-size:28px">${t.flag}</span><div><b>${t.name} - ${t.short}</b><br><small>জার্সি: ${t.color} • GK: ${t.gk} • ১১ জন প্লেয়ার</small></div><span style="margin-left:auto">👕</span></div>`).join(''); }
+renderTeams();
+function startGame(){ oppTeam=parseInt(document.getElementById('oppSelect').value); document.getElementById('selectScreen').style.display='none'; document.getElementById('gameScreen').style.display='block'; document.getElementById('teamAName').innerText=TEAMS[myTeam].flag+' '+TEAMS[myTeam].short; document.getElementById('teamBName').innerText=TEAMS[oppTeam].flag+' '+TEAMS[oppTeam].short; initPlayers(); setInterval(gameLoop,80); setInterval(()=>{ timeLeft--; let m=Math.floor(timeLeft/60), s=timeLeft%60; document.getElementById('timer').innerText=m+':'+(s<10?'0'+s:s); },1000); }
+function initPlayers(){ field=document.getElementById('field'); myPlayers=[]; oppPlayers=[]; const posA=[[5,50],[20,25],[20,50],[20,75],[35,35],[35,65],[50,20],[50,50],[50,80],[65,40],[65,60]]; const posO=[[95,50],[80,25],[80,50],[80,75],[65,35],[65,65],[50,20],[50,50],[50,80],[35,40],[35,60]];
+ posA.forEach((p,i)=>{ let d=document.createElement('div'); d.className='player'; d.style.background=TEAMS[myTeam].color; d.style.color=TEAMS[myTeam].color=='#FFFFFF'?'#000':'#fff'; d.innerHTML=(i==0?'🧤':'⚽')+`<small>${TEAMS[myTeam].players[i]}</small>`; field.appendChild(d); myPlayers.push({el:d,x:p[0],y:p[1],name:TEAMS[myTeam].players[i]}); });
+ posO.forEach((p,i)=>{ let d=document.createElement('div'); d.className='player'; d.style.background=TEAMS[oppTeam].color; d.style.color='#fff'; d.innerHTML=(i==0?'🧤':'⚽')+`<small>${TEAMS[oppTeam].players[i]}</small>`; field.appendChild(d); oppPlayers.push({el:d,x:p[0],y:p[1],name:TEAMS[oppTeam].players[i]}); });
+ ballEl=document.getElementById('ball'); updateView(); }
+function updateView(){ myPlayers.forEach((p,i)=>{ p.el.style.left=(p.x*field.clientWidth/100-13)+'px'; p.el.style.top=(p.y*field.clientHeight/100-13)+'px'; p.el.classList.toggle('me',i==myIdx); }); oppPlayers.forEach(p=>{ p.el.style.left=(p.x*field.clientWidth/100-13)+'px'; p.el.style.top=(p.y*field.clientHeight/100-13)+'px'; }); ballEl.style.left=(ball.x*field.clientWidth/100-7)+'px'; ballEl.style.top=(ball.y*field.clientHeight/100-7)+'px'; }
+function showMsg(t){ let m=document.getElementById('msg'); m.innerHTML=t; m.style.display='block'; setTimeout(()=>m.style.display='none',2000); }
+// ===== 2. JOYSTICK =====
+let joyEl=document.getElementById('joy'), knob=document.getElementById('knob');
+joyEl.addEventListener('touchmove',e=>{ let r=joyEl.getBoundingClientRect(); let t=e.touches[0]; let dx=(t.clientX-r.left-47)/40, dy=(t.clientY-r.top-47)/40; joy.x=Math.max(-1,Math.min(1,dx)); joy.y=Math.max(-1,Math.min(1,dy)); knob.style.left=(28+joy.x*18)+'px'; knob.style.top=(28+joy.y*18)+'px'; });
+joyEl.addEventListener('touchend',()=>{ joy.x=0; joy.y=0; knob.style.left='28px'; knob.style.top='28px'; });
+// ===== 3. GAME LOOP - AUTO SWITCH, AI GK, OFFSIDE =====
+function gameLoop(){ let me=myPlayers[myIdx]; me.x+=joy.x*1.2; me.y+=joy.y*1.2; me.x=Math.max(2,Math.min(98,me.x)); me.y=Math.max(5,Math.min(95,me.y));
+ // Ball follows
+ let dx=ball.x-me.x, dy=ball.y-me.y; if(Math.abs(dx)<3 && Math.abs(dy)<4){ ball.x=me.x+1.5; ball.y=me.y; }
+ // Auto Switching - ball er kache je player, tar kache control jabe
+ if(autoMode){ let best=0,bd=999; myPlayers.forEach((p,i)=>{ if(i==0) return; let d=Math.hypot(p.x-ball.x,p.y-ball.y); if(d<bd){bd=d;best=i;} }); if(best!=myIdx && bd<15){ myIdx=best; document.getElementById('modeText').innerText='⚙️ AUTO: '+myPlayers[myIdx].name+' এর কাছে কন্ট্রোল গেছে!'; } }
+ // Opp AI move
+ oppPlayers.forEach((p,i)=>{ if(i==0){ // GK AI - DIVE & CATCH
+   p.y+=(ball.y-p.y)*0.08; if(Math.abs(ball.x-p.x)<6 && Math.abs(ball.y-p.y)<8){ document.getElementById('gkText').innerText='🧤 GK DIVE! '+TEAMS[oppTeam].gk+' সেভ করছে!'; ball.x=92; } } else { p.x+=(ball.x-p.x)*0.015; p.y+=(ball.y-p.y)*0.015; } });
+ // My GK AI
+ myPlayers[0].y+=(ball.y-myPlayers[0].y)*0.08; if(Math.abs(ball.x-myPlayers[0].x)<6 && Math.abs(ball.y-myPlayers[0].y)<8){ document.getElementById('gkText').innerText='🧤 তোমার GK '+TEAMS[myTeam].gk+' ডাইভ দিয়ে ক্যাচ করছে!'; ball.x=8; showMsg('🧤 GK SAVE!<br><small>'+TEAMS[myTeam].gk+' ডাইভ!</small>'); }
+ // Goal Check
+ if(ball.x>=98){ scoreA++; document.getElementById('sA').innerText=scoreA; showMsg('🎉 GOAL!!! ⚽<br>'+TEAMS[myTeam].flag+' '+TEAMS[myTeam].name+' গোল দিছে!<br>🎊 দর্শক উল্লাস! 🎊'); document.getElementById('crowd').innerHTML='🎉🎉 GOAL GOAL GOAL '+TEAMS[myTeam].flag.repeat(5)+' 🎉🎉'; ball.x=50; ball.y=50; }
+ if(ball.x<=2){ scoreB++; document.getElementById('sB').innerText=scoreB; showMsg('😢 গোল খাইছো!<br>'+TEAMS[oppTeam].flag+' '+TEAMS[oppTeam].name); ball.x=50; ball.y=50; }
+ updateView(); }
+// ===== 4. PASS, THROUGH, SHOOT =====
+function doPass(){ let me=myPlayers[myIdx]; let target=myPlayers[(myIdx+1)%11]; if(target==myPlayers[0]) target=myPlayers[6]; ball.x=target.x; ball.y=target.y; myIdx=myPlayers.indexOf(target); showMsg('✅ PASS!<br><small>'+me.name+' → '+target.name+'</small>'); }
+function doThrough(){ let me=myPlayers[myIdx]; ball.x=Math.min(92,me.x+18); ball.y=me.y; // Offside Check
+ let lastDef=Math.max(...oppPlayers.slice(1).map(p=>p.x)); if(ball.x>lastDef && me.x>lastDef){ offsideCount++; document.getElementById('foulText').innerText=`🟨 ${foulY} | 🟥 ${foulR} | Offside: ${offsideCount}`; showMsg('🚩 OFFSIDE!<br><small>রেফারি বাঁশি বাজাইছে!</small>'); ball.x=me.x; } else { showMsg('⚡ THROUGH PASS!<br><small>স্পিডে বল গেছে!</small>'); } }
+function doShoot(){ ball.x+=22; if(ball.x>=98){ scoreA++; document.getElementById('sA').innerText=scoreA; showMsg('🎉 GOAL!!! SHOOT!<br>🎊 '+TEAMS[myTeam].name+' 🎊'); } else { showMsg('⚽ SHOOT!<br><small>গোলকিপার ডাইভ দিছে!</small>'); document.getElementById('gkText').innerText='🧤 GK ডাইভ!'; } ball.x=Math.min(95,ball.x); }
+// ===== 5. FOUL, CARD, TACKLE, MANUAL SWITCH =====
+function doTackle(){ let r=Math.random(); if(r<0.4){ foulY++; showMsg('🟨 YELLOW CARD!<br><small>রেফারি: ফাউল! হলুদ কার্ড!</small>'); } else if(r<0.5){ foulR++; showMsg('🟥 RED CARD!<br><small>রেফারি: লাল কার্ড! প্লেয়ার আউট!</small>'); } else { showMsg('✅ Clean Tackle!<br><small>বল কেড়ে নিছো!</small>'); ball.x=myPlayers[myIdx].x+2; } document.getElementById('foulText').innerText=`🟨 ${foulY} | 🟥 ${foulR} | Offside: ${offsideCount}`; }
+function manualSwitch(){ autoMode=false; myIdx=(myIdx+1)%11; if(myIdx==0) myIdx=1; document.getElementById('modeText').innerText='⚙️ MANUAL: তুমি বাছছো - '+myPlayers[myIdx].name; showMsg('🔄 MANUAL SWITCH<br>'+myPlayers[myIdx].name); setTimeout(()=>autoMode=true,5000); }
+</script></body></html>
