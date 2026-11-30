@@ -1,84 +1,658 @@
-<!doctype html>
-<html lang="bn">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TOY BD Football</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b12;font-family:system-ui,Arial;color:#fff;touch-action:none}
-#game{display:block;width:100%;height:100%}
-#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#101827dd;border:2px solid #f6e600;border-radius:10px;padding:7px 12px;font-weight:800;white-space:nowrap;box-shadow:0 3px 12px #0008}
-#hud b{color:#ffe500}#hint{position:fixed;top:66px;left:50%;transform:translateX(-50%);font-size:12px;background:#0008;padding:5px 9px;border-radius:20px;white-space:nowrap}
-#left{position:fixed;bottom:22px;left:20px;width:118px;height:118px;border-radius:50%;background:#ffffff24;border:2px solid #ffffff80}
-#stick{position:absolute;left:34px;top:34px;width:46px;height:46px;border-radius:50%;background:#fff9;border:2px solid white}
-.actions{position:fixed;right:18px;bottom:22px;display:flex;gap:12px;align-items:end}
-.act{width:68px;height:68px;border-radius:50%;border:2px solid #fff;background:#152b49dd;color:white;font-weight:900;font-size:13px;box-shadow:0 3px 10px #0008}
-.act:active{background:#e6b800;color:#111}.small{width:54px;height:54px;font-size:11px}
-#start{position:fixed;inset:0;background:#04150dcc;display:grid;place-items:center}
-.panel{background:#102b20;border:2px solid #e8dc00;border-radius:18px;padding:24px;max-width:330px;text-align:center;box-shadow:0 10px 40px #0009}
-.panel h1{margin:0 0 8px;color:#ffeb00}.panel p{font-size:14px;line-height:1.5}
-#play{padding:12px 28px;border:0;border-radius:12px;background:#ffdf00;font-weight:900;font-size:17px}
-@media(min-width:800px){#left{left:35px;bottom:30px}.actions{right:35px;bottom:30px}}
-</style>
-</head>
-<body>
-<canvas id="game"></canvas>
-<div id="hud"><span>TOY BD FC</span><b id="score">0 - 0</b><span>সময় <b id="clock">00:00</b></span></div>
-<div id="hint">জয়স্টিক দিয়ে খেলোয়াড় চালাও • SHOT চাপলে শট</div>
-<div id="left"><div id="stick"></div></div>
-<div class="actions"><button class="act small" id="pass">PASS</button><button class="act" id="shoot">SHOT</button><button class="act small" id="sprint">RUN</button></div>
-<div id="start"><div class="panel"><h1>TOY BD FOOTBALL</h1><p>তোমার নিজের ছোট ফুটবল ম্যাচ!<br>বাম পাশের জয়স্টিক দিয়ে নড়াচড়া করো। PASS ও SHOT বাটন ব্যবহার করো।</p><button id="play">খেলা শুরু</button></div></div>
-<script>
-const c=document.getElementById('game'),ctx=c.getContext('2d');
-let W,H,dpr,started=false,score=0,seconds=0,last=0,joy={x:0,y:0},sprinting=false;
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
-addEventListener('resize',resize);resize();
-const player={x:0,y:.62,vx:0,vy:0}, ball={x:0,y:.51,vx:0,vy:0}, enemies=[];
-for(let i=0;i<5;i++)enemies.push({x:(i-2)*.13,y:.28+(i%2)*.08});
-function field(){
- ctx.fillStyle='#167a36';ctx.fillRect(0,0,W,H);
- // perspective pitch
- let top=H*.12,bottom=H*.91,halfTop=W*.28,halfBot=W*.48,cx=W/2;
- ctx.save();ctx.beginPath();ctx.moveTo(cx-halfTop,top);ctx.lineTo(cx+halfTop,top);ctx.lineTo(cx+halfBot,bottom);ctx.lineTo(cx-halfBot,bottom);ctx.closePath();ctx.clip();
- for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#208b3d':'#187d36';ctx.fillRect(0,top+i*(bottom-top)/10,W,(bottom-top)/10+1)}
- ctx.strokeStyle='#ffffffd9';ctx.lineWidth=2;
- ctx.strokeRect(cx-W*.14,top+4,W*.28,H*.16);
- ctx.strokeRect(cx-W*.25,bottom-H*.19,W*.5,H*.19);
- ctx.beginPath();ctx.moveTo(cx-W*.25,(top+bottom)/2);ctx.lineTo(cx+W*.25,(top+bottom)/2);ctx.stroke();
- ctx.beginPath();ctx.ellipse(cx,(top+bottom)/2,W*.095,H*.075,0,0,Math.PI*2);ctx.stroke();
- ctx.restore();
- // goal at far end
- ctx.strokeStyle='white';ctx.lineWidth=4;ctx.strokeRect(cx-W*.085,H*.115,W*.17,H*.055);
- // crowd stands
- ctx.fillStyle='#253047';ctx.fillRect(0,0,W,H*.1);ctx.fillRect(0,H*.92,W,H*.08);
- for(let i=0;i<150;i++){ctx.fillStyle=['#e5e7eb','#facc15','#2563eb','#ef4444'][i%4];ctx.fillRect((i*73)%W,(i*29)%(H*.095),3,5)}
+// ============================================
+// THE REAL MAN OF BANGLADESH - FOOTBALL 3D
+// খন্ড ১ - Game Manager
+// Unity 2022 / 2023 - Play Store Build
+// Total Game: 10 Khondo, 3000+ Line
+// ============================================
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public enum GameState
+{
+    Menu,
+    TeamSelect,
+    KickOff,
+    Playing,
+    GoalCelebration,
+    Foul,
+    Offside,
+    HalfTime,
+    FullTime,
+    Penalty,
+    Paused
 }
-function pos(x,y){return {x:W/2+x*W*.75,y:H*(.12+y*.79)}}
-function drawGuy(x,y,color,selected=false){let p=pos(x,y),r=Math.max(7,Math.min(13,W*.012));ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(p.x,p.y+r*1.3,r*1.2,r*.45,0,0,7);ctx.fill();ctx.fillStyle='#f1c7a5';ctx.beginPath();ctx.arc(p.x,p.y-r*.75,r*.55,0,7);ctx.fill();ctx.fillStyle=color;ctx.fillRect(p.x-r*.65,p.y-r*.25,r*1.3,r*1.5);ctx.fillStyle='#111';ctx.fillRect(p.x-r*.6,p.y+r*1.1,r*.45,r*.75);ctx.fillRect(p.x+r*.15,p.y+r*1.1,r*.45,r*.75);if(selected){ctx.strokeStyle='#00f5ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,r*1.7,0,7);ctx.stroke()}}
-function drawBall(){let p=pos(ball.x,ball.y);ctx.fillStyle='white';ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=1;ctx.stroke()}
-function render(){field();enemies.forEach(e=>drawGuy(e.x,e.y,'#f4f4f4'));drawGuy(player.x,player.y,'#173fbd',true);drawBall()}
-function update(dt){
- if(!started)return;
- let speed=(sprinting?.72:.48)*dt;
- player.x=Math.max(-.53,Math.min(.53,player.x+joy.x*speed));
- player.y=Math.max(.12,Math.min(.94,player.y+joy.y*speed));
- // ball follows player when close
- let dx=ball.x-player.x,dy=ball.y-player.y;
- if(Math.hypot(dx,dy)<.09){ball.x=player.x+joy.x*.055;ball.y=player.y+joy.y*.055}
- ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.08,dt);ball.vy*=Math.pow(.08,dt);
- if(ball.x<-.56||ball.x>.56)ball.vx*=-.7;
- if(ball.y<.1){if(Math.abs(ball.x)<.09){score++;document.getElementById('score').textContent=score+' - 0';ball.x=0;ball.y=.52;player.x=0;player.y=.65}else ball.vy*=-.7}
- if(ball.y>.96)ball.vy*=-.7;
- seconds+=dt;document.getElementById('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(Math.floor(seconds%60)).padStart(2,'0');
- // simple defenders move toward ball
- enemies.forEach(e=>{let ex=ball.x-e.x,ey=ball.y-e.y;e.x+=Math.sign(ex)*Math.min(Math.abs(ex),dt*.035);e.y+=Math.sign(ey)*Math.min(Math.abs(ey),dt*.025);if(Math.hypot(ex,ey)<.055){ball.vx+=(Math.random()-.5)*.18;ball.vy+=.18}});
+
+public enum TeamSide
+{
+    Home,
+    Away
 }
-function loop(t){let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-const base=document.getElementById('left'),knob=document.getElementById('stick');let active=false;
-function move(e){let r=base.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),lim=38;if(m>lim){dx*=lim/m;dy*=lim/m}knob.style.left=(34+dx)+'px';knob.style.top=(34+dy)+'px';joy.x=dx/lim;joy.y=dy/lim}
-base.addEventListener('pointerdown',e=>{active=true;base.setPointerCapture(e.pointerId);move(e)});base.addEventListener('pointermove',e=>{if(active)move(e)});function release(){active=false;joy={x:0,y:0};knob.style.left='34px';knob.style.top='34px'}base.addEventListener('pointerup',release);base.addEventListener('pointercancel',release);
-document.getElementById('sprint').onpointerdown=()=>sprinting=true;document.getElementById('sprint').onpointerup=()=>sprinting=false;
-document.getElementById('pass').onclick=()=>{ball.vx=joy.x*.65;ball.vy=joy.y*.65-.12};
-document.getElementById('shoot').onclick=()=>{ball.x=player.x;ball.y=player.y-.04;ball.vx=joy.x*.55;ball.vy=-.95};
-document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';last=performance.now()};
-</script>
-</body></html>
+
+public class GameManager : MonoBehaviour
+{
+    // ---------- SINGLETON ----------
+    public static GameManager Instance;
+
+    [Header("=== GAME STATE ===")]
+    public GameState currentState = GameState.Menu;
+    public int homeScore = 0;
+    public int awayScore = 0;
+    public float matchTime = 0f;
+    public float matchDuration = 540f; // 9 min = 90 min in game
+    public int currentHalf = 1;
+    public bool isMatchStarted = false;
+
+    [Header("=== TEAMS ===")]
+    public TeamData homeTeam;
+    public TeamData awayTeam;
+    public string homeTeamName = "Bangladesh";
+    public string awayTeamName = "Brazil";
+    public int homeTeamID = 0;
+    public int awayTeamID = 1;
+
+    [Header("=== PLAYERS - 22 PLAYERS ===")]
+    public List<PlayerController> homePlayers = new List<PlayerController>();
+    public List<PlayerController> awayPlayers = new List<PlayerController>();
+    public PlayerController currentControlledPlayer;
+    public PlayerController ballOwner;
+    public Transform ball;
+
+    [Header("=== UI ===")]
+    public TextMeshProUGUI scoreText;
+    public TextMeshProUGUI timerText;
+    public TextMeshProUGUI teamNameText;
+    public TextMeshProUGUI messageText;
+    public GameObject goalCelebrationPanel;
+    public GameObject foulPanel;
+    public GameObject offsidePanel;
+    public GameObject pausePanel;
+    public GameObject teamSelectPanel;
+
+    [Header("=== REFEREE / CARDS ===")]
+    public int homeYellowCards = 0;
+    public int awayYellowCards = 0;
+    public int homeRedCards = 0;
+    public int awayRedCards = 0;
+    public int offsideCount = 0;
+    public int foulCount = 0;
+
+    [Header("=== STADIUM ===")]
+    public GameObject stadium;
+    public GameObject crowdParent;
+    public Light stadiumLight1;
+    public Light stadiumLight2;
+    public Light stadiumLight3;
+    public Light stadiumLight4;
+    public AudioSource crowdAudio;
+    public AudioSource whistleAudio;
+    public AudioSource goalAudio;
+    public AudioSource kickAudio;
+
+    [Header("=== CAMERA ===")]
+    public Camera mainCamera;
+    public Transform cameraTarget;
+    public float cameraDistance = 18f;
+    public float cameraHeight = 14f;
+
+    [Header("=== MOBILE CONTROLS ===")]
+    public Joystick joystick;
+    public bool isAutoSwitch = true;
+    public bool isManualSwitch = false;
+    public float autoSwitchRadius = 12f;
+
+    // ---------- AWAKE ----------
+    void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    // ---------- START ----------
+    void Start()
+    {
+        currentState = GameState.Menu;
+        UpdateScoreUI();
+        UpdateTimerUI();
+        if (crowdAudio != null)
+        {
+            crowdAudio.loop = true;
+            crowdAudio.volume = 0.5f;
+        }
+        Debug.Log("=== THE REAL MAN FOOTBALL 3D - Game Started ===");
+        Debug.Log("Teams: " + homeTeamName + " VS " + awayTeamName);
+    }
+
+    // ---------- UPDATE ----------
+    void Update()
+    {
+        if (isMatchStarted && currentState == GameState.Playing)
+        {
+            matchTime += Time.deltaTime;
+            UpdateTimerUI();
+            CheckHalfTime();
+            CheckFullTime();
+            AutoSwitchPlayer();
+            UpdateCamera();
+        }
+        // Pause Button
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            TogglePause();
+        }
+    }
+
+    // ---------- START MATCH ----------
+    public void StartMatch(int homeID, int awayID)
+    {
+        homeTeamID = homeID;
+        awayTeamID = awayID;
+        homeTeamName = TeamDatabase.GetTeamName(homeID);
+        awayTeamName = TeamDatabase.GetTeamName(awayID);
+        homeScore = 0;
+        awayScore = 0;
+        matchTime = 0f;
+        currentHalf = 1;
+        isMatchStarted = true;
+        currentState = GameState.KickOff;
+        if (teamSelectPanel != null) teamSelectPanel.SetActive(false);
+        SpawnAllPlayers();
+        StartCoroutine(KickOffCountdown());
+        Debug.Log("MATCH STARTED: " + homeTeamName + " VS " + awayTeamName);
+    }
+
+    IEnumerator KickOffCountdown()
+    {
+        ShowMessage("KICK OFF!\n" + homeTeamName + " VS " + awayTeamName);
+        yield return new WaitForSeconds(2f);
+        HideMessage();
+        currentState = GameState.Playing;
+        if (whistleAudio != null) whistleAudio.Play();
+    }
+
+    // ---------- SPAWN 22 PLAYERS ----------
+    void SpawnAllPlayers()
+    {
+        // Clear old
+        foreach (var p in homePlayers) Destroy(p.gameObject);
+        foreach (var p in awayPlayers) Destroy(p.gameObject);
+        homePlayers.Clear();
+        awayPlayers.Clear();
+
+        // Formation 4-4-2
+        Vector3[] homePos = new Vector3[]
+        {
+            new Vector3(-48, 0, 0),   // GK
+            new Vector3(-32, 0, -18), // DEF
+            new Vector3(-32, 0, -6),
+            new Vector3(-32, 0, 6),
+            new Vector3(-32, 0, 18),
+            new Vector3(-12, 0, -20), // MID
+            new Vector3(-12, 0, -7),
+            new Vector3(-12, 0, 7),
+            new Vector3(-12, 0, 20),
+            new Vector3(12, 0, -8),   // FWD
+            new Vector3(12, 0, 8),
+        };
+        Vector3[] awayPos = new Vector3[]
+        {
+            new Vector3(48, 0, 0),
+            new Vector3(32, 0, -18),
+            new Vector3(32, 0, -6),
+            new Vector3(32, 0, 6),
+            new Vector3(32, 0, 18),
+            new Vector3(12, 0, -20),
+            new Vector3(12, 0, -7),
+            new Vector3(12, 0, 7),
+            new Vector3(12, 0, 20),
+            new Vector3(-12, 0, -8),
+            new Vector3(-12, 0, 8),
+        };
+
+        for (int i = 0; i < 11; i++)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.name = "Home_" + TeamDatabase.GetPlayerName(homeTeamID, i);
+            go.transform.position = homePos[i];
+            go.transform.localScale = new Vector3(0.9f, 1.1f, 0.9f);
+            PlayerController pc = go.AddComponent<PlayerController>();
+            pc.playerName = TeamDatabase.GetPlayerName(homeTeamID, i);
+            pc.teamID = homeTeamID;
+            pc.teamSide = TeamSide.Home;
+            pc.isGoalkeeper = (i == 0);
+            pc.playerNumber = i + 1;
+            pc.jerseyColor = TeamDatabase.GetJerseyColor(homeTeamID);
+            go.GetComponent<Renderer>().material.color = pc.jerseyColor;
+            homePlayers.Add(pc);
+        }
+        for (int i = 0; i < 11; i++)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.name = "Away_" + TeamDatabase.GetPlayerName(awayTeamID, i);
+            go.transform.position = awayPos[i];
+            go.transform.localScale = new Vector3(0.9f, 1.1f, 0.9f);
+            PlayerController pc = go.AddComponent<PlayerController>();
+            pc.playerName = TeamDatabase.GetPlayerName(awayTeamID, i);
+            pc.teamID = awayTeamID;
+            pc.teamSide = TeamSide.Away;
+            pc.isGoalkeeper = (i == 0);
+            pc.playerNumber = i + 1;
+            pc.jerseyColor = TeamDatabase.GetJerseyColor(awayTeamID);
+            go.GetComponent<Renderer>().material.color = pc.jerseyColor;
+            awayPlayers.Add(pc);
+        }
+        currentControlledPlayer = homePlayers[5];
+        Debug.Log("22 Players Spawned! Home: " + homePlayers.Count + " Away: " + awayPlayers.Count);
+    }
+
+    // ---------- AUTO SWITCH ----------
+    void AutoSwitchPlayer()
+    {
+        if (!isAutoSwitch) return;
+        if (ball == null) return;
+        PlayerController best = null;
+        float bestDist = 999f;
+        foreach (var p in homePlayers)
+        {
+            if (p.isGoalkeeper) continue;
+            float d = Vector3.Distance(p.transform.position, ball.position);
+            if (d < bestDist)
+            {
+                bestDist = d;
+                best = p;
+            }
+        }
+        if (best != null && best != currentControlledPlayer && bestDist < autoSwitchRadius)
+        {
+            currentControlledPlayer = best;
+            Debug.Log("AUTO SWITCH -> " + best.playerName);
+        }
+    }
+
+    public void ManualSwitch()
+    {
+        isAutoSwitch = false;
+        int idx = homePlayers.IndexOf(currentControlledPlayer);
+        idx = (idx + 1) % homePlayers.Count;
+        if (homePlayers[idx].isGoalkeeper) idx = 1;
+        currentControlledPlayer = homePlayers[idx];
+        ShowMessage("MANUAL SWITCH\n" + currentControlledPlayer.playerName);
+        StartCoroutine(ResetAutoSwitch());
+    }
+
+    IEnumerator ResetAutoSwitch()
+    {
+        yield return new WaitForSeconds(5f);
+        isAutoSwitch = true;
+    }
+
+    // ---------- GOAL ----------
+    public void OnGoalScored(TeamSide scorer)
+    {
+        if (scorer == TeamSide.Home) homeScore++;
+        else awayScore++;
+        currentState = GameState.GoalCelebration;
+        UpdateScoreUI();
+        if (goalAudio != null) goalAudio.Play();
+        ShowMessage("GOAL!!!\n" + (scorer == TeamSide.Home ? homeTeamName : awayTeamName) + " GOAL!\n" + homeScore + " - " + awayScore);
+        if (goalCelebrationPanel != null) goalCelebrationPanel.SetActive(true);
+        StartCoroutine(AfterGoal());
+    }
+
+    IEnumerator AfterGoal()
+    {
+        yield return new WaitForSeconds(3f);
+        if (goalCelebrationPanel != null) goalCelebrationPanel.SetActive(false);
+        HideMessage();
+        ResetPositions();
+        currentState = GameState.Playing;
+    }
+
+    void ResetPositions()
+    {
+        // Ball to center
+        if (ball != null) ball.position = new Vector3(0, 0.5f, 0);
+    }
+
+    // ---------- FOUL / CARD ----------
+    public void OnFoul(PlayerController fouler, bool isSerious)
+    {
+        foulCount++;
+        currentState = GameState.Foul;
+        if (whistleAudio != null) whistleAudio.Play();
+        if (isSerious)
+        {
+            if (fouler.teamSide == TeamSide.Home) homeRedCards++;
+            else awayRedCards++;
+            ShowMessage("RED CARD!\n" + fouler.playerName + " OUT!");
+        }
+        else
+        {
+            if (fouler.teamSide == TeamSide.Home) homeYellowCards++;
+            else awayYellowCards++;
+            ShowMessage("YELLOW CARD!\n" + fouler.playerName + " FOUL!");
+        }
+        StartCoroutine(AfterFoul());
+    }
+
+    IEnumerator AfterFoul()
+    {
+        yield return new WaitForSeconds(2f);
+        HideMessage();
+        currentState = GameState.Playing;
+    }
+
+    public void OnOffside()
+    {
+        offsideCount++;
+        currentState = GameState.Offside;
+        if (whistleAudio != null) whistleAudio.Play();
+        ShowMessage("OFFSIDE!\nReferee Whistle!");
+        StartCoroutine(AfterFoul());
+    }
+
+    // ---------- HALF / FULL TIME ----------
+    void CheckHalfTime()
+    {
+        if (currentHalf == 1 && matchTime >= matchDuration / 2)
+        {
+            currentHalf = 2;
+            currentState = GameState.HalfTime;
+            ShowMessage("HALF TIME\n" + homeScore + " - " + awayScore);
+            StartCoroutine(ResumeAfterHalf());
+        }
+    }
+
+    IEnumerator ResumeAfterHalf()
+    {
+        yield return new WaitForSeconds(3f);
+        HideMessage();
+        currentState = GameState.Playing;
+    }
+
+    void CheckFullTime()
+    {
+        if (matchTime >= matchDuration)
+        {
+            currentState = GameState.FullTime;
+            isMatchStarted = false;
+            string winner = homeScore > awayScore ? homeTeamName : (awayScore > homeScore ? awayTeamName : "DRAW");
+            ShowMessage("FULL TIME!\n" + homeTeamName + " " + homeScore + " - " + awayScore + " " + awayTeamName + "\nWINNER: " + winner);
+            if (whistleAudio != null) whistleAudio.Play();
+        }
+    }
+
+    // ---------- UI ----------
+    void UpdateScoreUI()
+    {
+        if (scoreText != null) scoreText.text = homeScore + " - " + awayScore;
+        if (teamNameText != null) teamNameText.text = homeTeamName + " VS " + awayTeamName;
+    }
+
+    void UpdateTimerUI()
+    {
+        if (timerText == null) return;
+        int mins = Mathf.FloorToInt(matchTime / 60f);
+        int secs = Mathf.FloorToInt(matchTime % 60f);
+        timerText.text = mins.ToString("00") + ":" + secs.ToString("00");
+    }
+
+    public void ShowMessage(string msg)
+    {
+        if (messageText != null)
+        {
+            messageText.text = msg;
+            messageText.gameObject.SetActive(true);
+        }
+    }
+
+    public void HideMessage()
+    {
+        if (messageText != null) messageText.gameObject.SetActive(false);
+    }
+
+    void UpdateCamera()
+    {
+        if (mainCamera == null || currentControlledPlayer == null) return;
+        Vector3 target = currentControlledPlayer.transform.position;
+        Vector3 desired = target + new Vector3(-cameraDistance * 0.6f, cameraHeight, 0);
+        mainCamera.transform.position = Vector3.Lerp(mainCamera.transform.position, desired, Time.deltaTime * 3f);
+        mainCamera.transform.LookAt(target);
+    }
+
+    void TogglePause()
+    {
+        if (currentState == GameState.Playing)
+        {
+            currentState = GameState.Paused;
+            Time.timeScale = 0;
+            if (pausePanel != null) pausePanel.SetActive(true);
+        }
+        else if (currentState == GameState.Paused)
+        {
+            currentState = GameState.Playing;
+            Time.timeScale = 1;
+            if (pausePanel != null) pausePanel.SetActive(false);
+        }
+    }
+// ============================================
+// PlayerController - 3D Realistic Player
+// Run, Pass, Shoot, Tackle, Dive
+// ============================================
+using UnityEngine;
+
+public class PlayerController : MonoBehaviour
+{
+    [Header("Player Info")]
+    public string playerName = "Player";
+    public int teamID = 0;
+    public TeamSide teamSide;
+    public int playerNumber = 1;
+    public bool isGoalkeeper = false;
+    public Color jerseyColor = Color.green;
+
+    [Header("Stats - Realistic")]
+    public float speed = 6f;
+    public float sprintSpeed = 9f;
+    public float shootPower = 20f;
+    public float passPower = 12f;
+    public float stamina = 100f;
+    public float dribbleSkill = 80f;
+
+    [Header("Refs")]
+    public Rigidbody rb;
+    public Animator anim;
+    public GameManager gm;
+    public Transform ball;
+
+    private Vector3 moveDir;
+    private bool hasBall = false;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+        if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
+        rb.freezeRotation = true;
+        gm = GameManager.Instance;
+        ball = gm != null ? gm.ball : null;
+        // Capsule collider for realistic collision
+        CapsuleCollider col = GetComponent<CapsuleCollider>();
+        if (col == null) col = gameObject.AddComponent<CapsuleCollider>();
+    }
+
+    void Update()
+    {
+        if (gm == null) return;
+        if (gm.currentState != GameState.Playing) return;
+        // Only controlled player moves by joystick
+        if (gm.currentControlledPlayer == this && teamSide == TeamSide.Home)
+        {
+            HandleJoystick();
+        }
+        else if (teamSide == TeamSide.Away)
+        {
+            HandleAI();
+        }
+        else
+        {
+            HandleTeamAI();
+        }
+        UpdateAnimation();
+        CheckBallDistance();
+    }
+
+    void HandleJoystick()
+    {
+        float h = 0, v = 0;
+        if (gm.joystick != null)
+        {
+            h = gm.joystick.Horizontal;
+            v = gm.joystick.Vertical;
+        }
+        else
+        {
+            h = Input.GetAxis("Horizontal");
+            v = Input.GetAxis("Vertical");
+        }
+        bool sprint = Input.GetKey(KeyCode.LeftShift);
+        float curSpeed = sprint ? sprintSpeed : speed;
+        moveDir = new Vector3(h, 0, v).normalized;
+        rb.velocity = new Vector3(moveDir.x * curSpeed, rb.velocity.y, moveDir.z * curSpeed);
+        if (moveDir != Vector3.zero)
+            transform.forward = Vector3.Lerp(transform.forward, moveDir, Time.deltaTime * 10f);
+        stamina -= Time.deltaTime * 0.5f;
+        if (stamina < 0) stamina = 0;
+    }
+
+    void HandleAI()
+    {
+        // Away AI - ball er dike jabe, defend korbe
+        if (ball == null) return;
+        Vector3 dir = (ball.position - transform.position).normalized;
+        // GK alada - pore khondo 5 e full GK code
+        if (isGoalkeeper)
+        {
+            Vector3 gkPos = new Vector3(transform.position.x, 0, ball.position.z * 0.3f);
+            transform.position = Vector3.MoveTowards(transform.position, gkPos, Time.deltaTime * 4f);
+            return;
+        }
+        transform.position = Vector3.MoveTowards(transform.position, ball.position, Time.deltaTime * 3.5f);
+        if (dir != Vector3.zero) transform.forward = dir;
+    }
+
+    void HandleTeamAI()
+    {
+        // Team mate AI - position e thakbe, ball asle egiye jabe
+        if (ball == null) return;
+        float dist = Vector3.Distance(transform.position, ball.position);
+        if (dist < 8f)
+        {
+            Vector3 dir = (ball.position - transform.position).normalized;
+            transform.position += dir * Time.deltaTime * 3f;
+        }
+    }
+
+    void CheckBallDistance()
+    {
+        if (ball == null) return;
+        float d = Vector3.Distance(transform.position, ball.position);
+        hasBall = d < 1.2f;
+    }
+
+    void UpdateAnimation()
+    {
+        if (anim == null) return;
+        float s = rb.velocity.magnitude;
+        anim.SetFloat("Speed", s);
+        anim.SetBool("HasBall", hasBall);
+    }
+
+    // ===== PASS =====
+    public void DoPass()
+    {
+        if (!hasBall) return;
+        // Nearest teammate khujo
+        PlayerController best = null; float bd = 999f;
+        var list = teamSide == TeamSide.Home ? gm.homePlayers : gm.awayPlayers;
+        foreach (var p in list)
+        {
+            if (p == this) continue;
+            float d = Vector3.Distance(p.transform.position, transform.position);
+            if (d < bd) { bd = d; best = p; }
+        }
+        if (best != null && ball != null)
+        {
+            Vector3 dir = (best.transform.position - ball.position).normalized;
+            Rigidbody ballRb = ball.GetComponent<Rigidbody>();
+            ballRb.velocity = dir * passPower + Vector3.up * 2f;
+            if (gm.kickAudio != null) gm.kickAudio.Play();
+        }
+    }
+
+    // ===== THROUGH PASS =====
+    public void DoThroughPass()
+    {
+        if (!hasBall) return;
+        // Offside check - pore khondo 7 e full
+        Vector3 forward = transform.forward;
+        if (ball != null)
+        {
+            Rigidbody ballRb = ball.GetComponent<Rigidbody>();
+            ballRb.velocity = forward * (passPower * 1.8f) + Vector3.up * 1f;
+        }
+    }
+
+    // ===== SHOOT =====
+    public void DoShoot()
+    {
+        if (!hasBall) return;
+        Vector3 goalPos = teamSide == TeamSide.Home ? new Vector3(52, 1, 0) : new Vector3(-52, 1, 0);
+        Vector3 dir = (goalPos - transform.position).normalized;
+        if (ball != null)
+        {
+            Rigidbody ballRb = ball.GetComponent<Rigidbody>();
+            ballRb.velocity = dir * shootPower + Vector3.up * 5f;
+            if (gm.kickAudio != null) gm.kickAudio.Play();
+        }
+    }
+
+    // ===== TACKLE =====
+    public void DoTackle()
+    {
+        // Foul chance 30%
+        float r = Random.Range(0f, 1f);
+        if (r < 0.3f)
+        {
+            bool serious = Random.Range(0f, 1f) < 0.2f;
+            gm.OnFoul(this, serious);
+        }
+        else
+        {
+            // Ball kere nao
+            if (ball != null)
+            {
+                Vector3 dir = (ball.position - transform.position).normalized;
+                Rigidbody ballRb = ball.GetComponent<Rigidbody>();
+                ballRb.velocity = dir * 5f;
+            }
+        }
+    }
+
+    void OnCollisionEnter(Collision col)
+    {
+        if (col.gameObject.CompareTag("Ball"))
+        {
+            hasBall = true;
+            if (gm != null) gm.ballOwner = this;
+        }
+    }
+}}
