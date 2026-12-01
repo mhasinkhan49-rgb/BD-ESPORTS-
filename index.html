@@ -2,60 +2,80 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>2D Football — Mobile Prototype</title>
+<title>2D Football — Phase 2</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102b20;font-family:system-ui,sans-serif;touch-action:none;color:#fff}
-#wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:6px}
-#top{width:min(100%,900px);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
-canvas{width:min(100%,900px);height:auto;max-height:68vh;aspect-ratio:16/10;background:#237b43;border:3px solid #e9f5e9;border-radius:8px;touch-action:none}
-#controls{width:min(100%,900px);display:flex;justify-content:space-between;align-items:center;gap:12px}
-#stick{width:120px;height:120px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff80;position:relative;touch-action:none;flex:none}
-#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#fff9;left:34px;top:34px}
-.actions{display:flex;gap:10px;align-items:center}
-button{border:0;border-radius:50%;width:68px;height:68px;font-weight:800;color:white;background:#1769d2;box-shadow:0 3px 0 #0b3978;font-size:13px;touch-action:none}
-#shoot{background:#df4b35;box-shadow:0 3px 0 #8c261b;width:78px;height:78px}
-#hint{font-size:11px;opacity:.85;text-align:center}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102719;color:#fff;font-family:system-ui,sans-serif;touch-action:none}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px;gap:7px}
+#bar{width:min(100%,1000px);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
+canvas{width:min(100%,1000px);height:auto;max-height:67vh;aspect-ratio:16/10;border:2px solid #eaffea;border-radius:9px;background:#237d43;touch-action:none}
+#controls{width:min(100%,1000px);display:flex;align-items:center;justify-content:space-between;gap:10px}
+#joy{width:116px;height:116px;border-radius:50%;border:2px solid #ffffff88;background:#ffffff22;position:relative;touch-action:none;flex:none}
+#knob{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#ffffffb8}
+.buttons{display:flex;align-items:center;gap:9px}
+button{width:67px;height:67px;border:0;border-radius:50%;font-weight:900;color:white;background:#176bd1;box-shadow:0 3px 0 #0a3978;touch-action:none}
+#shoot{width:77px;height:77px;background:#df4935;box-shadow:0 3px 0 #842719}
+#switch{background:#16865b;box-shadow:0 3px 0 #075638}
+#help{font-size:10px;text-align:center;opacity:.9}
 </style></head>
-<body><div id="wrap">
-<div id="top"><span>⚽ 2D FOOTBALL</span><span id="score">ARG 0 - 0 BRA</span><span id="clock">90:00</span></div>
-<canvas id="game" width="900" height="560"></canvas>
-<div id="controls"><div id="stick"><div id="knob"></div></div><div class="actions"><button id="pass">PASS</button><button id="shoot">SHOOT</button></div></div>
-<div id="hint">জয়স্টিক ধরে খেলোয়াড় চালাও • PASS দিয়ে সতীর্থকে বল দাও • SHOOT দিয়ে শট নাও</div>
+<body><div id="app">
+<div id="bar"><span>⚽ FOOTBALL • PHASE 2</span><span id="score">ARG 0 — 0 BRA</span><span id="timer">90:00</span></div>
+<canvas id="field" width="1000" height="625"></canvas>
+<div id="controls"><div id="joy"><div id="knob"></div></div><div class="buttons"><button id="switch">SWITCH</button><button id="pass">PASS</button><button id="shoot">SHOOT</button></div></div>
+<div id="help">জয়স্টিক: চালাও • SWITCH: খেলোয়াড় বদল • PASS: পাস • SHOOT: শট | ক্যামেরা বল ও নিয়ন্ত্রিত খেলোয়াড়কে অনুসরণ করে</div>
 </div>
 <script>
-const c=document.getElementById('game'),ctx=c.getContext('2d'),W=900,H=560;
-const scoreEl=document.getElementById('score'),clockEl=document.getElementById('clock');
-let scoreA=0,scoreB=0,seconds=5400,last=performance.now(),vx=0,vy=0,joy=false,ball={x:450,y:280,vx:0,vy:0,owner:null},active=1;
-const A=[],B=[];
-function team(arr,side){for(let i=0;i<11;i++){let keeper=i===0;arr.push({x:side<0?(keeper?65:170+(i%3)*70): (keeper?835:730-(i%3)*70),y:keeper?280:65+Math.floor((i-1)/3)*110+(i%3)*18,homeX:side<0?(keeper?65:170+(i%3)*70):(keeper?835:730-(i%3)*70),homeY:keeper?280:65+Math.floor((i-1)/3)*110+(i%3)*18,side,keeper,r:keeper?15:13,has:false})}}
-team(A,-1);team(B,1);
-A[1].x=430;A[1].y=280;active=1;ball.owner=A[1];A[1].has=true;ball.x=A[1].x+14;ball.y=A[1].y;
-function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function nearest(arr,x,y){return arr.reduce((p,q)=>Math.hypot(q.x-x,q.y-y)<Math.hypot(p.x-x,p.y-y)?q:p,arr[0])}
-function give(p){if(ball.owner)ball.owner.has=false;ball.owner=p;p.has=true;ball.vx=ball.vy=0}
-function pass(){let p=A[active],mates=A.filter((q,i)=>q!==p&&!q.keeper).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));let target=mates.find(q=>(q.x-p.x)>-20)||mates[0];if(target){if(ball.owner)ball.owner.has=false;ball.owner=null;ball.x=p.x;ball.y=p.y;let dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;ball.vx=dx/d*8;ball.vy=dy/d*8}}
-function shoot(){let p=A[active];if(ball.owner!==p)return;ball.owner=null;p.has=false;ball.x=p.x+18;ball.y=p.y;ball.vx=13;ball.vy=(280-p.y)*.025+vy*1.4}
-document.getElementById('pass').addEventListener('pointerdown',e=>{e.preventDefault();pass()});
-document.getElementById('shoot').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
-const stick=document.getElementById('stick'),knob=document.getElementById('knob');
-function joyMove(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),m=42;if(d>m){x=x/d*m;y=y/d*m}knob.style.left=(34+x)+'px';knob.style.top=(34+y)+'px';vx=x/m;vy=y/m}
-stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.pointerId);joyMove(e)});
-stick.addEventListener('pointermove',e=>{if(joy)joyMove(e)});
-function resetJoy(){joy=false;vx=vy=0;knob.style.left='34px';knob.style.top='34px'}
-stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
-function drawField(){ctx.fillStyle='#238247';ctx.fillRect(0,0,W,H);for(let i=0;i<9;i++){ctx.fillStyle=i%2?'#238247':'#278b4d';ctx.fillRect(i*100,0,100,H)}ctx.strokeStyle='#e7f3e8';ctx.lineWidth=4;ctx.strokeRect(25,25,850,510);ctx.beginPath();ctx.moveTo(450,25);ctx.lineTo(450,535);ctx.stroke();ctx.beginPath();ctx.arc(450,280,75,0,Math.PI*2);ctx.stroke();ctx.strokeRect(25,155,115,250);ctx.strokeRect(760,155,115,250);ctx.strokeRect(25,215,48,130);ctx.strokeRect(827,215,48,130);ctx.fillStyle='#eee';ctx.fillRect(0,235,25,90);ctx.fillRect(875,235,25,90)}
-function drawPlayer(p,i){ctx.beginPath();ctx.fillStyle=p.keeper?'#ffd43b':p.side<0?'#d9f1ff':'#ffdc36';ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=p.side<0?'#1769c2':'#c52c2c';ctx.stroke();if(p===A[active]){ctx.beginPath();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.arc(p.x,p.y,p.r+5,0,Math.PI*2);ctx.stroke()}ctx.fillStyle='#17251b';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(p.keeper?'GK':String(i||10),p.x,p.y+3)}
-function update(dt){let p=A[active];if(ball.owner===p){p.x=clamp(p.x+vx*3.2*dt,35,865);p.y=clamp(p.y+vy*3.2*dt,35,525)}else if(!ball.owner){p.x=clamp(p.x+vx*2.6*dt,35,865);p.y=clamp(p.y+vy*2.6*dt,35,525)}
-// AI formations and pressure
-for(let i=1;i<11;i++){let q=A[i];if(q!==p){let tx=q.homeX+(ball.x-450)*.18,ty=q.homeY+(ball.y-280)*.18;q.x+=(tx-q.x)*.012*dt;q.y+=(ty-q.y)*.012*dt}}
-for(let i=1;i<11;i++){let q=B[i],tx=ball.x+35,ty=ball.y+(q.homeY-280)*.25;q.x+=(tx-q.x)*.012*dt;q.y+=(ty-q.y)*.012*dt}
-let g=B[0];g.y+=(clamp(ball.y,215,345)-g.y)*.045*dt;g.x=835;
-if(ball.owner){ball.x=ball.owner.x+(ball.owner.side<0?15:-15);ball.y=ball.owner.y+3}else{ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.985,dt);ball.vy*=Math.pow(.985,dt);if(ball.y<35||ball.y>525)ball.vy*=-.8;
-let catchers=[...A,...B].filter(q=>Math.hypot(q.x-ball.x,q.y-ball.y)<q.r+7);if(catchers.length){let q=catchers[0];if(q.keeper){if(Math.abs(ball.x-q.x)<28){give(q);setTimeout(()=>{if(ball.owner===q){ball.owner=null;q.has=false;ball.vx=q.side<0?7:-7;ball.vy=(Math.random()-.5)*5}},500)}}else if(q.side<0){give(q);active=A.indexOf(q)}else{give(q);setTimeout(()=>{if(ball.owner===q){ball.owner=null;q.has=false;ball.vx=-5;ball.vy=(Math.random()-.5)*4}},450)}}}
-if(ball.x<18&&ball.y>235&&ball.y<325){scoreB++;reset()}if(ball.x>882&&ball.y>235&&ball.y<325){scoreA++;reset()}
-if(ball.x<25||ball.x>875)ball.vx*=-.7;
+const canvas=document.getElementById('field'),ctx=canvas.getContext('2d'),VW=1000,VH=625;
+const pitch={w:2200,h:1400},scoreNode=document.getElementById('score'),timerNode=document.getElementById('timer');
+const namesA=['EMI MARTINEZ','MOLINA','ROMERO','OTAMENDI','TAGLIAFICO','DE PAUL','ENZO','MAC ALLISTER','MESSI','DI MARIA','LAUTARO'];
+const namesB=['ALISSON','DANILO','MARQUINHOS','MILITAO','GUILHERME','CASEMIRO','PAQUETA','BRUNO','RODRYGO','VINICIUS','RICHARLISON'];
+let A=[],B=[],active=9,scoreA=0,scoreB=0,remaining=5400,last=performance.now(),ax=0,ay=0,stickOn=false;
+const ball={x:1100,y:700,vx:0,vy:0,owner:null};
+const cam={x:1100,y:700,z:.53};
+function makeTeam(side,names){return names.map((name,i)=>{let keeper=i===0;let x=side===0?(keeper?115:500+(i%3)*85):(keeper?2085:1700-(i%3)*85);let y=keeper?700:160+Math.floor((i-1)/3)*260+(i%3)*35;return {name,num:i===0?1:i===8?10:i+1,x,y,hx:x,hy:y,side,keeper,r:keeper?23:19,has:false}})}
+A=makeTeam(0,namesA);B=makeTeam(1,namesB);A[8].x=1050;A[8].y=700;active=8;ball.owner=A[8];A[8].has=true;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function nearestTeam(p){return A.filter(q=>!q.keeper).sort((u,v)=>Math.hypot(u.x-p.x,u.y-p.y)-Math.hypot(v.x-p.x,v.y-p.y))}
+function possess(p){if(ball.owner)ball.owner.has=false;ball.owner=p;p.has=true;ball.vx=ball.vy=0}
+function passBall(){let p=A[active];if(ball.owner!==p)return;let targets=A.filter(q=>q!==p&&!q.keeper).sort((u,v)=>Math.hypot(u.x-p.x,u.y-p.y)-Math.hypot(v.x-p.x,v.y-p.y));let t=targets.find(q=>q.x>p.x-30)||targets[0];if(!t)return;ball.owner=null;p.has=false;ball.x=p.x;ball.y=p.y;let dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy)||1;ball.vx=dx/d*15;ball.vy=dy/d*15}
+function shootBall(){let p=A[active];if(ball.owner!==p)return;ball.owner=null;p.has=false;ball.x=p.x+28;ball.y=p.y;ball.vx=22;ball.vy=(700-p.y)*.018+ay*3}
+function switchPlayer(){let p=nearestTeam(ball)[0];if(p){active=A.indexOf(p);if(!ball.owner&&Math.hypot(p.x-ball.x,p.y-ball.y)<130)possess(p)}}
+document.getElementById('pass').onpointerdown=e=>{e.preventDefault();passBall()};
+document.getElementById('shoot').onpointerdown=e=>{e.preventDefault();shootBall()};
+document.getElementById('switch').onpointerdown=e=>{e.preventDefault();switchPlayer()};
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');
+function moveJoy(e){let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),m=40;if(d>m){x=x/d*m;y=y/d*m}ax=x/m;ay=y/m;knob.style.left=(33+x)+'px';knob.style.top=(33+y)+'px'}
+joy.onpointerdown=e=>{stickOn=true;joy.setPointerCapture(e.pointerId);moveJoy(e)};joy.onpointermove=e=>{if(stickOn)moveJoy(e)};
+function stopJoy(){stickOn=false;ax=ay=0;knob.style.left='33px';knob.style.top='33px'}joy.onpointerup=stopJoy;joy.onpointercancel=stopJoy;
+function reset(){ball.owner=null;A.forEach(p=>{p.x=p.hx;p.y=p.hy;p.has=false});B.forEach(p=>{p.x=p.hx;p.y=p.hy;p.has=false});active=8;possess(A[8]);cam.x=1100;cam.y=700;cam.z=.53;scoreNode.textContent=`ARG ${scoreA} — ${scoreB} BRA`}
+function update(dt){
+let p=A[active];if(ball.owner===p){p.x=clamp(p.x+ax*5*dt,65,pitch.w-65);p.y=clamp(p.y+ay*5*dt,65,pitch.h-65)}
+// Teammates keep shape and move into support positions.
+A.forEach((q,i)=>{if(q!==p&&!q.keeper){let tx=q.hx+(ball.x-1100)*.20,ty=q.hy+(ball.y-700)*.18;q.x+=(clamp(tx,250,1450)-q.x)*.009*dt;q.y+=(clamp(ty,100,1300)-q.y)*.009*dt}});
+// Opponents press toward the ball; keeper tracks ball laterally.
+B.forEach((q,i)=>{if(q.keeper){q.y+=(clamp(ball.y,510,890)-q.y)*.035*dt}else{let tx=ball.x+75,ty=ball.y+(q.hy-700)*.12;q.x+=(clamp(tx,1250,1980)-q.x)*.008*dt;q.y+=(clamp(ty,100,1300)-q.y)*.008*dt}});
+if(ball.owner){ball.x=ball.owner.x+(ball.owner.side===0?25:-25);ball.y=ball.owner.y+4}else{
+ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.992,dt);ball.vy*=Math.pow(.992,dt);
+if(ball.y<70||ball.y>1330){ball.y=clamp(ball.y,70,1330);ball.vy*=-.78}
+let near=[...A,...B].filter(q=>Math.hypot(q.x-ball.x,q.y-ball.y)<q.r+12).sort((u,v)=>Math.hypot(u.x-ball.x,u.y-ball.y)-Math.hypot(v.x-ball.x,v.y-ball.y))[0];
+if(near){if(near.keeper){ // keeper dives toward the incoming ball and attempts a save
+near.y+=(ball.y-near.y)*.4; if(Math.abs(ball.x-near.x)<95){possess(near);setTimeout(()=>{if(ball.owner===near){ball.owner=null;near.has=false;ball.vx=near.side===0?14:-14;ball.vy=(Math.random()-.5)*9}},450)}
+}else if(near.side===0){possess(near);active=A.indexOf(near)}else{possess(near);setTimeout(()=>{if(ball.owner===near){ball.owner=null;near.has=false;ball.vx=-10;ball.vy=(Math.random()-.5)*7}},650)}}
 }
-function reset(){scoreEl.textContent=`ARG ${scoreA} - ${scoreB} BRA`;ball.owner=null;A.forEach(q=>{q.x=q.homeX;q.y=q.homeY;q.has=false});B.forEach(q=>{q.x=q.homeX;q.y=q.homeY;q.has=false});active=1;give(A[1]);}
-function render(){drawField();A.forEach((p,i)=>drawPlayer(p,i));B.forEach((p,i)=>drawPlayer(p,i));ctx.beginPath();ctx.fillStyle='#fff';ctx.arc(ball.x,ball.y,8,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(ball.x-5,ball.y);ctx.lineTo(ball.x+5,ball.y);ctx.moveTo(ball.x,ball.y-5);ctx.lineTo(ball.x,ball.y+5);ctx.stroke()}
-function loop(now){let dt=Math.min(2,(now-last)/16.67);last=now;seconds=Math.max(0,seconds-dt*.25);let m=Math.floor(seconds/60),s=Math.floor(seconds%60);clockEl.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+if(ball.x<25&&ball.y>555&&ball.y<845){scoreB++;reset()}if(ball.x>2175&&ball.y>555&&ball.y<845){scoreA++;reset()}
+if(ball.x<65||ball.x>2135)ball.vx*=-.7;
+// Dynamic broadcast camera: center follows active player and ball; zoom changes with their separation.
+let targetX=ball.owner?ball.owner.x*.62+ball.x*.38:ball.x,targetY=ball.owner?ball.owner.y*.62+ball.y*.38:ball.y;
+cam.x+=(targetX-cam.x)*.075*dt;cam.y+=(targetY-cam.y)*.075*dt;
+let desired=clamp(.72-Math.hypot(ball.x-p.x,ball.y-p.y)/4200,.48,.72);cam.z+=(desired-cam.z)*.045*dt;
+cam.x=clamp(cam.x,VW/(2*cam.z),pitch.w-VW/(2*cam.z));cam.y=clamp(cam.y,VH/(2*cam.z),pitch.h-VH/(2*cam.z));
+}
+function drawPitch(){ctx.fillStyle='#218247';ctx.fillRect(0,0,pitch.w,pitch.h);for(let i=0;i<11;i++){ctx.fillStyle=i%2?'#218247':'#278d4c';ctx.fillRect(i*pitch.w/11,0,pitch.w/11,pitch.h)}
+ctx.strokeStyle='#eff8ed';ctx.lineWidth=7;ctx.strokeRect(35,35,pitch.w-70,pitch.h-70);ctx.beginPath();ctx.moveTo(1100,35);ctx.lineTo(1100,pitch.h-35);ctx.stroke();ctx.beginPath();ctx.arc(1100,700,145,0,Math.PI*2);ctx.stroke();
+ctx.strokeRect(35,390,260,620);ctx.strokeRect(1905,390,260,620);ctx.strokeRect(35,525,115,350);ctx.strokeRect(2050,525,115,350);
+ctx.beginPath();ctx.arc(235,700,7,0,Math.PI*2);ctx.arc(1965,700,7,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+ctx.fillStyle='#eee';ctx.fillRect(0,595,35,210);ctx.fillRect(2165,595,35,210)}
+function drawPlayer(p){ctx.beginPath();ctx.fillStyle=p.keeper?'#ffd43b':p.side===0?'#dcefff':'#ffdf35';ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=p.side===0?'#176bd1':'#c52c2c';ctx.stroke();if(p===A[active]){ctx.beginPath();ctx.strokeStyle='white';ctx.lineWidth=4;ctx.arc(p.x,p.y,p.r+9,0,Math.PI*2);ctx.stroke()}
+ctx.fillStyle='#142319';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(String(p.num),p.x,p.y+5)}
+function render(){ctx.setTransform(cam.z,0,0,cam.z,VW/2-cam.x*cam.z,VH/2-cam.y*cam.z);drawPitch();A.forEach(drawPlayer);B.forEach(drawPlayer);ctx.beginPath();ctx.fillStyle='#fff';ctx.arc(ball.x,ball.y,13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.stroke();ctx.setTransform(1,0,0,1,0,0)}
+function loop(now){let dt=Math.min(2,(now-last)/16.67);last=now;remaining=Math.max(0,remaining-dt*.25);timerNode.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(Math.floor(remaining%60)).padStart(2,'0');update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script></body></html>
