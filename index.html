@@ -1,4 +1,23 @@
 <!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>MLK Football — Phase 6 Prototype</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071522;color:#fff;font-family:system-ui,sans-serif;touch-action:none}canvas{display:block;width:100vw;height:100dvh}#hud{position:fixed;top:9px;left:50%;transform:translateX(-50%);background:#071522df;border:1px solid #ffffff40;border-radius:12px;padding:7px 13px;display:flex;gap:13px;align-items:center;font-weight:800;z-index:2;white-space:nowrap}#clock{color:#ffdc75}#help{position:fixed;top:10px;left:10px;background:#071522c9;padding:8px;border-radius:9px;font-size:11px;max-width:32vw}#pad{position:fixed;bottom:15px;left:14px;width:116px;height:116px;border:2px solid #ffffff66;border-radius:50%;background:#ffffff20;z-index:3;touch-action:none}#nub{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#ffffffaa;border:2px solid white}.actions{position:fixed;right:13px;bottom:15px;display:grid;grid-template-columns:repeat(2,66px);gap:8px;z-index:3}.actions button,#start{border:0;border-radius:13px;padding:12px 7px;font-weight:900;background:#ffd35c;color:#13202b}.actions button:nth-child(2){background:#69c7ff}.actions button:nth-child(3){background:#8ee2a0}.actions button:nth-child(4){background:#ff9c83}#cover{position:fixed;inset:0;display:grid;place-items:center;background:#06111ddd;z-index:5}.panel{width:min(92vw,490px);padding:25px;border-radius:20px;background:#10283a;border:1px solid #ffffff40;text-align:center}.panel h1{margin:0;color:#ffdc75;font-size:clamp(30px,8vw,48px)}.panel p{color:#c7d7e3;line-height:1.5}#notice{position:fixed;top:62px;left:50%;transform:translateX(-50%);font-size:20px;font-weight:900;text-shadow:0 2px 5px #000;z-index:4;pointer-events:none}
+</style></head><body><canvas id="c"></canvas><div id="hud"><span style="color:#70caff">BLUE</span><span id="score">0 - 0</span><span style="color:#ff8989">RED</span><span id="clock">00:00</span></div><div id="help">মুভ: WASD / Arrow · J পাস · K শট · U থ্রু পাস · L প্লেয়ার সুইচ</div><div id="notice"></div><div id="pad"><div id="nub"></div></div><div class="actions"><button id="pass">PASS</button><button id="shot">SHOOT</button><button id="through">THRU</button><button id="switch">SWITCH</button></div>
+<div id="cover"><div class="panel"><h1>MLK FOOTBALL</h1><p><b>PHASE 6 · PLAYABLE PROTOTYPE</b><br>১১ বনাম ১১ · 2D মাঠ · AI চলাচল · পাস ও শট · গোল ও স্কোর</p><p style="font-size:13px">এটি প্রথম পরীক্ষামূলক বিল্ড; পূর্ণাঙ্গ বাস্তবসম্মত অ্যানিমেশন, নিয়ম ও সাউন্ড এখনো সম্পূর্ণ নয়।</p><button id="start">ম্যাচ শুরু করুন ⚽</button></div></div>
+<script>
+(()=>{const cv=document.querySelector('#c'),g=cv.getContext('2d');let W,H,S;function size(){W=innerWidth;H=innerHeight;S=Math.min(W/1200,H/720);cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener('resize',size);size();const FW=1200,FH=720;let A=[],B=[],ball,active,score=[0,0],sec=0,live=false,freeze=0,toast='';const names=['RAFI','SAKIB','TANVIR','ARIF','NABIL','JOY','IMRAN','HASAN','RAYHAN','ADNAN','KAMAL'];
+function mk(t,i){return {t,i,x:t?950-(i%4)*60:250+(i%4)*60,y:150+Math.floor(i/4)*145,r:12,vx:0,vy:0,face:t?-1:1,anim:0,keeper:i===0,has:false}}function reset(){A=Array.from({length:11},(_,i)=>mk(0,i));B=Array.from({length:11},(_,i)=>mk(1,i));A[5].x=560;A[5].y=360;active=A[5];ball={x:560,y:360,vx:0,vy:0,owner:active,r:7};active.has=true}reset();let keys={},joy={x:0,y:0};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(!e.repeat){if(e.key.toLowerCase()==='j')pass();if(e.key.toLowerCase()==='k')shoot();if(e.key.toLowerCase()==='u')pass(true);if(e.key.toLowerCase()==='l')swap()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function say(s){toast=s;document.querySelector('#notice').textContent=s;setTimeout(()=>{if(toast===s)document.querySelector('#notice').textContent=''},1400)}function take(p){if(ball.owner)ball.owner.has=false;ball.owner=p;p.has=true;ball.vx=ball.vy=0}function pass(thru=false){if(!live||ball.owner!==active)return;let mates=A.filter(p=>p!==active&&!p.keeper&&(thru?(p.x-active.x)>-40:true));mates.sort((p,q)=>Math.hypot(p.x-active.x,p.y-active.y)-Math.hypot(q.x-active.x,q.y-active.y));let p=mates[0];if(!p)return;let dx=p.x-active.x,dy=p.y-active.y,d=Math.hypot(dx,dy)||1;ball.owner=null;active.has=false;ball.vx=dx/d*(thru?10:7);ball.vy=dy/d*(thru?10:7);say(thru?'থ্রু পাস!':'পাস!')}function shoot(){if(!live||ball.owner!==active)return;let dx=active.t? -1240:1240,dy=360-active.y,d=Math.hypot(dx,dy);ball.owner=null;active.has=false;ball.vx=dx/d*12;ball.vy=dy/d*12;say('শট!')}function swap(){let p=[...A].filter(x=>!x.keeper).sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y))[0];if(p)active=p}document.querySelector('#pass').onclick=()=>pass();document.querySelector('#shot').onclick=shoot;document.querySelector('#through').onclick=()=>pass(true);document.querySelector('#switch').onclick=swap;
+const pad=document.querySelector('#pad'),nub=document.querySelector('#nub');let drag=false;function joyMove(e){let r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=Math.hypot(dx,dy),lim=39;if(m>lim){dx*=lim/m;dy*=lim/m}joy.x=dx/lim;joy.y=dy/lim;nub.style.left=33+dx+'px';nub.style.top=33+dy+'px'}pad.onpointerdown=e=>{drag=true;pad.setPointerCapture(e.pointerId);joyMove(e)};pad.onpointermove=e=>{if(drag)joyMove(e)};function end(){drag=false;joy={x:0,y:0};nub.style.left='33px';nub.style.top='33px'}pad.onpointerup=end;pad.onpointercancel=end;document.querySelector('#start').onclick=()=>{live=true;document.querySelector('#cover').style.display='none';say('ম্যাচ শুরু!')};
+function update(dt){if(!live)return;sec+=dt;if(freeze>0){freeze-=dt;if(freeze<=0)reset();return}let ix=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}for(let team of [A,B])for(let p of team){let dx=0,dy=0,sp= p===active?3.1:1.8;if(p===active){dx=ix;dy=iy;if(keys.shift)sp*=1.4}else if(ball.owner===p){dx=p.t?-0.65:0.65;dy=(360-p.y)*.002;if(Math.random()<.004){let mates=team.filter(q=>q!==p&&!q.keeper);if(mates.length){let q=mates[Math.floor(Math.random()*mates.length)],d=Math.hypot(q.x-p.x,q.y-p.y);ball.owner=null;p.has=false;ball.vx=(q.x-p.x)/d*7;ball.vy=(q.y-p.y)/d*7}}}else if(ball.owner&&ball.owner.t!==p.t){let d=Math.hypot(ball.x-p.x,ball.y-p.y);if(d<270){dx=(ball.x-p.x)/(d||1);dy=(ball.y-p.y)/(d||1)}else{dx=((p.t?900:300)-p.x)*.003;dy=((120+(p.i%5)*110)-p.y)*.003}}else if(!ball.owner){let d=Math.hypot(ball.x-p.x,ball.y-p.y);if(d<230){dx=(ball.x-p.x)/(d||1);dy=(ball.y-p.y)/(d||1)}else{dx=((p.t?940:260)-p.x)*.003;dy=((120+(p.i%5)*110)-p.y)*.003}}else{dx=((p.t?930:270)-p.x)*.002;dy=((120+(p.i%5)*110)-p.y)*.002}if(p.keeper){dx=((p.t?1140:60)-p.x)*.025;dy=(Math.max(280,Math.min(440,ball.y))-p.y)*.018}let l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}p.vx+=(dx*sp-p.vx)*Math.min(1,dt*7);p.vy+=(dy*sp-p.vy)*Math.min(1,dt*7);p.x=Math.max(22,Math.min(FW-22,p.x+p.vx));p.y=Math.max(22,Math.min(FH-22,p.y+p.vy));p.face=p.vx>=0?1:-1;p.anim+=dt*9}
+if(ball.owner){let p=ball.owner;ball.x=p.x+p.face*14;ball.y=p.y+3;for(let q of (p.t?A:B)){if(!q.keeper&&Math.hypot(q.x-p.x,q.y-p.y)<22&&Math.random()<.025){take(q);say('বল দখল পরিবর্তন!');break}}}else{ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=.988;ball.vy*=.988;if(ball.y<15||ball.y>FH-15)ball.vy*=-.8;for(let p of [...A,...B])if(Math.hypot(p.x-ball.x,p.y-ball.y)<p.r+ball.r+2&&Math.hypot(ball.vx,ball.vy)<9){take(p);if(p.keeper)say('গোলকিপারের সেভ!');break}}
+if(ball.x<0||ball.x>FW){let t=ball.x>FW?0:1;score[t]++;document.querySelector('#score').textContent=score.join(' - ');say('GOOOAL!');freeze=2.2}}
+function player(p){g.save();g.translate(p.x,p.y);g.scale(p.face,1);let run=Math.sin(p.anim)*2;g.lineCap='round';g.strokeStyle='#171b20';g.lineWidth=4;g.beginPath();g.moveTo(-4,7);g.lineTo(-6+run,18);g.moveTo(4,7);g.lineTo(6-run,18);g.stroke();g.fillStyle=p.t?'#f1eee7':'#142e59';g.fillRect(-8,4,16,9);g.fillStyle=p.t?'#d83e49':'#168bd0';g.beginPath();g.roundRect(-10,-10,20,18,5);g.fill();g.fillStyle='#e1ad86';g.beginPath();g.arc(0,-16,7,0,7);g.fill();g.fillStyle='#33251f';g.beginPath();g.arc(0,-19,6,Math.PI,Math.PI*2);g.fill();g.fillStyle='#fff';g.font='bold 7px sans-serif';g.textAlign='center';g.fillText(p.i+1,0,1);if(p===active){g.strokeStyle='#ffdf65';g.lineWidth=2;g.beginPath();g.ellipse(0,21,15,5,0,0,7);g.stroke()}g.restore()}
+function draw(){g.clearRect(0,0,W,H);let z=S*1.05,cx=ball.x,cy=ball.y,ox=W/2-cx*z,oy=H/2-cy*z;g.save();g.translate(ox,oy);g.scale(z,z);g.fillStyle='#233b48';g.fillRect(-150,-150,1500,1020);for(let i=0;i<180;i++){g.fillStyle=['#f2c86a','#f5f5f5','#e86d72','#62b9dc'][i%4];let x=i*97%FW;g.fillRect(x,-80-(i%3)*12,4,8);g.fillRect(x,FH+75+(i%3)*12,4,8)}g.fillStyle='#25834b';g.fillRect(0,0,FW,FH);for(let i=0;i<10;i++){g.fillStyle=i%2?'#ffffff09':'#0019000c';g.fillRect(i*120,0,120,FH)}g.strokeStyle='#eef5e9';g.lineWidth=2;g.strokeRect(18,18,FW-36,FH-36);g.beginPath();g.moveTo(600,18);g.lineTo(600,702);g.stroke();g.beginPath();g.arc(600,360,85,0,7);g.stroke();for(let x of [18,1077]){g.strokeRect(x,230,105,260);g.strokeRect(x,285,42,150)}g.fillStyle='#f7d65d';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText('MLK FOOTBALL  •  PLAY WITH PRIDE',600,-14);[...A,...B].sort((a,b)=>a.y-b.y).forEach(player);g.fillStyle='#fff';g.beginPath();g.arc(ball.x,ball.y,7,0,7);g.fill();g.strokeStyle='#222';g.stroke();g.restore();document.querySelector('#clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(Math.floor(sec%60)).padStart(2,'0')}
+let last=performance.now();function loop(now){let dt=Math.min(.04,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+})();
+</script></body></html>
+<!doctype html>
 <html lang="bn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -201,3 +220,94 @@ function render(){
 }
 function loop(now){let dt=Math.min(2,(now-last)/16.67);last=now;remaining=Math.max(0,remaining-dt*.25);timerNode.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(Math.floor(remaining%60)).padStart(2,'0');update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script></body></html>
+// OFFLINE SOUND SYSTEM — MLK FOOTBALL
+let audioCtx = null;
+let crowdGain = null;
+let lastKickSound = 0;
+let lastFootstep = 0;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    crowdGain = audioCtx.createGain();
+    crowdGain.gain.value = 0.025;
+    crowdGain.connect(audioCtx.destination);
+
+    // Stadium crowd ambience
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.value = 75;
+    gain.gain.value = 0.025;
+    osc.connect(gain);
+    gain.connect(crowdGain);
+    osc.start();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function tone(freq, duration, type="sine", volume=0.12, endFreq=null) {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  const now = audioCtx.currentTime;
+
+  o.type = type;
+  o.frequency.setValueAtTime(freq, now);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now+duration);
+
+  g.gain.setValueAtTime(volume, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now+duration);
+  o.connect(g);
+  g.connect(audioCtx.destination);
+  o.start(now);
+  o.stop(now+duration);
+}
+
+function playSound(name) {
+  if (!audioCtx) return;
+
+  if (name === "kick") {
+    tone(115, .09, "triangle", .22, 55);
+  }
+  if (name === "pass") {
+    tone(180, .12, "triangle", .16, 90);
+  }
+  if (name === "post") {
+    tone(700, .22, "metal", .22, 180);
+  }
+  if (name === "save") {
+    tone(240, .16, "triangle", .2, 80);
+  }
+  if (name === "goal") {
+    tone(440, .25, "sawtooth", .15, 660);
+    setTimeout(()=>tone(660, .35, "sawtooth", .16, 880),180);
+    setTimeout(()=>tone(880, .55, "sine", .18, 1100),400);
+  }
+  if (name === "whistle") {
+    tone(1900, .35, "sine", .13, 1700);
+  }
+  if (name === "foul") {
+    tone(1600, .25, "sine", .16, 1300);
+    setTimeout(()=>tone(1800, .2, "sine", .13),180);
+  }
+  if (name === "crowd") {
+    tone(350, .5, "sawtooth", .12, 520);
+    setTimeout(()=>tone(480, .7, "sawtooth", .14, 700),150);
+  }
+}
+
+// Mobile browsers unlock audio after first touch.
+document.addEventListener("pointerdown", initAudio, {once:true});
+
+// Goal commentary: device speech voice, if available.
+function goalCommentary() {
+  if ("speechSynthesis" in window) {
+    const msg = new SpeechSynthesisUtterance("Messi! Messi! Messi! Goal!");
+    msg.lang = "en-US";
+    msg.rate = 1;
+    msg.volume = 1;
+    speechSynthesis.speak(msg);
+  }
+}
+playSound("pass");
