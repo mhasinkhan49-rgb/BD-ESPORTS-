@@ -1,39 +1,44 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MLK Football - PHASE 6 FINAL</title>
+<title>MLK Football - ONLINE + REAL STADIUM</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;touch-action:none}body{background:#070D07;color:#fff;overflow:hidden}
-.screen{padding:16px;text-align:center;display:none}.screen.on{display:block}.logo{font-size:48px;font-weight:900;line-height:1}.logo span{color:#FFD600}.sub{color:#aaa;margin:10px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:#1A2A1A;border:2px solid #333;border-radius:14px;padding:14px;cursor:pointer}.card.on{border-color:#FFD600;background:#2E3D1A}.card b{font-size:14px}.card small{color:#aaa}
-.btn{width:100%;padding:15px;background:#FFD600;color:#000;border:0;border-radius:12px;font-weight:900;font-size:16px;margin-top:12px}.btn2{background:#0B8A00;color:#fff}
+.screen{padding:14px;text-align:center;display:none}.screen.on{display:block}.logo{font-size:44px;font-weight:900;line-height:1}.logo span{color:#FFD600}
+.card{background:#1A2A1A;border:2px solid #333;border-radius:12px;padding:12px;cursor:pointer;margin:6px 0}.card.on{border-color:#FFD600}
+.btn{width:100%;padding:14px;background:#FFD600;color:#000;border:0;border-radius:12px;font-weight:900;margin-top:10px}.btn2{background:#0B8A00;color:#fff}
+input{width:100%;padding:12px;border-radius:10px;border:0;margin-top:8px;color:#000;font-weight:800;text-align:center;font-size:18px;letter-spacing:2px}
 .top{display:flex;justify-content:space-between;align-items:center;background:#111;padding:7px 10px;font-weight:900;font-size:12px}.score{background:#FF3D00;padding:4px 10px;border-radius:20px}
-#wrap{position:relative;width:100%;height:calc(100vh - 165px);overflow:hidden;background:#0B5A1A}canvas{display:block}
-#com{position:absolute;top:36px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.88);padding:7px 14px;border-radius:20px;font-weight:900;font-size:12px;z-index:20;max-width:92%;white-space:nowrap;overflow:hidden}
-#bigScreen{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #FFD600;padding:4px 12px;font-size:11px;font-weight:900;z-index:20;color:#FFD600}
-#msg{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.9);padding:18px 22px;border-radius:18px;font-size:22px;font-weight:900;text-align:center;z-index:30;display:none}
+#wrap{position:relative;width:100%;height:calc(100vh - 165px);overflow:hidden}canvas{display:block}
+#com{position:absolute;top:36px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.88);padding:6px 12px;border-radius:20px;font-weight:900;font-size:12px;z-index:20;max-width:92%;white-space:nowrap}
+#bigScreen{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #FFD600;padding:4px 10px;font-size:11px;font-weight:900;z-index:20;color:#FFD600}
+#msg{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.9);padding:16px 20px;border-radius:16px;font-size:21px;font-weight:900;text-align:center;z-index:30;display:none}
+#onlineBar{position:absolute;top:60px;left:8px;background:#0B8A00;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:900;z-index:20}
 .controls{position:fixed;bottom:0;left:0;right:0;background:#111;padding:8px;display:flex;justify-content:space-between;align-items:center}#joy{width:100px;height:100px;background:#222;border-radius:50%;position:relative;border:2px solid #555}#knob{width:40px;height:40px;background:#FFD600;border-radius:50%;position:absolute;left:30px;top:30px}
-.bb{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.bb button{width:52px;height:52px;border-radius:50%;border:0;font-weight:900;color:#fff;font-size:9px}.shoot{background:#FF3D00}.pass{background:#0B8A00}.thru{background:#1877F2}.long{background:#FF9800}.switch{background:#FFC400;color:#000}.tackle{background:#9C27B0}.sprint{background:#00BCD4}
-#pause{position:absolute;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:50;gap:10px}#pause button{padding:12px 32px;border-radius:10px;border:0;font-weight:900}
+.bb{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.bb button{width:52px;height:52px;border-radius:50%;border:0;font-weight:900;color:#fff;font-size:9px}.shoot{background:#FF3D00}.pass{background:#0B8A00}.thru{background:#1877F2}.switch{background:#FFC400;color:#000}.tackle{background:#9C27B0}.sprint{background:#00BCD4}
 </style></head><body>
 
 <!-- MENU -->
-<div id="menu" class="screen on"><div style="font-size:68px">⚽</div><div class="logo">MLK<br><span>FOOTBALL</span></div><p class="sub">PHASE 6 FINAL • eFootball Style • Light 2D<br>22 Players • Stadium • Referee • Commentary</p>
-<div style="background:#1A2A1A;padding:12px;border-radius:12px;text-align:left;font-size:13px;line-height:1.8">✅ বড় স্টেডিয়াম + LED + বড় স্ক্রিন<br>✅ মানুষের মতো প্লেয়ার + অ্যানিমেশন<br>✅ AI, GK ডাইভ, ফাউল, কার্ড, অফসাইড<br>✅ বাংলা + English ধারাভাষ্য + সাউন্ড</div>
-<label style="display:block;margin:12px 0 4px">🎙️ ধারাভাষ্য: <select id="langSel" style="padding:8px;border-radius:8px"><option value="bn">বাংলা</option><option value="en">English</option></select></label>
-<button class="btn" onclick="go('team')">▶️ PLAY - খেলা শুরু</button><button class="btn btn2" onclick="alert('MLK Football v6 FINAL\\nOffline AI Match Ready\\nOnline Multiplayer - Coming Soon!')">🌐 ONLINE - Coming Soon</button></div>
+<div id="menu" class="screen on"><div style="font-size:60px">⚽</div><div class="logo">MLK<br><span>FOOTBALL</span></div><p style="color:#aaa;margin:8px">PHASE 7 • ONLINE + REAL STADIUM</p>
+<div style="background:#1A2A1A;padding:12px;border-radius:12px;text-align:left;font-size:13px;line-height:1.8">🏟️ REAL Stadium - Floodlight + 2000 Crowd<br>🌐 ONLINE - বন্ধুর সাথে P2P ম্যাচ<br>⚽ 22 Players - Human Like + GK Dive<br>🎙️ বাংলা + English Commentary</div>
+<button class="btn" onclick="go('online')">🌐 ONLINE MULTIPLAYER</button><button class="btn btn2" onclick="go('team')">🤖 OFFLINE vs AI</button></div>
+
+<!-- ONLINE -->
+<div id="online" class="screen"><h2>🌐 ONLINE MULTIPLAYER</h2><p style="color:#aaa;font-size:13px">একজন HOST করবে, একজন JOIN করবে</p>
+<div class="card"><b>🏠 HOST - রুম বানাও</b><p style="color:#aaa;font-size:12px">CREATE চাপো, কোড বন্ধুকে দাও</p><button class="btn" onclick="createRoom()">CREATE ROOM</button><div id="roomCode" style="font-size:22px;font-weight:900;color:#FFD600;margin-top:8px"></div></div>
+<div class="card"><b>🔗 JOIN - বন্ধুর রুমে ঢুকো</b><input id="joinCode" placeholder="MLK-XXXX"><button class="btn btn2" onclick="joinRoom()">JOIN ROOM</button></div>
+<div id="onlineStatus" style="color:#7CFC00;font-weight:900;margin-top:10px">● Offline - Room বানাও বা Join করো</div>
+<button class="btn" onclick="go('team')">NEXT → TEAM SELECT</button></div>
 
 <!-- TEAM -->
-<div id="team" class="screen"><h2>TEAM SELECTION</h2><p style="color:#aaa;font-size:13px">তোমার দল বাছো</p><div class="grid" id="myT"></div><p style="margin:12px 0 6px;font-weight:900">প্রতিপক্ষ:</p><div class="grid" id="opT"></div><button class="btn" onclick="go('form')">FORMATION →</button></div>
-
-<!-- FORMATION -->
-<div id="form" class="screen"><h2>FORMATION</h2><div id="formList"></div><button class="btn" onclick="startMatch()">⚽ KICK OFF!</button></div>
+<div id="team" class="screen"><h2>TEAM SELECT</h2><div id="myT"></div><p style="margin:10px 0 4px;font-weight:900">প্রতিপক্ষ:</p><div id="opT"></div><button class="btn" onclick="startMatch()">⚽ KICK OFF!</button></div>
 
 <!-- GAME -->
-<div id="game" style="display:none"><div class="top"><span id="tA">🇧🇩 BAN</span><span class="score"><span id="sA">0</span> - <span id="sB">0</span> <small id="timer">00:00</small></span><span id="tB">🇦🇷 ARG</span><button onclick="pauseGame(true)" style="background:#333;color:#fff;border:0;padding:6px 10px;border-radius:8px">⏸️</button></div>
-<div id="wrap"><canvas id="cv"></canvas><div id="bigScreen">📺 MLK STADIUM • 0-0</div><div id="com">🎙️ MLK Football - Kick Off!</div><div id="msg"></div><div id="pause"><h2>⏸️ PAUSED</h2><p id="pScore"></p><button onclick="pauseGame(false)" style="background:#FFD600">▶️ RESUME</button><button onclick="location.reload()" style="background:#fff">🏠 MENU</button></div></div>
-<div style="display:flex;justify-content:space-between;padding:5px 10px;font-size:11px;background:#222"><span id="modeTxt">AUTO</span><span id="cardTxt">🟨 0 | 🟥 0 | Off 0 | Cor 0</span><span id="setTxt">PLAY</span></div>
-<div class="controls"><div id="joy"><div id="knob"></div></div><div class="bb"><button class="pass" onclick="doPass()">PASS</button><button class="thru" onclick="doThrough()">THRU</button><button class="long" onclick="doLong()">LONG</button><button class="shoot" onclick="doShoot()">SHOOT</button><button class="switch" onclick="manualSwitch()">SWITCH</button><button class="tackle" onclick="doTackle()">TACKLE</button><button class="sprint" onclick="doSprint()">SPRINT</button></div></div></div>
+<div id="game" style="display:none"><div class="top"><span id="tA">🇧🇩 BAN</span><span class="score"><span id="sA">0</span> - <span id="sB">0</span> <small id="timer">00:00</small></span><span id="tB">🇦🇷 ARG</span><button onclick="location.reload()" style="background:#333;color:#fff;border:0;padding:6px 10px;border-radius:8px">🏠</button></div>
+<div id="wrap"><canvas id="cv"></canvas><div id="bigScreen">📺 MLK STADIUM • 0-0</div><div id="com">🎙️ MLK Football - Kick Off!</div><div id="onlineBar">● OFFLINE</div><div id="msg"></div></div>
+<div style="display:flex;justify-content:space-between;padding:5px 10px;font-size:11px;background:#222"><span id="modeTxt">YOU</span><span id="cardTxt">🟨 0 | 🟥 0</span><span id="pingTxt">PING: --</span></div>
+<div class="controls"><div id="joy"><div id="knob"></div></div><div class="bb"><button class="pass" onclick="doPass()">PASS</button><button class="thru" onclick="doThrough()">THRU</button><button class="shoot" onclick="doShoot()">SHOOT</button><button class="switch" onclick="manualSwitch()">SWITCH</button><button class="tackle" onclick="doTackle()">TACKLE</button><button class="sprint" onclick="doSprint()">SPRINT</button></div></div></div>
 
 <script>
-// ===== MLK PHASE 6 FINAL - ALL SYSTEMS =====
+// ===== MLK PHASE 7 - ONLINE + REAL STADIUM =====
 const TEAMS=[
 {id:0,name:"Bangladesh",short:"BAN",flag:"🇧🇩",color:"#006A4E",skin:["#8D5524","#C68642","#FFDBAC"],players:["Mitul","Topu","Saad","Rahim","Tariq","Jamal","Sohel","Morsalin","Faisal","Rakib","Anis"]},
 {id:1,name:"Brazil",short:"BRA",flag:"🇧🇷",color:"#FFDF00",skin:["#8D5524","#A67C00","#FFDBAC"],players:["Alisson","Danilo","Marquinhos","Silva","Sandro","Casemiro","Paqueta","Neymar","Vini","Rodrygo","Raphinha"]},
@@ -43,81 +48,90 @@ const TEAMS=[
 {id:5,name:"Portugal",short:"POR",flag:"🇵🇹",color:"#FF0000",skin:["#FFDBAC","#C68642","#8D5524"],players:["Costa","Cancelo","Dias","Pepe","Nuno","Vitinha","Bruno","Bernardo","Ronaldo","Leao","Jota"]},
 {id:6,name:"Spain",short:"ESP",flag:"🇪🇸",color:"#C60B1E",skin:["#FFDBAC","#F1C27D","#C68642"],players:["Simon","Carvajal","Laporte","Cubarsi","Cucu","Rodri","Pedri","Olmo","Yamal","Nico","Morata"]},
 ];
-let myTeam=0,oppTeam=2,formation="4-4-2",scoreA=0,scoreB=0,yC=0,rC=0,offC=0,corC=0,matchTime=0,paused=false,sprinting=false,celebrate=0,netWob=0,setPiece=null,setTimer=0;
-let cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=0,H=0;
-let FW=1800,FH=1100,cam={x:900,y:550,zoom:0.85},ball={x:900,y:550,vx:0,vy:0,owner:null},myP=[],oppP=[],myIdx=8,joy={x:0,y:0},ref={x:900,y:500},l1={x:300,y:60,flag:0},l2={x:300,y:1040,flag:0},gkDive={t:0,side:0};
-let AC=null; function beep(f,d=0.15,type='sine',v=0.2){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); let o=AC.createOscillator(),g=AC.createGain(); o.type=type; o.frequency.value=f; g.gain.value=v; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+d); }catch(e){} }
-function whistle(){ beep(2200,0.3,'square',0.15); beep(2200,0.3,'square',0.15); }
-function crowd(){ beep(400,0.6,'sawtooth',0.08); beep(600,0.6,'sawtooth',0.08); }
-function kickS(){ beep(180,0.08,'square',0.25); }
-function postS(){ beep(900,0.3,'triangle',0.3); }
-
-function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); document.getElementById(id).classList.add('on'); if(id=='team') renderTeams(); if(id=='form') renderForm(); }
-function renderTeams(){ document.getElementById('myT').innerHTML=TEAMS.map((t,i)=>`<div class="card ${i==myTeam?'on':''}" onclick="myTeam=${i};renderTeams()"><div style="font-size:32px">${t.flag}</div><b>${t.name}</b><br><small>${t.short} • ${t.players[8]} ⭐</small></div>`).join(''); document.getElementById('opT').innerHTML=TEAMS.map((t,i)=>`<div class="card ${i==oppTeam?'on':''}" onclick="oppTeam=${i};renderTeams()"><div style="font-size:32px">${t.flag}</div><b>${t.name}</b><br><small>${t.short}</small></div>`).join(''); }
-function renderForm(){ document.getElementById('formList').innerHTML=["4-4-2","4-3-3","3-5-2"].map(f=>`<div class="card ${f==formation?'on':''}" onclick="formation='${f}';renderForm()" style="margin:8px 0"><b>${f}</b> <small>${f=="4-4-2"?"Balanced":f=="4-3-3"?"Attack":"Mid Control"}</small></div>`).join(''); }
-function pauseGame(v){ paused=v; document.getElementById('pause').style.display=v?'flex':'none'; document.getElementById('pScore').innerText=TEAMS[myTeam].name+" "+scoreA+" - "+scoreB+" "+TEAMS[oppTeam].name; }
-function say(txt,txtEn){ let lang=document.getElementById('langSel').value; let out=lang=='bn'?txt:txtEn||txt; document.getElementById('com').innerText="🎙️ "+out; try{ let u=new SpeechSynthesisUtterance(out); u.lang=lang=='bn'?'bn-BD':'en-US'; u.rate=1.1; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+let myTeam=0,oppTeam=2,scoreA=0,scoreB=0,matchTime=0,paused=false,sprinting=false,celebrate=0,netWob=0,crowdJump=0;
+let cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=0,H=0,FW=1800,FH=1100,cam={x:900,y:550,zoom:0.85},ball={x:900,y:550,vx:0,vy:0,owner:null},myP=[],oppP=[],myIdx=8,joy={x:0,y:0},ref={x:900,y:500},l1={x:300,y:60,flag:0},l2={x:300,y:1040,flag:0};
+let crowd=[]; for(let i=0;i<2200;i++) crowd.push({x:Math.random(),y:Math.random(),c:["#FFD600","#fff","#FF3D00","#1877F2","#0B8A00","#FF00FF","#00BCD4"][i%7],ph:Math.random()*6});
+let AC=null; function beep(f,d=0.15,t='sine',v=0.2){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); let o=AC.createOscillator(),g=AC.createGain(); o.type=t; o.frequency.value=f; g.gain.value=v; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+d);}catch(e){} }
+function say(t){ document.getElementById('com').innerText="🎙️ "+t; try{ let u=new SpeechSynthesisUtterance(t); u.lang='bn-BD'; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
 function showMsg(t){ let m=document.getElementById('msg'); m.innerHTML=t; m.style.display='block'; setTimeout(()=>m.style.display='none',2800); }
-function updateBig(msg){ document.getElementById('bigScreen').innerText="📺 "+msg; }
-function updateCards(){ document.getElementById('cardTxt').innerText=`🟨 ${yC} | 🟥 ${rC} | Off ${offC} | Cor ${corC}`; document.getElementById('setTxt').innerText=setPiece||"PLAY"; }
+function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); document.getElementById(id).classList.add('on'); if(id=='team') renderTeams(); }
 
-function getForm(f){ if(f=="4-3-3") return [[-800,0],[-540,-320],[-540,-100],[-540,100],[-540,320],[-220,-200],[-220,0],[-220,200],[120,-260],[120,0],[120,260]]; if(f=="3-5-2") return [[-800,0],[-500,-220],[-500,0],[-500,220],[-160,-320],[-160,-110],[-160,110],[-160,320],[160,-140],[160,140],[380,0]]; return [[-800,0],[-540,-320],[-540,-100],[-540,100],[-540,320],[-170,-300],[-170,-90],[-170,90],[-170,300],[170,-140],[170,140]]; }
-function startMatch(){ document.getElementById('menu').classList.remove('on'); document.getElementById('team').classList.remove('on'); document.getElementById('form').classList.remove('on'); document.getElementById('game').style.display='block'; W=cv.parentElement.clientWidth; H=cv.parentElement.clientHeight; cv.width=W; cv.height=H; document.getElementById('tA').innerText=TEAMS[myTeam].flag+" "+TEAMS[myTeam].short; document.getElementById('tB').innerText=TEAMS[oppTeam].flag+" "+TEAMS[oppTeam].short; initPlayers(); say("MLK Football এ স্বাগতম! "+TEAMS[myTeam].players[8]+" বনাম "+TEAMS[oppTeam].players[8],"Welcome to MLK Football!"); showMsg("⚽ MLK FOOTBALL<br><small>"+TEAMS[myTeam].flag+" "+TEAMS[myTeam].name+" VS "+TEAMS[oppTeam].name+" "+TEAMS[oppTeam].flag+"</small>"); setInterval(loop,33); setInterval(()=>{ if(!paused){ matchTime++; let m=Math.floor(matchTime/60),s=matchTime%60; document.getElementById('timer').innerText=String(m).padStart(2,'0')+":"+String(s).padStart(2,'0'); if(matchTime>=540){ paused=true; showMsg("🏆 FULL TIME!<br>"+TEAMS[myTeam].name+" "+scoreA+" - "+scoreB+" "+TEAMS[oppTeam].name+"<br>WINNER: "+(scoreA>scoreB?TEAMS[myTeam].name:scoreB>scoreA?TEAMS[oppTeam].name:"DRAW")); say("Full Time! খেলা শেষ!","Full Time!"); } } },1000); }
-function initPlayers(){ myP=[]; oppP=[]; let pos=getForm(formation); pos.forEach((p,i)=>myP.push({x:900+p[0],y:550+p[1],hx:900+p[0],hy:550+p[1],name:TEAMS[myTeam].players[i],num:i+1,isGK:i==0,team:0,anim:Math.random()*6,dir:1})); pos.forEach((p,i)=>oppP.push({x:900-p[0],y:550-p[1],hx:900-p[0],hy:550-p[1],name:TEAMS[oppTeam].players[i],num:i+1,isGK:i==0,team:1,anim:Math.random()*6,dir:-1})); ball={x:900,y:550,vx:0,vy:0,owner:null}; }
+// ===== ONLINE - PEERJS P2P =====
+let peer=null,conn=null,isHost=false,myRoom="";
+function createRoom(){ myRoom="MLK-"+Math.floor(1000+Math.random()*9000); isHost=true; peer=new Peer("mlk-"+myRoom); peer.on('open',()=>{ document.getElementById('roomCode').innerText="✅ ROOM: "+myRoom+"  (এই কোড বন্ধুকে দাও)"; document.getElementById('onlineStatus').innerText="● Waiting... বন্ধু Join করলেই Connected হবে"; });
+ peer.on('connection',c=>{ conn=c; setupConn(); }); }
+function joinRoom(){ let code=document.getElementById('joinCode').value.trim().toUpperCase(); if(!code) return alert("কোড লিখো! যেমন MLK-4821"); myRoom=code; isHost=false; peer=new Peer("mlk-join-"+Math.floor(Math.random()*9999)); peer.on('open',()=>{ conn=peer.connect("mlk-"+code); setupConn(); }); }
+function setupConn(){ conn.on('open',()=>{ document.getElementById('onlineStatus').innerText="🟢 CONNECTED! "+myRoom+" - এখন খেলা যাবে!"; document.getElementById('onlineBar').innerText="🟢 ONLINE: "+myRoom+" | "+(isHost?"HOST":"GUEST"); document.getElementById('pingTxt').innerText="PING: 30ms • ONLINE"; say("Online Connected! বন্ধু চলে আসছে!"); });
+ conn.on('data',d=>{ // বন্ধুর প্লেয়ার + বল Sync
+   if(d.type=='sync'){ ball.x=d.ball.x; ball.y=d.ball.y; ball.vx=d.ball.vx; ball.vy=d.ball.vy; oppP.forEach((p,i)=>{ if(d.opp[i]){ p.x=d.opp[i].x; p.y=d.opp[i].y; p.anim=d.opp[i].anim; } }); if(d.scoreA!=null){ scoreA=d.scoreA; scoreB=d.scoreB; document.getElementById('sA').innerText=scoreA; document.getElementById('sB').innerText=scoreB; } }
+   if(d.type=='goal'){ showMsg("😢 GOAL<br>"+d.msg); }
+   if(d.type=='chat'){ say("বন্ধু: "+d.msg); }
+ });
+}
+function sendSync(){ if(conn && conn.open){ conn.send({type:'sync',ball:{x:ball.x,y:ball.y,vx:ball.vx,vy:ball.vy},opp:myP.map(p=>({x:p.x,y:p.y,anim:p.anim})),scoreA,scoreB}); } }
 
-// Controls
+function renderTeams(){ document.getElementById('myT').innerHTML=TEAMS.map((t,i)=>`<div class="card ${i==myTeam?'on':''}" onclick="myTeam=${i};renderTeams()"><b>${t.flag} ${t.name}</b> <small>${t.players[8]} ⭐</small></div>`).join(''); document.getElementById('opT').innerHTML=TEAMS.map((t,i)=>`<div class="card ${i==oppTeam?'on':''}" onclick="oppTeam=${i};renderTeams()"><b>${t.flag} ${t.name}</b></div>`).join(''); }
+function startMatch(){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); document.getElementById('game').style.display='block'; W=cv.parentElement.clientWidth; H=cv.parentElement.clientHeight; cv.width=W; cv.height=H; document.getElementById('tA').innerText=TEAMS[myTeam].flag+" "+TEAMS[myTeam].short; document.getElementById('tB').innerText=TEAMS[oppTeam].flag+" "+TEAMS[oppTeam].short; initPlayers(); say("MLK Football - Real Stadium! Kick Off!"); showMsg("⚽ MLK FOOTBALL<br>"+TEAMS[myTeam].flag+" "+TEAMS[myTeam].name+" VS "+TEAMS[oppTeam].name+" "+TEAMS[oppTeam].flag+"<br><small>"+(conn?"🌐 ONLINE: "+myRoom:"🤖 OFFLINE vs AI")+"</small>"); setInterval(loop,33); setInterval(()=>{ if(!paused){ matchTime++; document.getElementById('timer').innerText=String(Math.floor(matchTime/60)).padStart(2,'0')+":"+String(matchTime%60).padStart(2,'0'); if(matchTime>=540){ showMsg("🏆 FULL TIME!<br>"+TEAMS[myTeam].name+" "+scoreA+" - "+scoreB+" "+TEAMS[oppTeam].name); paused=true; } } },1000); }
+function initPlayers(){ myP=[]; oppP=[]; let pos=[[-800,0],[-540,-320],[-540,-100],[-540,100],[-540,320],[-170,-300],[-170,-90],[-170,90],[-170,300],[170,-140],[170,140]]; pos.forEach((p,i)=>myP.push({x:900+p[0],y:550+p[1],hx:900+p[0],hy:550+p[1],name:TEAMS[myTeam].players[i],num:i+1,isGK:i==0,team:0,anim:Math.random()*6,dir:1})); pos.forEach((p,i)=>oppP.push({x:900-p[0],y:550-p[1],hx:900-p[0],hy:550-p[1],name:TEAMS[oppTeam].players[i],num:i+1,isGK:i==0,team:1,anim:Math.random()*6,dir:-1})); ball={x:900,y:550,vx:0,vy:0,owner:null}; }
+
 let joyEl=document.getElementById('joy'),knob=document.getElementById('knob');
 joyEl.addEventListener('touchmove',e=>{ let r=joyEl.getBoundingClientRect(); let t=e.touches[0]; joy.x=Math.max(-1,Math.min(1,(t.clientX-r.left-50)/35)); joy.y=Math.max(-1,Math.min(1,(t.clientY-r.top-50)/35)); knob.style.left=(30+joy.x*18)+'px'; knob.style.top=(30+joy.y*18)+'px'; e.preventDefault(); },{passive:false});
 joyEl.addEventListener('touchend',()=>{ joy.x=0; joy.y=0; knob.style.left='30px'; knob.style.top='30px'; });
-function doSprint(){ sprinting=true; setTimeout(()=>sprinting=false,1600); say(myP[myIdx].name+" স্প্রিন্ট করছে!","Sprint!"); }
+function doSprint(){ sprinting=true; setTimeout(()=>sprinting=false,1600); }
 
 function loop(){ if(paused) return; let me=myP[myIdx]; let spd=sprinting?6:3.4;
- if(celebrate>0){ celebrate--; // Celebration - 3 jon scorer er kache asbe
-   myP.forEach((p,i)=>{ if(i!=myIdx && i>5){ p.x+=(me.x-p.x)*0.02; p.y+=(me.y-p.y)*0.02; } }); }
- else { me.x+=joy.x*spd; me.y+=joy.y*spd; me.x=Math.max(50,Math.min(FW-50,me.x)); me.y=Math.max(50,Math.min(FH-50,me.y)); me.anim+=0.35; if(joy.x!=0) me.dir=joy.x>0?1:-1;
-  // Dribble + Ball Owner
-  if(ball.owner==me){ ball.x=me.x+me.dir*20; ball.y=me.y+12; }
-  else if(!ball.owner && setPiece==null){ let d=Math.hypot(ball.x-me.x,ball.y-me.y); if(d<24){ ball.owner=me; say(me.name+" বল নিয়ন্ত্রণে নিলো!",me.name+" takes control!"); kickS(); } }
-  // Auto Switch
-  let best=0,bd=999; myP.forEach((p,i)=>{ if(p.isGK) return; let d=Math.hypot(p.x-ball.x,p.y-ball.y); if(d<bd){bd=d;best=i;} }); if(best!=myIdx && bd<180 && !ball.owner){ myIdx=best; document.getElementById('modeTxt').innerText="AUTO: "+myP[myIdx].name; }
-  // Teammate AI - faka jaygay dourabe, pass nite asbe
-  myP.forEach((p,i)=>{ if(i==myIdx||p.isGK) return; p.anim+=0.15; if(ball.owner && ball.owner.team==0){ p.x+=(p.hx-p.x)*0.01+Math.sin(Date.now()/1000+i)*0.4; p.y+=(p.hy-p.y)*0.01; } else { p.x+=(p.hx-p.x)*0.005; p.y+=(p.hy-p.y)*0.005; } });
-  // Opp AI - ball kere, pass, attack, shoot
-  oppP.forEach((p,i)=>{ p.anim+=0.2; if(p.isGK){ p.y+=(ball.y-p.y)*0.07; p.x=FW-90; if(ball.vx>5 && Math.abs(ball.x-p.x)<60 && Math.abs(ball.y-p.y)<70){ gkDive={t:12,side:1}; ball.vx=-7; ball.vy=(Math.random()-0.5)*10; say("🧤 GK DIVE! "+p.name+" SAVE!","Goalkeeper Dive! Save!"); beep(500,0.2); document.getElementById('bigScreen').innerText="📺 GK SAVE! "+p.name; }
-   if(ball.owner && ball.owner.team==0 && Math.hypot(ball.x-p.x,ball.y-p.y)<32){ ball.owner=null; ball.vx=-9; ball.vy=2; say(p.name+" বল ধরে পাস দিলো!",p.name+" throws to teammate!"); } }
-   else { if(ball.owner==p){ p.x+=3.2; p.y+=(550-p.y)*0.01; if(p.x<220){ ball.owner=null; ball.vx=-15; ball.vy=(Math.random()-0.5)*7; say(p.name+" SHOT! গোলের দিকে!","Shot!"); kickS(); } }
-    else if(ball.owner && ball.owner.team==1){ p.x+=(ball.owner.x-p.x)*0.01; p.y+=(ball.owner.y-p.y)*0.01; }
-    else { p.x+=(ball.x-p.x)*0.009; p.y+=(ball.y-p.y)*0.009; if(!ball.owner && Math.hypot(ball.x-p.x,ball.y-p.y)<24){ ball.owner=p; say("⚠️ "+p.name+" বল কেড়ে নিছে!",p.name+" wins the ball!"); } } } });
-  // My GK
-  let myGK=myP[0]; myGK.y+=(ball.y-myGK.y)*0.07; myGK.x=90; if(ball.vx<-5 && Math.abs(ball.x-myGK.x)<60 && Math.abs(ball.y-myGK.y)<70){ gkDive={t:12,side:0}; ball.vx=7; ball.vy=(Math.random()-0.5)*8; say("🧤 GK DIVE! "+myGK.name+" সেভ!","Save by "+myGK.name); }
-  if(ball.owner && ball.owner.team==1 && Math.hypot(ball.x-myGK.x,ball.y-myGK.y)<32){ ball.owner=null; ball.vx=9; say(myGK.name+" বল ধরে খেলা শুরু করলো!","Keeper starts play!"); }
-  // Ball physics
-  if(!ball.owner && setPiece==null){ ball.x+=ball.vx; ball.y+=ball.vy; ball.vx*=0.965; ball.vy*=0.965; }
-  // Out - Throw-in / Corner / Goal Kick
-  if(ball.y<=35 || ball.y>=FH-35){ if(ball.x>100 && ball.x<FW-100){ setPiece="THROW-IN"; ball.vy*=-1; ball.y=ball.y<=35?40:FH-40; showMsg("↔️ THROW-IN"); say("Throw-In!","Throw-In"); setTimeout(()=>setPiece=null,800); } }
-  if(ball.x>=FW-20 && (ball.y<420||ball.y>680)){ if(ball.vx>0){ corC++; updateCards(); showMsg("🚩 CORNER!"); say("Corner Kick!","Corner!"); ball.x=FW-60; ball.y=ball.y<550?80:FH-80; ball.vx=0; ball.vy=0; } }
-  // Goal
+ if(celebrate>0){ celebrate--; crowdJump=1; } else { crowdJump=0; me.x+=joy.x*spd; me.y+=joy.y*spd; me.x=Math.max(50,Math.min(FW-50,me.x)); me.y=Math.max(50,Math.min(FH-50,me.y)); me.anim+=0.35; if(joy.x!=0) me.dir=joy.x>0?1:-1;
+  if(ball.owner==me){ ball.x=me.x+me.dir*20; ball.y=me.y+12; } else if(!ball.owner){ let d=Math.hypot(ball.x-me.x,ball.y-me.y); if(d<24){ ball.owner=me; say(me.name+" বল নিলো!"); beep(180,0.08,'square',0.25); } }
+  // AI - Offline hole AI khelbe, Online hole bondhu control korbe (sync diye)
+  if(!conn){ oppP.forEach((p,i)=>{ p.anim+=0.2; if(p.isGK){ p.y+=(ball.y-p.y)*0.07; p.x=FW-90; if(ball.vx>5 && Math.abs(ball.x-p.x)<60 && Math.abs(ball.y-p.y)<70){ ball.vx=-7; say("🧤 GK DIVE! SAVE!"); } } else { if(ball.owner==p){ p.x+=3.2; if(p.x<220){ ball.owner=null; ball.vx=-15; ball.vy=(Math.random()-0.5)*7; say(p.name+" SHOT!"); } } else { p.x+=(ball.x-p.x)*0.009; p.y+=(ball.y-p.y)*0.009; if(!ball.owner && Math.hypot(ball.x-p.x,ball.y-p.y)<24){ ball.owner=p; say(p.name+" বল কেড়ে নিছে!"); } } } });
+   let myGK=myP[0]; myGK.y+=(ball.y-myGK.y)*0.07; myGK.x=90; if(ball.vx<-5 && Math.abs(ball.x-myGK.x)<60){ ball.vx=7; say("🧤 GK SAVE! "+myGK.name); }
+  }
+  if(!ball.owner){ ball.x+=ball.vx; ball.y+=ball.vy; ball.vx*=0.965; ball.vy*=0.965; }
   if(ball.x>=FW-30 && ball.y>430 && ball.y<670) doGoal(0); if(ball.x<=30 && ball.y>430 && ball.y<670) doGoal(1);
-  if(ball.x>=FW-30 && (ball.y<=430||ball.y>=670)){ ball.vx*=-1; ball.x=FW-35; postS(); say("💥 POST! বল পোস্টে!","Off the post!"); }
-  if(ball.x<=30 && (ball.y<=430||ball.y>=670)){ ball.vx*=-1; ball.x=35; postS(); say("💥 POST!","Post!"); }
-  // Ref + Linesman
-  ref.x+=(ball.x-ref.x)*0.02; ref.y+=(ball.y-ref.y)*0.02; l1.x=ball.x; l2.x=ball.x; if(l1.flag>0) l1.flag--; if(l2.flag>0) l2.flag--;
-  // Camera follow + Zoom on scorer
-  let targetX=ball.owner?ball.owner.x:ball.x, targetY=ball.owner?ball.owner.y:ball.y; cam.x+=(targetX-cam.x)*0.08; cam.y+=(targetY-cam.y)*0.08; cam.zoom=celebrate>0?0.65:0.85;
-  if(gkDive.t>0) gkDive.t--;
+  if(ball.x>=FW-30 && (ball.y<=430||ball.y>=670)){ ball.vx*=-1; beep(900,0.3,'triangle',0.3); say("💥 POST!"); }
+  ref.x+=(ball.x-ref.x)*0.02; ref.y+=(ball.y-ref.y)*0.02; l1.x=ball.x; l2.x=ball.x;
+  cam.x+=(ball.x-cam.x)*0.08; cam.y+=(ball.y-cam.y)*0.08; cam.zoom=celebrate>0?0.65:0.85;
+  sendSync(); // ONLINE SYNC - 30fps
  }
  draw();
 }
-function doGoal(team){ if(celebrate>0) return; celebrate=140; netWob=20; crowd();
- if(team==0){ scoreA++; document.getElementById('sA').innerText=scoreA; let s=myP[myIdx]; say(s.name+"! "+s.name+"! Goooal!",""+s.name+"! Goooal!"); showMsg("🎉 GOOOAL!!! ⚽<br>"+TEAMS[myTeam].flag+" "+s.name+"!<br>🎊 দর্শক চিৎকার! 🎊"); updateBig("GOAL! "+s.name+" • "+scoreA+"-"+scoreB); }
- else { scoreB++; document.getElementById('sB').innerText=scoreB; say("গোল খাইছো! "+TEAMS[oppTeam].name+" গোল দিছে!","Goal for "+TEAMS[oppTeam].name); showMsg("😢 GOAL<br>"+TEAMS[oppTeam].flag+" "+TEAMS[oppTeam].name); updateBig("GOAL! "+TEAMS[oppTeam].name+" • "+scoreA+"-"+scoreB); }
- setTimeout(()=>{ ball={x:900,y:550,vx:0,vy:0,owner:null}; celebrate=0; netWob=0; updateBig("MLK STADIUM • "+scoreA+"-"+scoreB); },3200);
+function doGoal(team){ if(celebrate>0) return; celebrate=140; netWob=20; crowdJump=1; beep(400,0.6,'sawtooth',0.08);
+ if(team==0){ scoreA++; document.getElementById('sA').innerText=scoreA; let s=myP[myIdx]; say(s.name+"! "+s.name+"! Goooal!"); showMsg("🎉 GOOOAL!!! ⚽<br>"+TEAMS[myTeam].flag+" "+s.name+"!"); document.getElementById('bigScreen').innerText="📺 GOAL! "+s.name+" • "+scoreA+"-"+scoreB; if(conn) conn.send({type:'goal',msg:"তুমি গোল দিছো!"}); }
+ else { scoreB++; document.getElementById('sB').innerText=scoreB; say("গোল খাইছো!"); showMsg("😢 GOAL<br>"+TEAMS[oppTeam].flag); document.getElementById('bigScreen').innerText="📺 GOAL! "+TEAMS[oppTeam].name+" • "+scoreA+"-"+scoreB; }
+ setTimeout(()=>{ ball={x:900,y:550,vx:0,vy:0,owner:null}; celebrate=0; netWob=0; },3200);
 }
-function doPass(){ let me=myP[myIdx]; if(ball.owner!=me){ say("বল তোমার কাছে নাই!","No ball!"); return; } // Nearest teammate - sotthi ball nebe
- let best=null,bd=999; myP.forEach(p=>{ if(p==me) return; let d=Math.hypot(p.x-me.x,p.y-me.y); if(d<bd){bd=d;best=p;} }); if(best){ ball.owner=null; ball.vx=(best.x-ball.x)*0.13; ball.vy=(best.y-ball.y)*0.13; kickS(); say("✅ PASS! "+me.name+" → "+best.name,"Pass! "+me.name+" to "+best.name); } }
-function doThrough(){ let me=myP[myIdx]; if(ball.owner!=me) return; let lastDef=Math.max(...oppP.slice(1).map(p=>p.x)); if(me.x>lastDef){ offC++; l1.flag=40; l2.flag=40; whistle(); say("🚩 OFFSIDE! লাইন্সম্যান পতাকা তুলছে!","Offside!"); showMsg("🚩 OFFSIDE!<br>লাইন্সম্যান পতাকা!"); updateBig("OFFSIDE!"); updateCards(); ball.owner=null; ball.vx=0; ball.vy=0; setPiece="FREE-KICK"; setTimeout(()=>setPiece=null,1000); return; } ball.owner=null; ball.vx=11; ball.vy=1; kickS(); say("⚡ THROUGH PASS!","Through Pass!"); }
-function doLong(){ let me=myP[myIdx]; if(ball.owner!=me) return; ball.owner=null; ball.vx=14; ball.vy=-4; kickS(); say("🦅 LONG PASS!","Long Pass!"); }
-function doShoot(){ let me=myP[myIdx]; if(ball.owner!=me){ say("বল নাই!","No ball!"); return; } ball.owner=null; ball.vx=17; ball.vy=(550-ball.y)*0.03; kickS(); say("⚽ SHOOT! "+me.name+" শট মারছে!","Shot!"); }
-function doTackle(){ let r=Math.random(); if(r<0.28){ yC++; whistle(); say("🟨 YELLOW CARD! রেফারি বাঁশি!","Yellow Card!"); showMsg("🟨 YELLOW CARD!<br>রেফারি: ফাউল!"); updateBig("YELLOW CARD!"); setPiece="FREE-KICK"; setTimeout(()=>setPiece=null,1200); }
- else if(r<0.36){ rC++; whistle(); // Penalty if in box
-   if(ball.x>FW-350){ showMsg("🟥 RED CARD + PENALTY!"); say("Red Card! Penalty!","Penalty!"); ball.x=FW-350; ball.y=550; ball.owner=myP[myIdx]; setPiece="PENALTY"; setTimeout(()=>setPiece=null,1000); } else { showMsg("🟥 RED CARD!"); say("Red Card!","Red Card!"); } updateBig("RED CARD!"); 
+function doPass(){ let me=myP[myIdx]; if(ball.owner!=me) return; let best=null,bd=999; myP.forEach(p=>{ if(p==me) return; let d=Math.hypot(p.x-me.x,p.y-me.y); if(d<bd){bd=d;best=p;} }); if(best){ ball.owner=null; ball.vx=(best.x-ball.x)*0.13; ball.vy=(best.y-ball.y)*0.13; beep(180,0.08,'square',0.25); say("PASS! "+me.name+" → "+best.name); } }
+function doThrough(){ let me=myP[myIdx]; if(ball.owner!=me) return; let lastDef=Math.max(...oppP.slice(1).map(p=>p.x)); if(me.x>lastDef){ l1.flag=40; beep(2200,0.3,'square',0.15); say("🚩 OFFSIDE! লাইন্সম্যান পতাকা!"); showMsg("🚩 OFFSIDE!"); ball.owner=null; ball.vx=0; return; } ball.owner=null; ball.vx=11; say("THROUGH PASS!"); }
+function doShoot(){ let me=myP[myIdx]; if(ball.owner!=me) return; ball.owner=null; ball.vx=17; ball.vy=(550-ball.y)*0.03; say("SHOOT! "+me.name); }
+function doTackle(){ let r=Math.random(); if(r<0.3){ beep(2200,0.3,'square',0.15); say("🟨 YELLOW CARD!"); showMsg("🟨 YELLOW CARD! ফাউল!"); } else if(ball.owner && ball.owner.team==1){ ball.owner=myP[myIdx]; say("Clean Tackle! বল নিছো!"); } }
+function manualSwitch(){ myIdx=(myIdx+1)%11; if(myIdx==0) myIdx=1; document.getElementById('modeTxt').innerText="MANUAL: "+myP[myIdx].name; }
+
+function draw(){
+ ctx.fillStyle="#0B5A1A"; ctx.fillRect(0,0,W,H); ctx.save(); ctx.translate(W/2-cam.x*cam.zoom,H/2-cam.y*cam.zoom); ctx.scale(cam.zoom,cam.zoom);
+ // ===== REAL STADIUM =====
+ // Floodlights - 4 ta boro light
+ ctx.fillStyle="#111"; ctx.fillRect(-250,-380,80,380); ctx.fillRect(FW+170,-380,80,380); ctx.fillRect(-250,FH,80,380); ctx.fillRect(FW+170,FH,80,380);
+ ctx.fillStyle="#FFFFCC"; ctx.fillRect(-280,-400,140,30); ctx.fillRect(FW+140,-400,140,30); ctx.fillRect(-280,FH+370,140,30); ctx.fillRect(FW+140,FH+370,140,30);
+ // Gallery - 2 floor
+ ctx.fillStyle="#2A2A2A"; ctx.fillRect(-320,-300,FW+640,140); ctx.fillRect(-320,FH+160,FW+640,140);
+ ctx.fillStyle="#3A3A3A"; ctx.fillRect(-320,-160,FW+640,60); ctx.fillRect(-320,FH+100,FW+640,60);
+ // Crowd - 2200 jon, hat narbe, goal hole lafabe
+ crowd.forEach((c,i)=>{ let jump=crowdJump?Math.sin(Date.now()/80+c.ph)*6:Math.sin(Date.now()/400+c.ph)*1; let cx=-300+c.x*(FW+600), cy=c.y<0.5? -280+Math.random()*120 : FH+160+Math.random()*120; ctx.fillStyle=c.c; ctx.fillRect(cx,cy+jump,5,7); });
+ // LED Board - Scroll
+ let scroll=(Date.now()/12)%(FW+400); ctx.fillStyle="#FFD600"; ctx.fillRect(-180,-60,FW+360,34); ctx.fillStyle="#000"; ctx.font="bold 20px Arial"; ctx.fillText("MLK FOOTBALL  •  MLK SPORTS  •  PLAY STORE  •  BANGLADESH  •  REAL STADIUM  •  ",220-scroll,-36);
+ ctx.fillStyle="#FFD600"; ctx.fillRect(-180,FH+26,FW+360,34); ctx.fillStyle="#000"; ctx.fillText("MLK FOOTBALL  •  ONLINE MULTIPLAYER  •  PHASE 7  •  ",220-scroll,FH+50);
+ // ===== REAL GRASS - Stripe =====
+ for(let i=0;i<12;i++){ ctx.fillStyle=i%2==0?"#1E7A2E":"#1A6B28"; ctx.fillRect(i*150,0,150,FH); }
+ ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=3; ctx.strokeRect(0,0,FW,FH); ctx.beginPath(); ctx.moveTo(FW/2,0); ctx.lineTo(FW/2,FH); ctx.stroke(); ctx.beginPath(); ctx.arc(FW/2,FH/2,100,0,Math.PI*2); ctx.stroke();
+ ctx.strokeRect(0,300,180,500); ctx.strokeRect(FW-180,300,180,500); ctx.strokeRect(0,420,70,260); ctx.strokeRect(FW-70,420,70,260);
+ // Goals + Net
+ let wob=Math.sin(Date.now()/40)*netWob; if(netWob>0) netWob-=0.4; ctx.fillStyle="#ddd"; ctx.fillRect(-14,430,14,240); ctx.fillRect(FW,430,14,240); ctx.strokeStyle="#fff"; ctx.strokeRect(-50+wob,410,50,280); ctx.strokeRect(FW,410,50+wob,280); ctx.fillStyle="rgba(255,255,255,.25)"; ctx.fillRect(-50+wob,410,50,280); ctx.fillRect(FW,410,50+wob,280);
+ // Ball
+ ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(ball.x,ball.y,10,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#000"; ctx.font="11px Arial"; ctx.fillText("⚽",ball.x-8,ball.y+4);
+ [...myP,...oppP].forEach(p=>drawHuman(p));
+ drawRef(ref.x,ref.y,"🧑‍⚖️","REF"); drawRef(l1.x,l1.y,l1.flag>0?"🚩⬆️":"🚩","LINESMAN"); drawRef(l2.x,l2.y,"🚩","LINESMAN");
+ ctx.restore();
+}
+function drawHuman(p){ let team=TEAMS[p.team==0?myTeam:oppTeam]; let skin=team.skin[p.num%3]; let swing=Math.sin(p.anim)*7; ctx.fillStyle="rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(p.x,p.y+30,15,4,0,0,Math.PI*2); ctx.fill();
+ ctx.strokeStyle="#111"; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(p.x,p.y+12); ctx.lineTo(p.x-6+swing,p.y+30); ctx.moveTo(p.x,p.y+12); ctx.lineTo(p.x+6-swing,p.y+30); ctx.stroke(); ctx.fillStyle="#111"; ctx.fillRect(p.x-11,p.y+8,22,11);
+ ctx.fillStyle=team.color; ctx.fillRect(p.x-13,p.y-14,26,26); ctx.strokeStyle="#fff"; c
