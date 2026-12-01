@@ -246,3 +246,93 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
+// OFFLINE SOUND SYSTEM — MLK FOOTBALL
+let audioCtx = null;
+let crowdGain = null;
+let lastKickSound = 0;
+let lastFootstep = 0;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    crowdGain = audioCtx.createGain();
+    crowdGain.gain.value = 0.025;
+    crowdGain.connect(audioCtx.destination);
+
+    // Stadium crowd ambience
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.value = 75;
+    gain.gain.value = 0.025;
+    osc.connect(gain);
+    gain.connect(crowdGain);
+    osc.start();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function tone(freq, duration, type="sine", volume=0.12, endFreq=null) {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  const now = audioCtx.currentTime;
+
+  o.type = type;
+  o.frequency.setValueAtTime(freq, now);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now+duration);
+
+  g.gain.setValueAtTime(volume, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now+duration);
+  o.connect(g);
+  g.connect(audioCtx.destination);
+  o.start(now);
+  o.stop(now+duration);
+}
+
+function playSound(name) {
+  if (!audioCtx) return;
+
+  if (name === "kick") {
+    tone(115, .09, "triangle", .22, 55);
+  }
+  if (name === "pass") {
+    tone(180, .12, "triangle", .16, 90);
+  }
+  if (name === "post") {
+    tone(700, .22, "metal", .22, 180);
+  }
+  if (name === "save") {
+    tone(240, .16, "triangle", .2, 80);
+  }
+  if (name === "goal") {
+    tone(440, .25, "sawtooth", .15, 660);
+    setTimeout(()=>tone(660, .35, "sawtooth", .16, 880),180);
+    setTimeout(()=>tone(880, .55, "sine", .18, 1100),400);
+  }
+  if (name === "whistle") {
+    tone(1900, .35, "sine", .13, 1700);
+  }
+  if (name === "foul") {
+    tone(1600, .25, "sine", .16, 1300);
+    setTimeout(()=>tone(1800, .2, "sine", .13),180);
+  }
+  if (name === "crowd") {
+    tone(350, .5, "sawtooth", .12, 520);
+    setTimeout(()=>tone(480, .7, "sawtooth", .14, 700),150);
+  }
+}
+
+// Mobile browsers unlock audio after first touch.
+document.addEventListener("pointerdown", initAudio, {once:true});
+
+// Goal commentary: device speech voice, if available.
+function goalCommentary() {
+  if ("speechSynthesis" in window) {
+    const msg = new SpeechSynthesisUtterance("Messi! Messi! Messi! Goal!");
+    msg.lang = "en-US";
+    msg.rate = 1;
+    msg.volume = 1;
+    speechSynthesis.speak(msg);
+  }
+}
