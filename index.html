@@ -18,10 +18,10 @@ button{width:67px;height:67px;border:0;border-radius:50%;font-weight:900;color:w
 #help{font-size:10px;text-align:center;opacity:.9}
 </style></head>
 <body><div id="app">
-<div id="bar"><span>⚽ FOOTBALL • PHASE 2</span><span id="score">ARG 0 — 0 BRA</span><span id="timer">90:00</span></div>
+<div id="bar"><span>⚽ FOOTBALL • PHASE 3</span><span id="score">ARG 0 — 0 BRA</span><span id="timer">90:00</span></div>
 <canvas id="field" width="1000" height="625"></canvas>
 <div id="controls"><div id="joy"><div id="knob"></div></div><div class="buttons"><button id="switch">SWITCH</button><button id="pass">PASS</button><button id="shoot">SHOOT</button></div></div>
-<div id="help">জয়স্টিক: চালাও • SWITCH: খেলোয়াড় বদল • PASS: পাস • SHOOT: শট | ক্যামেরা বল ও নিয়ন্ত্রিত খেলোয়াড়কে অনুসরণ করে</div>
+<div id="help">জয়স্টিক: চালাও • SWITCH: খেলোয়াড় বদল • PASS: পাস • SHOOT: শট | নতুন 2D খেলোয়াড়ের চেহারা • ক্যামেরা বল ও খেলোয়াড়কে অনুসরণ করে</div>
 </div>
 <script>
 const canvas=document.getElementById('field'),ctx=canvas.getContext('2d'),VW=1000,VH=625;
@@ -74,8 +74,47 @@ ctx.strokeStyle='#eff8ed';ctx.lineWidth=7;ctx.strokeRect(35,35,pitch.w-70,pitch.
 ctx.strokeRect(35,390,260,620);ctx.strokeRect(1905,390,260,620);ctx.strokeRect(35,525,115,350);ctx.strokeRect(2050,525,115,350);
 ctx.beginPath();ctx.arc(235,700,7,0,Math.PI*2);ctx.arc(1965,700,7,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
 ctx.fillStyle='#eee';ctx.fillRect(0,595,35,210);ctx.fillRect(2165,595,35,210)}
-function drawPlayer(p){ctx.beginPath();ctx.fillStyle=p.keeper?'#ffd43b':p.side===0?'#dcefff':'#ffdf35';ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=p.side===0?'#176bd1':'#c52c2c';ctx.stroke();if(p===A[active]){ctx.beginPath();ctx.strokeStyle='white';ctx.lineWidth=4;ctx.arc(p.x,p.y,p.r+9,0,Math.PI*2);ctx.stroke()}
-ctx.fillStyle='#142319';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(String(p.num),p.x,p.y+5)}
-function render(){ctx.setTransform(cam.z,0,0,cam.z,VW/2-cam.x*cam.z,VH/2-cam.y*cam.z);drawPitch();A.forEach(drawPlayer);B.forEach(drawPlayer);ctx.beginPath();ctx.fillStyle='#fff';ctx.arc(ball.x,ball.y,13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.stroke();ctx.setTransform(1,0,0,1,0,0)}
+function drawPlayer(p){
+ // Stylized, recognizable 2D footballer sprites rather than plain colored dots.
+ const isArg=p.side===0, isKeeper=p.keeper;
+ const name=isArg?namesA[A.indexOf(p)]:namesB[B.indexOf(p)];
+ const idx=isArg?A.indexOf(p):B.indexOf(p);
+ const isMessi=isArg&&idx===8, isDiMaria=isArg&&idx===9, isNeymar=!isArg&&idx===9, isVini=!isArg&&idx===10;
+ const jersey=isKeeper?(isArg?'#35b96b':'#ef7045'):(isArg?'#f4f7ff':'#f6d928');
+ const trim=isArg?'#65b9e9':'#1685ce';
+ ctx.save();ctx.translate(p.x,p.y);
+ // Shadow
+ ctx.fillStyle='rgba(0,0,0,.24)';ctx.beginPath();ctx.ellipse(0,20,19,7,0,0,Math.PI*2);ctx.fill();
+ // Legs and boots
+ ctx.strokeStyle='#20252b';ctx.lineWidth=7;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-6,8);ctx.lineTo(-9,20);ctx.moveTo(6,8);ctx.lineTo(10,20);ctx.stroke();
+ ctx.strokeStyle='#f7f7f7';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-9,20);ctx.lineTo(-15,22);ctx.moveTo(10,20);ctx.lineTo(16,22);ctx.stroke();
+ // Arms
+ ctx.strokeStyle='#e9b58f';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-11,-8);ctx.lineTo(-17,3);ctx.moveTo(11,-8);ctx.lineTo(17,3);ctx.stroke();
+ // Torso, jersey and stripes
+ ctx.fillStyle=jersey;ctx.beginPath();ctx.roundRect(-12,-14,24,27,6);ctx.fill();
+ if(!isKeeper){ctx.fillStyle=trim; if(isArg){ctx.fillRect(-7,-13,4,24);ctx.fillRect(3,-13,4,24)}else{ctx.fillRect(-2,-13,4,24)}}
+ ctx.strokeStyle=isArg?'#a8cce4':'#b38b00';ctx.lineWidth=1.5;ctx.stroke();
+ // Neck and face
+ ctx.fillStyle='#e9b58f';ctx.fillRect(-4,-19,8,7);
+ ctx.beginPath();ctx.ellipse(0,-25,8,9,0,0,Math.PI*2);ctx.fill();
+ // Hair silhouettes differ by player
+ ctx.fillStyle=isNeymar?'#24201c':isVini?'#171717':isDiMaria?'#d6c7a1':isMessi?'#76513a':isKeeper?'#34271f':'#30251f';
+ ctx.beginPath();
+ if(isNeymar){ctx.arc(0,-28,9,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-9,-29,18,5);ctx.fillRect(-10,-25,3,8)}
+ else if(isVini){ctx.arc(0,-28,9,Math.PI,Math.PI*2);ctx.fill();for(let k=-6;k<=6;k+=4){ctx.beginPath();ctx.arc(k,-34,3,0,Math.PI*2);ctx.fill()}}
+ else {ctx.arc(0,-29,8,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-8,-29,16,4)}
+ // Facial details and beard for Messi
+ ctx.fillStyle='#33251e';ctx.beginPath();ctx.arc(-3,-25,1,0,Math.PI*2);ctx.arc(3,-25,1,0,Math.PI*2);ctx.fill();
+ if(isMessi){ctx.strokeStyle='#68412d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-22,5,.15,Math.PI-.15);ctx.stroke()}
+ // Shirt number
+ ctx.fillStyle=isArg?'#2676a9':'#174b83';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText(String(p.num),0,1);
+ // Controlled player marker
+ if(p===A[active]){ctx.strokeStyle='#31e5d0';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,2,23,30,0,0,Math.PI*2);ctx.stroke()}
+ // Name label for key stars; jersey numbers remain visible for everyone
+ if(isMessi||isNeymar||isVini||isDiMaria||p===A[active]){ctx.font='bold 15px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#14251a';ctx.strokeText(name,0,-43);ctx.fillStyle='#fff';ctx.fillText(name,0,-43)}
+ ctx.restore();
+}
+function render()(cam.z,0,0,cam.z,VW/2-cam.x*cam.z,VH/2-cam.y*cam.z);drawPitch();A.forEach(drawPlayer);B.forEach(drawPlayer);ctx.beginPath();ctx.fillStyle='#fff';ctx.arc(ball.x,ball.y,13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.stroke();ctx.setTransform(1,0,0,1,0,0)}
 function loop(now){let dt=Math.min(2,(now-last)/16.67);last=now;remaining=Math.max(0,remaining-dt*.25);timerNode.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(Math.floor(remaining%60)).padStart(2,'0');update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script></body></html>
