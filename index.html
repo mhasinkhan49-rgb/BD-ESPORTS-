@@ -1,248 +1,61 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Real Football — Mobile Demo</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>2D Football — Mobile Prototype</title>
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:#101820;color:#fff;font-family:system-ui,Arial,sans-serif;text-align:center;touch-action:pan-y}
-header{padding:8px 12px}
-h1{font-size:20px;margin:2px}
-#score{font-weight:800;font-size:18px;margin:4px}
-#status{font-size:12px;color:#cbd5e1;min-height:18px}
-main{width:min(100vw,960px);margin:auto;padding:0 8px}
-canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;background:#278747;border:2px solid #dce8df;border-radius:8px;touch-action:none}
-.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:700px;margin:10px auto;padding:0 8px}
-#joy{width:116px;height:116px;flex:none;border-radius:50%;background:#ffffff26;border:2px solid #ffffff66;position:relative;touch-action:none}
-#knob{position:absolute;width:44px;height:44px;left:34px;top:34px;border-radius:50%;background:#e5e7eb;box-shadow:0 2px 8px #0008;pointer-events:none}
-.actions{display:flex;gap:12px}
-button{width:76px;height:76px;border:0;border-radius:50%;font-weight:900;font-size:13px;color:#101820;background:#f5bd45;box-shadow:0 4px 0 #9a6417;touch-action: manipulation}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6417}
-#pass{background:#e5e7eb;box-shadow:0 4px 0 #64748b}
-.hint{font-size:12px;color:#cbd5e1;margin:2px 8px 12px}
-@media(max-width:420px){#joy{width:104px;height:104px}#knob{left:29px;top:29px}button{width:68px;height:68px}.controls{gap:6px}}
-</style>
-</head>
-<body>
-<header>
-  <h1>⚽ REAL FOOTBALL</h1>
-  <div id="score">BLUE 0 — 0 RED</div>
-  <div id="status">নীল দলের খেলোয়াড় চালাও • শট ও পাস ব্যবহার করো</div>
-</header>
-<main>
-  <canvas id="game" width="960" height="600" aria-label="Football game"></canvas>
-  <div class="controls">
-    <div id="joy" aria-label="Movement joystick"><div id="knob"></div></div>
-    <div class="actions">
-      <button id="pass">PASS</button>
-      <button id="shoot">SHOOT</button>
-    </div>
-  </div>
-  <div class="hint">জয়স্টিক দিয়ে নীল দলের নির্বাচিত খেলোয়াড় চালাও। বলের কাছে গেলে নিজে থেকেই নিয়ন্ত্রণে আসবে।</div>
-</main>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102b20;font-family:system-ui,sans-serif;touch-action:none;color:#fff}
+#wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:6px}
+#top{width:min(100%,900px);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+canvas{width:min(100%,900px);height:auto;max-height:68vh;aspect-ratio:16/10;background:#237b43;border:3px solid #e9f5e9;border-radius:8px;touch-action:none}
+#controls{width:min(100%,900px);display:flex;justify-content:space-between;align-items:center;gap:12px}
+#stick{width:120px;height:120px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff80;position:relative;touch-action:none;flex:none}
+#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#fff9;left:34px;top:34px}
+.actions{display:flex;gap:10px;align-items:center}
+button{border:0;border-radius:50%;width:68px;height:68px;font-weight:800;color:white;background:#1769d2;box-shadow:0 3px 0 #0b3978;font-size:13px;touch-action:none}
+#shoot{background:#df4b35;box-shadow:0 3px 0 #8c261b;width:78px;height:78px}
+#hint{font-size:11px;opacity:.85;text-align:center}
+</style></head>
+<body><div id="wrap">
+<div id="top"><span>⚽ 2D FOOTBALL</span><span id="score">ARG 0 - 0 BRA</span><span id="clock">90:00</span></div>
+<canvas id="game" width="900" height="560"></canvas>
+<div id="controls"><div id="stick"><div id="knob"></div></div><div class="actions"><button id="pass">PASS</button><button id="shoot">SHOOT</button></div></div>
+<div id="hint">জয়স্টিক ধরে খেলোয়াড় চালাও • PASS দিয়ে সতীর্থকে বল দাও • SHOOT দিয়ে শট নাও</div>
+</div>
 <script>
-(() => {
-'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const scoreEl=document.getElementById('score'),statusEl=document.getElementById('status');
-const W=960,H=600,FIELD={l:34,t:30,r:926,b:570};
-let blueGoals=0,redGoals=0,scorePause=0,lastTime=0;
-const ball={x:480,y:300,vx:0,vy:0,r:9,owner:null};
-const players=[];
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function makePlayer(team,x,y,role='field'){
- return {team,x,y,vx:0,vy:0,role,r:role==='keeper'?15:12,number:players.filter(p=>p.team===team).length+1,
-  dive:0,diveX:0,diveY:0};
+const c=document.getElementById('game'),ctx=c.getContext('2d'),W=900,H=560;
+const scoreEl=document.getElementById('score'),clockEl=document.getElementById('clock');
+let scoreA=0,scoreB=0,seconds=5400,last=performance.now(),vx=0,vy=0,joy=false,ball={x:450,y:280,vx:0,vy:0,owner:null},active=1;
+const A=[],B=[];
+function team(arr,side){for(let i=0;i<11;i++){let keeper=i===0;arr.push({x:side<0?(keeper?65:170+(i%3)*70): (keeper?835:730-(i%3)*70),y:keeper?280:65+Math.floor((i-1)/3)*110+(i%3)*18,homeX:side<0?(keeper?65:170+(i%3)*70):(keeper?835:730-(i%3)*70),homeY:keeper?280:65+Math.floor((i-1)/3)*110+(i%3)*18,side,keeper,r:keeper?15:13,has:false})}}
+team(A,-1);team(B,1);
+A[1].x=430;A[1].y=280;active=1;ball.owner=A[1];A[1].has=true;ball.x=A[1].x+14;ball.y=A[1].y;
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function nearest(arr,x,y){return arr.reduce((p,q)=>Math.hypot(q.x-x,q.y-y)<Math.hypot(p.x-x,p.y-y)?q:p,arr[0])}
+function give(p){if(ball.owner)ball.owner.has=false;ball.owner=p;p.has=true;ball.vx=ball.vy=0}
+function pass(){let p=A[active],mates=A.filter((q,i)=>q!==p&&!q.keeper).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));let target=mates.find(q=>(q.x-p.x)>-20)||mates[0];if(target){if(ball.owner)ball.owner.has=false;ball.owner=null;ball.x=p.x;ball.y=p.y;let dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;ball.vx=dx/d*8;ball.vy=dy/d*8}}
+function shoot(){let p=A[active];if(ball.owner!==p)return;ball.owner=null;p.has=false;ball.x=p.x+18;ball.y=p.y;ball.vx=13;ball.vy=(280-p.y)*.025+vy*1.4}
+document.getElementById('pass').addEventListener('pointerdown',e=>{e.preventDefault();pass()});
+document.getElementById('shoot').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');
+function joyMove(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),m=42;if(d>m){x=x/d*m;y=y/d*m}knob.style.left=(34+x)+'px';knob.style.top=(34+y)+'px';vx=x/m;vy=y/m}
+stick.addEventListener('pointerdown',e=>{joy=true;stick.setPointerCapture(e.pointerId);joyMove(e)});
+stick.addEventListener('pointermove',e=>{if(joy)joyMove(e)});
+function resetJoy(){joy=false;vx=vy=0;knob.style.left='34px';knob.style.top='34px'}
+stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
+function drawField(){ctx.fillStyle='#238247';ctx.fillRect(0,0,W,H);for(let i=0;i<9;i++){ctx.fillStyle=i%2?'#238247':'#278b4d';ctx.fillRect(i*100,0,100,H)}ctx.strokeStyle='#e7f3e8';ctx.lineWidth=4;ctx.strokeRect(25,25,850,510);ctx.beginPath();ctx.moveTo(450,25);ctx.lineTo(450,535);ctx.stroke();ctx.beginPath();ctx.arc(450,280,75,0,Math.PI*2);ctx.stroke();ctx.strokeRect(25,155,115,250);ctx.strokeRect(760,155,115,250);ctx.strokeRect(25,215,48,130);ctx.strokeRect(827,215,48,130);ctx.fillStyle='#eee';ctx.fillRect(0,235,25,90);ctx.fillRect(875,235,25,90)}
+function drawPlayer(p,i){ctx.beginPath();ctx.fillStyle=p.keeper?'#ffd43b':p.side<0?'#d9f1ff':'#ffdc36';ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=p.side<0?'#1769c2':'#c52c2c';ctx.stroke();if(p===A[active]){ctx.beginPath();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.arc(p.x,p.y,p.r+5,0,Math.PI*2);ctx.stroke()}ctx.fillStyle='#17251b';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(p.keeper?'GK':String(i||10),p.x,p.y+3)}
+function update(dt){let p=A[active];if(ball.owner===p){p.x=clamp(p.x+vx*3.2*dt,35,865);p.y=clamp(p.y+vy*3.2*dt,35,525)}else if(!ball.owner){p.x=clamp(p.x+vx*2.6*dt,35,865);p.y=clamp(p.y+vy*2.6*dt,35,525)}
+// AI formations and pressure
+for(let i=1;i<11;i++){let q=A[i];if(q!==p){let tx=q.homeX+(ball.x-450)*.18,ty=q.homeY+(ball.y-280)*.18;q.x+=(tx-q.x)*.012*dt;q.y+=(ty-q.y)*.012*dt}}
+for(let i=1;i<11;i++){let q=B[i],tx=ball.x+35,ty=ball.y+(q.homeY-280)*.25;q.x+=(tx-q.x)*.012*dt;q.y+=(ty-q.y)*.012*dt}
+let g=B[0];g.y+=(clamp(ball.y,215,345)-g.y)*.045*dt;g.x=835;
+if(ball.owner){ball.x=ball.owner.x+(ball.owner.side<0?15:-15);ball.y=ball.owner.y+3}else{ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.985,dt);ball.vy*=Math.pow(.985,dt);if(ball.y<35||ball.y>525)ball.vy*=-.8;
+let catchers=[...A,...B].filter(q=>Math.hypot(q.x-ball.x,q.y-ball.y)<q.r+7);if(catchers.length){let q=catchers[0];if(q.keeper){if(Math.abs(ball.x-q.x)<28){give(q);setTimeout(()=>{if(ball.owner===q){ball.owner=null;q.has=false;ball.vx=q.side<0?7:-7;ball.vy=(Math.random()-.5)*5}},500)}}else if(q.side<0){give(q);active=A.indexOf(q)}else{give(q);setTimeout(()=>{if(ball.owner===q){ball.owner=null;q.has=false;ball.vx=-5;ball.vy=(Math.random()-.5)*4}},450)}}}
+if(ball.x<18&&ball.y>235&&ball.y<325){scoreB++;reset()}if(ball.x>882&&ball.y>235&&ball.y<325){scoreA++;reset()}
+if(ball.x<25||ball.x>875)ball.vx*=-.7;
 }
-// 11 per side: goalkeeper, defenders, midfielders, forwards
-for(let i=0;i<11;i++){
- const row=Math.floor((i-1)/4),col=(i-1)%4;
- const bx=i===0?75:190+row*115+(col-1.5)*34;
- const by=i===0?300:115+col*125;
- players.push(makePlayer('blue',bx,by,i===0?'keeper':'field'));
-}
-for(let i=0;i<11;i++){
- const row=Math.floor((i-1)/4),col=(i-1)%4;
- const rx=i===0?885:770-row*115-(col-1.5)*34;
- const ry=i===0?300:115+col*125;
- players.push(makePlayer('red',rx,ry,i===0?'keeper':'field'));
-}
-let selected=7; // blue forward/midfielder
-const joystick={x:0,y:0,active:false};
-function nearestToBall(team){
- let best=null,bestD=Infinity;
- for(const p of players)if(p.team===team&&p.role!=='keeper'){
-  const d=dist(p,ball);if(d<bestD){bestD=d;best=p;}
- }
- return best;
-}
-function possession(){
- let best=null,d=Infinity;
- for(const p of players){const n=dist(p,ball);if(n<d){d=n;best=p;}}
- if(d<22)return best;
- return null;
-}
-function resetAfterGoal(){
- ball.x=W/2;ball.y=H/2;ball.vx=ball.vy=0;ball.owner=null;
- players.forEach((p,i)=>{
-  if(p.team==='blue'){p.x=i===0?75:190+Math.floor((i-1)/4)*115+(((i-1)%4)-1.5)*34;p.y=i===0?300:115+((i-1)%4)*125;}
-  else{p.x=i===11?885:770-Math.floor((i-12)/4)*115+(((i-12)%4)-1.5)*34;p.y=i===11?300:115+((i-12)%4)*125;}
-  p.dive=0;
- });
- scorePause=1.0;
-}
-function moveToward(p,tx,ty,speed,dt){
- const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1;
- const step=Math.min(d,speed*dt);
- p.x+=dx/d*step;p.y+=dy/d*step;
-}
-function update(dt){
- if(scorePause>0){scorePause-=dt;return;}
- const controlled=players[selected];
- // User-controlled blue player
- controlled.x+=joystick.x*245*dt;controlled.y+=joystick.y*245*dt;
- controlled.x=clamp(controlled.x,FIELD.l+18,FIELD.r-18);
- controlled.y=clamp(controlled.y,FIELD.t+18,FIELD.b-18);
- // Teammates and opponents use simple positioning/ball AI
- for(let i=0;i<players.length;i++){
-  const p=players[i];if(p===controlled)continue;
-  if(p.role==='keeper'){
-   const homeX=p.team==='blue'?70:890;
-   const threatX=ball.x,threatY=ball.y;
-   const tx=clamp(homeX+(p.team==='blue'?Math.max(0,threatX-300)*.10:-Math.max(0,660-threatX)*.10),p.team==='blue'?45:855,p.team==='blue'?135:915);
-   const ty=clamp(threatY,220,380);
-   moveToward(p,tx,ty,115,dt);
-   // Keeper dives when a fast shot approaches the goal area
-   if(p.dive>0)p.dive=Math.max(0,p.dive-dt);
-   if(Math.abs(ball.vx)>180 && (p.team==='blue'?ball.x<205:ball.x>755) && Math.abs(ball.y-p.y)<105){
-    p.dive=.28;p.diveY=Math.sign(ball.y-p.y||1);
-    p.y=clamp(p.y+p.diveY*42,FIELD.t+20,FIELD.b-20);
-   }
-   continue;
-  }
-  const attacking=p.team==='blue'?1:-1;
-  const chase=nearestToBall(p.team);
-  let tx,ty;
-  if(p===chase){tx=ball.x-attacking*20;ty=ball.y;}
-  else{
-   const homeX=p.team==='blue'?260+(i%3)*100:700-(i%3)*100;
-   tx=homeX+(ball.x-W/2)*.13;
-   ty=clamp(p.y+(ball.y-p.y)*.08,FIELD.t+35,FIELD.b-35);
-   if(p.team==='red'&&Math.abs(ball.x-p.x)<180){tx=ball.x+30;ty=ball.y+(p.number%2?28:-28);}
-  }
-  moveToward(p,clamp(tx,FIELD.l+18,FIELD.r-18),clamp(ty,FIELD.t+18,FIELD.b-18),p===chase?150:75,dt);
- }
- // Ball ownership and dribbling
- const owner=possession();
- if(owner){
-  ball.owner=owner;
-  const dir=owner.team==='blue'?1:-1;
-  const facing=owner===controlled&&Math.hypot(joystick.x,joystick.y)>.15?
-   {x:joystick.x,y:joystick.y}:{x:dir,y:0};
-  const len=Math.hypot(facing.x,facing.y)||1;
-  ball.x=owner.x+facing.x/len*19;ball.y=owner.y+facing.y/len*19;
-  ball.vx=owner.vx;ball.vy=owner.vy;
- }else ball.owner=null;
- ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
- const friction=Math.pow(.985,dt*60);ball.vx*=friction;ball.vy*=friction;
- if(ball.y<FIELD.t+8){ball.y=FIELD.t+8;ball.vy=Math.abs(ball.vy)*.72;}
- if(ball.y>FIELD.b-8){ball.y=FIELD.b-8;ball.vy=-Math.abs(ball.vy)*.72;}
- // Side boundaries and goals
- const inGoal=ball.y>245&&ball.y<355;
- if(ball.x<FIELD.l+4){
-  if(inGoal){redGoals++;resetAfterGoal();}
-  else{ball.x=FIELD.l+4;ball.vx=Math.abs(ball.vx)*.7;}
- }
- if(ball.x>FIELD.r-4){
-  if(inGoal){blueGoals++;resetAfterGoal();}
-  else{ball.x=FIELD.r-4;ball.vx=-Math.abs(ball.vx)*.7;}
- }
- scoreEl.textContent=`BLUE ${blueGoals} — ${redGoals} RED`;
-}
-function drawField(){
- ctx.fillStyle='#16763a';ctx.fillRect(0,0,W,H);
- for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#197c3e':'#218446';ctx.fillRect(FIELD.l+i*89,FIELD.t,89,FIELD.b-FIELD.t);}
- ctx.strokeStyle='#e8f5e9';ctx.lineWidth=3;ctx.strokeRect(FIELD.l,FIELD.t,FIELD.r-FIELD.l,FIELD.b-FIELD.t);
- ctx.beginPath();ctx.moveTo(W/2,FIELD.t);ctx.lineTo(W/2,FIELD.b);ctx.stroke();
- ctx.beginPath();ctx.arc(W/2,H/2,75,0,Math.PI*2);ctx.stroke();
- ctx.fillStyle='#e8f5e9';ctx.beginPath();ctx.arc(W/2,H/2,4,0,Math.PI*2);ctx.fill();
- // Penalty boxes and six-yard boxes
- ctx.strokeRect(FIELD.l,190,145,220);ctx.strokeRect(FIELD.l,245,55,110);
- ctx.strokeRect(FIELD.r-145,190,145,220);ctx.strokeRect(FIELD.r-55,245,55,110);
- // Goals
- ctx.fillStyle='#dbeafe';ctx.fillRect(8,245,26,110);ctx.fillRect(926,245,26,110);
- ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(8,245,26,110);ctx.strokeRect(926,245,26,110);
-}
-function drawPlayer(p){
- ctx.save();ctx.translate(p.x,p.y);
- // shadow
- ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,13,13,6,0,0,Math.PI*2);ctx.fill();
- // legs
- ctx.strokeStyle='#17202a';ctx.lineWidth=5;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(-5,5);ctx.lineTo(-7,15);ctx.moveTo(5,5);ctx.lineTo(7,15);ctx.stroke();
- // shirt
- ctx.fillStyle=p.team==='blue'?'#1476e8':(p.role==='keeper'?'#f2c230':'#d93636');
- ctx.beginPath();ctx.roundRect(-11,-10,22,21,5);ctx.fill();
- // head and hair
- ctx.fillStyle='#bd8058';ctx.beginPath();ctx.arc(0,-17,7.5,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#28201b';ctx.beginPath();ctx.arc(0,-20,7,Math.PI,Math.PI*2);ctx.fill();
- if(p===players[selected]){ctx.strokeStyle='#ffe66d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.stroke();}
- if(p.dive>0){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-17,-3);ctx.lineTo(17,3);ctx.stroke();}
- ctx.restore();
-}
-function drawBall(){
- ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(ball.x+2,ball.y+7,9,4,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,9,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.stroke();
- ctx.fillStyle='#222';ctx.beginPath();ctx.arc(ball.x,ball.y,3,0,Math.PI*2);ctx.fill();
-}
-function render(){drawField();players.forEach(drawPlayer);drawBall();}
-function frame(t){const dt=Math.min((t-lastTime)/1000||0,.033);lastTime=t;update(dt);render();requestAnimationFrame(frame);}
-function kick(power,aimY=0){
- const p=players[selected];
- if(Math.hypot(ball.x-p.x,ball.y-p.y)>42){statusEl.textContent='বল নেওয়ার জন্য কাছে যাও';return;}
- const targetX=1,targetY=aimY;
- const len=Math.hypot(targetX,targetY)||1;
- ball.owner=null;ball.vx=targetX/len*power;ball.vy=targetY/len*power;
- statusEl.textContent=power>400?'শট নেওয়া হয়েছে!':'পাস দেওয়া হয়েছে!';
-}
-document.getElementById('shoot').addEventListener('click',()=>kick(560,(ball.y-H/2)*.002));
-document.getElementById('pass').addEventListener('click',()=>{
- const p=players[selected],mate=players.filter((q,i)=>q.team==='blue'&&q!==p&&q.role!=='keeper')
-  .sort((a,b)=>dist(a,p)-dist(b,p))[0];
- if(Math.hypot(ball.x-p.x,ball.y-p.y)>42){statusEl.textContent='পাস দিতে বলের কাছে যাও';return;}
- const dx=mate.x-ball.x,dy=mate.y-ball.y,len=Math.hypot(dx,dy)||1;
- ball.owner=null;ball.vx=dx/len*350;ball.vy=dy/len*350;statusEl.textContent='পাস দেওয়া হয়েছে!';
-});
-// Touch and mouse joystick
-const joy=document.getElementById('joy'),knob=document.getElementById('knob');
-function setJoy(e){
- const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- let x=e.clientX-cx,y=e.clientY-cy,limit=(r.width-48)/2,d=Math.hypot(x,y);
- if(d>limit){x=x/d*limit;y=y/d*limit;}
- joystick.x=x/limit;joystick.y=y/limit;
- const base=(r.width-44)/2;
- knob.style.left=(base+x)+'px';knob.style.top=(base+y)+'px';
-}
-function releaseJoy(){joystick.x=joystick.y=0;knob.style.left='34px';knob.style.top='34px';}
-joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);setJoy(e);});
-joy.addEventListener('pointermove',e=>{if(e.buttons)setJoy(e);});
-joy.addEventListener('pointerup',releaseJoy);joy.addEventListener('pointercancel',releaseJoy);
-// Keyboard support for desktop testing
-window.addEventListener('keydown',e=>{
- if(e.key==='ArrowLeft'||e.key==='a')joystick.x=-1;
- if(e.key==='ArrowRight'||e.key==='d')joystick.x=1;
- if(e.key==='ArrowUp'||e.key==='w')joystick.y=-1;
- if(e.key==='ArrowDown'||e.key==='s')joystick.y=1;
- if(e.key===' ')kick(560,0);
- if(e.key==='p')document.getElementById('pass').click();
-});
-window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))joystick.x=0;if(['ArrowUp','ArrowDown','w','s'].includes(e.key))joystick.y=0;});
-requestAnimationFrame(frame);
-})();
-</script>
-</body>
-</html>
+function reset(){scoreEl.textContent=`ARG ${scoreA} - ${scoreB} BRA`;ball.owner=null;A.forEach(q=>{q.x=q.homeX;q.y=q.homeY;q.has=false});B.forEach(q=>{q.x=q.homeX;q.y=q.homeY;q.has=false});active=1;give(A[1]);}
+function render(){drawField();A.forEach((p,i)=>drawPlayer(p,i));B.forEach((p,i)=>drawPlayer(p,i));ctx.beginPath();ctx.fillStyle='#fff';ctx.arc(ball.x,ball.y,8,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(ball.x-5,ball.y);ctx.lineTo(ball.x+5,ball.y);ctx.moveTo(ball.x,ball.y-5);ctx.lineTo(ball.x,ball.y+5);ctx.stroke()}
+function loop(now){let dt=Math.min(2,(now-last)/16.67);last=now;seconds=Math.max(0,seconds-dt*.25);let m=Math.floor(seconds/60),s=Math.floor(seconds%60);clockEl.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>
