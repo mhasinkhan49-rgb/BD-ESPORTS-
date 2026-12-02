@@ -1,138 +1,425 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MLK Football - 3D Stadium</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;touch-action:none}body{background:#0A1A0A;color:#fff;overflow:hidden}
-.top{display:flex;justify-content:space-between;align-items:center;background:#111;padding:7px 10px;font-weight:900;font-size:12px}.score{background:#FF3D00;padding:4px 10px;border-radius:20px}
-.btn{width:100%;padding:14px;background:#FFD600;color:#000;border:0;border-radius:12px;font-weight:900;margin-top:10px}
-#wrap{position:relative;width:100%;height:calc(100vh - 160px);overflow:hidden;background:#87CEEB}canvas{display:block}
-#com{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);padding:6px 12px;border-radius:20px;font-weight:900;font-size:12px;z-index:20;white-space:nowrap}
-#msg{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.9);padding:16px 20px;border-radius:16px;font-size:21px;font-weight:900;text-align:center;display:none;z-index:20}
-#menu{padding:16px;text-align:center}#menu h1{font-size:42px;line-height:1}#menu h1 span{color:#FFD600}
-.controls{position:fixed;bottom:0;left:0;right:0;background:#111;padding:8px;display:flex;justify-content:space-between;align-items:center}#joy{width:100px;height:100px;background:#222;border-radius:50%;position:relative;border:2px solid #555}#knob{width:40px;height:40px;background:#FFD600;border-radius:50%;position:absolute;left:30px;top:30px}
-.bb{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.bb button{width:52px;height:52px;border-radius:50%;border:0;font-weight:900;color:#fff;font-size:9px}.shoot{background:#FF3D00}.pass{background:#0B8A00}.thru{background:#1877F2}.switch{background:#FFC400;color:#000}.tackle{background:#9C27B0}.sprint{background:#00BCD4}
-</style></head><body>
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MLK Football — Phase 6 Final Integration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;600;700;800;900&family=Noto+Sans+Bengali:wght@500;700;800&display=swap');
 
-<div id="menu"><div style="font-size:60px">🏟️</div><h1>MLK<br><span>FOOTBALL 3D</span></h1><p style="color:#aaa;margin:8px">তোমার ছবির মতো 3D স্টেডিয়াম • Perspective মাঠ<br>প্লেয়ার মাঠের ভিতরে থাকবে, বাইরে যাবে না!</p>
-<div style="background:#1A2A1A;padding:12px;border-radius:12px;text-align:left;font-size:13px;line-height:1.8">🏟️ 3D স্টেডিয়াম - গ্যালারি + ছাদ + লাইট<br>🌱 3D মাঠ - সামনে বড়, পিছনে ছোট<br>⚽ 22 Players - ছায়া সহ 3D লুক<br>✅ প্লেয়ার লাইনের বাইরে যাবে না - FIXED</div>
-<button class="btn" onclick="startMatch()">⚽ KICK OFF - 3D ম্যাচ শুরু</button></div>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-<div id="game" style="display:none"><div class="top"><span>🇧🇩 BAN</span><span class="score"><span id="sA">0</span> - <span id="sB">0</span> <span id="timer">00:00</span></span><span>🇦🇷 ARG</span><button onclick="location.reload()" style="background:#333;color:#fff;border:0;padding:6px 10px;border-radius:8px">🏠</button></div>
-<div id="wrap"><canvas id="cv"></canvas><div id="com">🎙️ MLK Football 3D - Kick Off!</div><div id="msg"></div></div>
-<div style="display:flex;justify-content:space-between;padding:5px 10px;font-size:11px;background:#222"><span id="modeTxt">AUTO: Messi</span><span id="cardTxt">🟨 0 | 🟥 0</span><span>🏟️ 3D STADIUM</span></div>
-<div class="controls"><div id="joy"><div id="knob"></div></div><div class="bb"><button class="pass" onclick="doPass()">PASS</button><button class="thru" onclick="doThrough()">THRU</button><button class="shoot" onclick="doShoot()">SHOOT</button><button class="switch" onclick="manualSwitch()">SWITCH</button><button class="tackle" onclick="doTackle()">TACKLE</button><button class="sprint" onclick="doSprint()">SPRINT</button></div></div></div>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070d16;
+      font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+      color: #f8fafc;
+      touch-action: none;
+    }
 
-<script>
-// ===== MLK FOOTBALL 3D - TUMAR CHOBIR MOTO =====
-// Field Logic: 0-1000 x 0-600, kintu draw hobe Perspective e
-const TEAMS=[
-{color:"#006A4E",skin:["#8D5524","#C68642","#FFDBAC"],players:["Mitul","Topu","Saad","Rahim","Tariq","Jamal","Sohel","Morsalin","Faisal","Rakib","Anis"]},
-{color:"#75AADB",skin:["#FFDBAC","#F1C27D","#C68642"],players:["Martinez","Molina","Romero","Otamendi","Taglia","Enzo","Mac","De Paul","Messi","Alvarez","Di Maria"]},
-];
-let scoreA=0,scoreB=0,matchTime=0,paused=false,sprinting=false,celebrate=0,crowdJump=0;
-let cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=0,H=0;
-let FW=1000,FH=600,ball={x:500,y:300,vx:0,vy:0,owner:null},myP=[],oppP=[],myIdx=8,joy={x:0,y:0},ref={x:500,y:280};
-let crowd=[]; for(let i=0;i<900;i++) crowd.push({x:Math.random(),c:["#FFD600","#fff","#FF3D00","#1877F2","#0B8A00","#FF00FF"][i%6],ph:Math.random()*6});
-function say(t){ document.getElementById('com').innerText="🎙️ "+t; try{ let u=new SpeechSynthesisUtterance(t); u.lang='bn-BD'; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
-function showMsg(t){ let m=document.getElementById('msg'); m.innerHTML=t; m.style.display='block'; setTimeout(()=>m.style.display='none',2600); }
-// ===== FIX: PLAYER KOKHONO LINE ER BAIRE JABE NA =====
-function clamp(p){ p.x=Math.max(15,Math.min(FW-15,p.x)); p.y=Math.max(15,Math.min(FH-15,p.y)); return p; }
-function startMatch(){ document.getElementById('menu').style.display='none'; document.getElementById('game').style.display='block'; W=cv.parentElement.clientWidth; H=cv.parentElement.clientHeight; cv.width=W; cv.height=H;
- let pos=[[-400,0],[-260,-160],[-260,-50],[-260,50],[-260,160],[-80,-150],[-80,-40],[-80,40],[-80,150],[80,-70],[80,70]];
- pos.forEach((p,i)=>myP.push(clamp({x:500+p[0],y:300+p[1],hx:500+p[0],hy:300+p[1],name:TEAMS[0].players[i],num:i+1,isGK:i==0,team:0,anim:Math.random()*6,dir:1})));
- pos.forEach((p,i)=>oppP.push(clamp({x:500-p[0],y:300-p[1],hx:500-p[0],hy:300-p[1],name:TEAMS[1].players[i],num:i+1,isGK:i==0,team:1,anim:Math.random()*6,dir:-1})));
- say("MLK Football 3D - তোমার ছবির মতো স্টেডিয়াম!"); showMsg("🏟️ MLK FOOTBALL 3D<br>🇧🇩 BAN vs ARG 🇦🇷"); setInterval(loop,33); setInterval(()=>{ if(!paused){ matchTime++; document.getElementById('timer').innerText=String(Math.floor(matchTime/60)).padStart(2,'0')+":"+String(matchTime%60).padStart(2,'0'); } },1000); }
-let joyEl=document.getElementById('joy'),knob=document.getElementById('knob');
-joyEl.addEventListener('touchmove',e=>{ let r=joyEl.getBoundingClientRect(); let t=e.touches[0]; joy.x=Math.max(-1,Math.min(1,(t.clientX-r.left-50)/35)); joy.y=Math.max(-1,Math.min(1,(t.clientY-r.top-50)/35)); knob.style.left=(30+joy.x*18)+'px'; knob.style.top=(30+joy.y*18)+'px'; e.preventDefault(); },{passive:false});
-joyEl.addEventListener('touchend',()=>{ joy.x=0; joy.y=0; knob.style.left='30px'; knob.style.top='30px'; });
-function doSprint(){ sprinting=true; setTimeout(()=>sprinting=false,1500); }
-function loop(){ if(paused) return; let me=myP[myIdx]; let spd=sprinting?5.5:3;
- if(celebrate>0){ celebrate--; crowdJump=1; } else { crowdJump=0;
-  me.x+=joy.x*spd; me.y+=joy.y*spd; clamp(me); me.anim+=0.35; if(joy.x!=0) me.dir=joy.x>0?1:-1;
-  if(ball.owner==me){ ball.x=me.x+me.dir*16; ball.y=me.y+8; clamp(ball); } else if(!ball.owner){ let d=Math.hypot(ball.x-me.x,ball.y-me.y); if(d<22){ ball.owner=me; say(me.name+" বল পাইছে!"); } }
-  // Auto switch
-  let best=0,bd=999; myP.forEach((p,i)=>{ if(p.isGK) return; let d=Math.hypot(p.x-ball.x,p.y-ball.y); if(d<bd){bd=d;best=i;} }); if(best!=myIdx && bd<140 && !ball.owner){ myIdx=best; document.getElementById('modeTxt').innerText="AUTO: "+myP[myIdx].name; }
-  myP.forEach((p,i)=>{ if(i==myIdx||p.isGK) return; p.anim+=0.12; p.x+=(p.hx-p.x)*0.008; p.y+=(p.hy-p.y)*0.008; clamp(p); });
-  oppP.forEach((p,i)=>{ p.anim+=0.18; if(p.isGK){ p.y+=(ball.y-p.y)*0.07; p.x=FW-25; clamp(p); if(ball.vx>4 && Math.abs(ball.x-p.x)<45 && Math.abs(ball.y-p.y)<50){ ball.vx=-6; say("🧤 GK DIVE! SAVE!"); } } else { if(ball.owner==p){ p.x+=2.8; clamp(p); if(p.x>FW-80){ ball.owner=null; ball.vx=-12; say(p.name+" SHOT!"); } } else { p.x+=(ball.x-p.x)*0.008; p.y+=(ball.y-p.y)*0.008; clamp(p); if(!ball.owner && Math.hypot(ball.x-p.x,ball.y-p.y)<22){ ball.owner=p; say(p.name+" বল কেড়ে নিছে!"); } } } });
-  let myGK=myP[0]; myGK.y+=(ball.y-myGK.y)*0.07; myGK.x=25; clamp(myGK); if(ball.vx<-4 && Math.abs(ball.x-myGK.x)<45){ ball.vx=6; say("🧤 GK SAVE! "+myGK.name); }
-  if(!ball.owner){ ball.x+=ball.vx; ball.y+=ball.vy; ball.vx*=0.96; ball.vy*=0.96; clamp(ball); if(ball.x<=15||ball.x>=FW-15){ ball.vx*=-1; say("↔️ THROW-IN!"); } if(ball.y<=15||ball.y>=FH-15){ ball.vy*=-1; } }
-  if(ball.x>=FW-25 && ball.y>240 && ball.y<360) doGoal(0); if(ball.x<=25 && ball.y>240 && ball.y<360) doGoal(1);
-  ref.x+=(ball.x-ref.x)*0.02; ref.y+=(ball.y-ref.y)*0.02; clamp(ref);
- } draw();
-}
-function doGoal(t){ if(celebrate>0) return; celebrate=130; crowdJump=1; if(t==0){ scoreA++; document.getElementById('sA').innerText=scoreA; let s=myP[myIdx]; say(s.name+"! "+s.name+"! Goooal!"); showMsg("🎉 GOOOAL!!! ⚽<br>"+s.name+"!"); } else { scoreB++; document.getElementById('sB').innerText=scoreB; say("গোল খাইছো!"); showMsg("😢 GOAL<br>ARG গোল দিছে"); } setTimeout(()=>{ ball={x:500,y:300,vx:0,vy:0,owner:null}; celebrate=0; },3000); }
-function doPass(){ let me=myP[myIdx]; if(ball.owner!=me) return; let best=null,bd=999; myP.forEach(p=>{ if(p==me) return; let d=Math.hypot(p.x-me.x,p.y-me.y); if(d<bd){bd=d;best=p;} }); if(best){ ball.owner=null; ball.vx=(best.x-ball.x)*0.12; ball.vy=(best.y-ball.y)*0.12; say("PASS! "+me.name+" → "+best.name); } }
-function doThrough(){ let me=myP[myIdx]; if(ball.owner!=me) return; ball.owner=null; ball.vx=9; say("THROUGH PASS!"); }
-function doShoot(){ let me=myP[myIdx]; if(ball.owner!=me) return; ball.owner=null; ball.vx=14; ball.vy=(300-ball.y)*0.02; say("SHOOT! "+me.name); }
-function doTackle(){ if(ball.owner && ball.owner.team==1){ ball.owner=myP[myIdx]; say("Clean Tackle! বল নিছো!"); } else { say("🟨 YELLOW CARD! ফাউল!"); showMsg("🟨 YELLOW CARD!"); } }
-function manualSwitch(){ myIdx=(myIdx+1)%11; if(myIdx==0) myIdx=1; document.getElementById('modeTxt').innerText="MANUAL: "+myP[myIdx].name; }
+    .font-display {
+      font-family: 'Chakra Petch', 'Noto Sans Bengali', sans-serif;
+    }
 
-// ===== 3D DRAW - PERSPECTIVE =====
-// Y joto boro (samne) toto boro, Y joto choto (pichone) toto choto
-function toScreen(x,y){ let t=y/FH; // 0 = pichone, 1 = samne
- let sx=W*0.08 + (x/FW)*(W*0.84) + (0.5-t)*0; // X
- let sy=H*0.22 + t*(H*0.75); // Y - Perspective
- let scale=0.55 + t*0.65; // dure choto, kache boro
- return {x:sx,y:sy,s:scale,t}; }
-function draw(){
- ctx.fillStyle="#87CEEB"; ctx.fillRect(0,0,W,H);
- // ===== STADIUM - TUMAR CHOBIR MOTO =====
- // Akash + Dur er Building
- ctx.fillStyle="#E8F0FF"; ctx.fillRect(0,0,W,H*0.18);
- ctx.fillStyle="#CBD5E1"; for(let i=0;i<8;i++) ctx.fillRect(W*0.05+i*W*0.12,H*0.04, W*0.07, H*0.08);
- // Gallery - Boro Stand
- ctx.fillStyle="#1E293B"; ctx.fillRect(0,H*0.12,W,H*0.18);
- // Chhad / Roof
- ctx.fillStyle="#334155"; ctx.fillRect(0,H*0.10,W,H*0.03);
- // Crowd - Gallery te
- crowd.forEach((c,i)=>{ let jump=crowdJump?Math.sin(Date.now()/80+c.ph)*3:Math.sin(Date.now()/500+c.ph)*0.8; let cx=(i%90)*(W/90), cy=H*0.14+Math.floor(i/90)*(H*0.025)+jump; ctx.fillStyle=c.c; ctx.fillRect(cx,cy,4,5); });
- // LED Board - Stadium er majhkhane
- let scroll=(Date.now()/15)%(W+400); ctx.fillStyle="#FFD600"; ctx.fillRect(0,H*0.30,W,H*0.05); ctx.fillStyle="#000"; ctx.font="bold 16px Arial"; ctx.fillText("MLK FOOTBALL  •  MLK SPORTS  •  REAL 3D STADIUM  •  BANGLADESH  •  ",W*0.2-scroll,H*0.335);
- // ===== 3D FIELD - TRAPEZOID =====
- // Pichone choto, samne boro
- let topY=H*0.36, botY=H*0.98, topL=W*0.18, topR=W*0.82, botL=W*0.02, botR=W*0.98;
- // Ghas - Stripe (tumar chobir moto)
- for(let i=0;i<10;i++){ ctx.fillStyle=i%2==0?"#22A33A":"#1E8E33"; ctx.beginPath(); let x1=topL+(topR-topL)*i/10, x2=topL+(topR-topL)*(i+1)/10, bx1=botL+(botR-botL)*i/10, bx2=botL+(botR-botL)*(i+1)/10; ctx.moveTo(x1,topY); ctx.lineTo(x2,topY); ctx.lineTo(bx2,botY); ctx.lineTo(bx1,botY); ctx.fill(); }
- // Field Outline - Sada Line
- ctx.strokeStyle="#fff"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(topL,topY); ctx.lineTo(topR,topY); ctx.lineTo(botR,botY); ctx.lineTo(botL,botY); ctx.closePath(); ctx.stroke();
- // Mid Line
- ctx.beginPath(); ctx.moveTo(W/2,topY); ctx.lineTo(W/2,botY); ctx.stroke();
- // Center Circle
- ctx.beginPath(); ctx.ellipse(W/2,(topY+botY)/2, W*0.08, H*0.06,0,0,Math.PI*2); ctx.stroke();
- // Penalty Box - 2 pase
- ctx.strokeRect(W*0.18, H*0.38, W*0.12, H*0.28); ctx.strokeRect(W*0.70, H*0.38, W*0.12, H*0.28);
- // Goal Post - 3D te darano
- // Left Goal
- let gl=toScreen(15,300); ctx.fillStyle="#fff"; ctx.fillRect(gl.x-4,gl.y-38,4,38); ctx.fillRect(gl.x-4,gl.y-38,28,4); ctx.fillRect(gl.x+24,gl.y-38,4,38);
- // Right Goal
- let gr=toScreen(FW-15,300); ctx.fillStyle="#fff"; ctx.fillRect(gr.x-24,gr.y-38,4,38); ctx.fillRect(gr.x-24,gr.y-38,28,4); ctx.fillRect(gr.x+4,gr.y-38,4,38);
- // Sort players by Y - pichoner ta age, samner ta pore (3D depth)
- let all=[...myP,...oppP].sort((a,b)=>a.y-b.y);
- // Ball
- let b=toScreen(ball.x,ball.y); ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(b.x,b.y,7*b.s,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#000"; ctx.font="9px Arial"; ctx.fillText("⚽",b.x-5,b.y+3);
- all.forEach(p=>drawPlayer3D(p));
- // Referee
- let r=toScreen(ref.x,ref.y); ctx.font="20px Arial"; ctx.fillText("🧑‍⚖️",r.x-10,r.y-10);
-}
-function drawPlayer3D(p){ let s=toScreen(p.x,p.y); let h=44*s.s, w=20*s.s; let swing=Math.sin(p.anim)*4*s.s;
- // Chaya - 3D
- ctx.fillStyle="rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(s.x,s.y,14*s.s,3.5*s.s,0,0,Math.PI*2); ctx.fill();
- let team=TEAMS[p.team]; let skin=team.skin[p.num%3];
- // Pa - dourale norbe
- ctx.strokeStyle="#111"; ctx.lineWidth=4*s.s; ctx.beginPath(); ctx.moveTo(s.x,s.y-h*0.45); ctx.lineTo(s.x-5*s.s+swing,s.y); ctx.moveTo(s.x,s.y-h*0.45); ctx.lineTo(s.x+5*s.s-swing,s.y); ctx.stroke();
- // Shorts
- ctx.fillStyle="#111"; ctx.fillRect(s.x-w*0.5,s.y-h*0.58,w,h*0.18);
- // Jersey
- ctx.fillStyle=team.color; ctx.fillRect(s.x-w*0.6,s.y-h*0.95,w*1.2,h*0.4); ctx.strokeStyle="#fff"; ctx.strokeRect(s.x-w*0.6,s.y-h*0.95,w*1.2,h*0.4); ctx.fillStyle=team.color=="#FFDF00"?"#000":"#fff"; ctx.font=`bold ${11*s.s}px Arial`; ctx.fillText(p.num,s.x-4,s.y-h*0.65);
- // Hat - Arms
- ctx.strokeStyle=skin; ctx.lineWidth=3.5*s.s; ctx.beginPath(); ctx.moveTo(s.x-w*0.6,s.y-h*0.85); ctx.lineTo(s.x-w*0.9,s.y-h*0.5+swing); ctx.moveTo(s.x+w*0.6,s.y-h*0.85); ctx.lineTo(s.x+w*0.9,s.y-h*0.5-swing); ctx.stroke();
- // Matha
- ctx.fillStyle=skin; ctx.beginPath(); ctx.arc(s.x,s.y-h*1.05,9*s.s,0,Math.PI*2); ctx.fill();
- // Chul
- ctx.fillStyle=p.name=="Messi"?"#6B4423":p.name=="Neymar"?"#111":"#222"; ctx.beginPath(); ctx.arc(s.x,s.y-h*1.08,9*s.s,Math.PI,Math.PI*2); ctx.fill();
- // Chokh
- ctx.fillStyle="#000"; ctx.fillRect(s.x-4*s.s,s.y-h*1.05,2,2); ctx.fillRect(s.x+2*s.s,s.y-h*1.05,2,2);
- // Nam
- ctx.fillStyle="#fff"; ctx.font=`bold ${10*s.s}px Arial`; ctx.fillText(p.name,s.x-18*s.s,s.y-h*1.25);
- if(myP[myIdx]==p){ ctx.fillStyle="#FFD600"; ctx.beginPath(); ctx.moveTo(s.x,s.y-h*1.45); ctx.lineTo(s.x-6,s.y-h*1.25); ctx.lineTo(s.x+6,s.y-h*1.25); ctx.fill(); }
- if(celebrate>0 && p.team==0 && p.num>6){ ctx.font="18px Arial"; ctx.fillText("🎉",s.x-8,s.y-h*1.4); }
-}
-</script></body></html>
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      background: #0b192c;
+    }
+
+    /* Glass & Broadcast Styling */
+    .glass-panel {
+      background: rgba(10, 18, 33, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .scoreboard-pill {
+      background: linear-gradient(135deg, rgba(11, 20, 38, 0.92), rgba(20, 35, 62, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Virtual Joystick */
+    #joystickZone {
+      position: fixed;
+      left: max(18px, env(safe-area-inset-left));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      width: 136px;
+      height: 136px;
+      z-index: 25;
+      touch-action: none;
+    }
+
+    #joystickBase {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.65));
+      border: 2px solid rgba(125, 211, 252, 0.45);
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    #joystickKnob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 54px;
+      height: 54px;
+      margin-left: -27px;
+      margin-top: -27px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7 70%, #0369a1);
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.65);
+      transition: transform 0.04s linear;
+    }
+
+    /* Action Buttons Cluster */
+    #actionCluster {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      width: 196px;
+      height: 166px;
+      z-index: 25;
+      touch-action: none;
+    }
+
+    .action-btn {
+      position: absolute;
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+      transition: transform 0.08s ease, filter 0.1s ease;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .action-btn:active, .action-btn.active-press {
+      transform: scale(0.9);
+      filter: brightness(1.22);
+    }
+
+    #btnShoot {
+      right: 6px;
+      bottom: 68px;
+      width: 74px;
+      height: 74px;
+      font-size: 12px;
+      background: radial-gradient(circle at 30% 25%, #f87171, #dc2626 72%, #991b1b);
+    }
+
+    #btnPass {
+      right: 88px;
+      bottom: 14px;
+      width: 66px;
+      height: 66px;
+      font-size: 11px;
+      background: radial-gradient(circle at 30% 25%, #4ade80, #16a34a 72%, #166534);
+    }
+
+    #btnSprint {
+      right: 12px;
+      bottom: 4px;
+      width: 58px;
+      height: 58px;
+      font-size: 10px;
+      background: radial-gradient(circle at 30% 25%, #38bdf8, #0284c7 72%, #075985);
+    }
+
+    #btnSwitch {
+      right: 102px;
+      bottom: 88px;
+      width: 56px;
+      height: 56px;
+      font-size: 9px;
+      background: radial-gradient(circle at 30% 25%, #fbbf24, #d97706 72%, #92400e);
+    }
+
+    @keyframes pulseBanner {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .event-banner-anim {
+      animation: pulseBanner 0.9s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar for menu on small screens */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Main 2D Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top Broadcast HUD (Visible during Match) -->
+  <div id="topHud" class="hidden fixed top-0 left-0 right-0 z-20 pointer-events-none p-2 sm:p-3 flex items-start justify-between gap-2">
+    <!-- Scoreboard -->
+    <div class="scoreboard-pill rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2 sm:gap-3 pointer-events-auto">
+      <div class="flex items-center gap-1.5">
+        <span id="hudHomeSwatch" class="w-3.5 h-3.5 rounded-full border border-white/60 inline-block"></span>
+        <span id="hudHomeName" class="font-display font-bold text-xs sm:text-sm tracking-wide max-w-[80px] sm:max-w-[130px] truncate">NXT GAMING XI</span>
+      </div>
+
+      <div class="bg-slate-950/90 border border-white/15 rounded-xl px-2.5 py-1 flex items-center gap-2">
+        <span id="hudHomeScore" class="font-display font-extrabold text-base sm:text-xl text-amber-400">0</span>
+        <span class="text-slate-500 font-bold text-xs">-</span>
+        <span id="hudAwayScore" class="font-display font-extrabold text-base sm:text-xl text-sky-400">0</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <span id="hudAwayName" class="font-display font-bold text-xs sm:text-sm tracking-wide max-w-[80px] sm:max-w-[130px] truncate">FERDINAND UTD</span>
+        <span id="hudAwaySwatch" class="w-3.5 h-3.5 rounded-full border border-white/60 inline-block"></span>
+      </div>
+
+      <div class="h-6 w-px bg-white/15 hidden sm:block"></div>
+
+      <div class="text-right leading-tight">
+        <div id="hudClock" class="font-display font-bold text-xs sm:text-sm text-emerald-300">00'</div>
+        <div id="hudHalf" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">1ST HALF</div>
+      </div>
+    </div>
+
+    <!-- Right Quick Controls (Audio, Commentary, Pause) -->
+    <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+      <button id="btnToggleSound" title="Toggle Sound" class="scoreboard-pill rounded-xl p-2 sm:px-3 sm:py-2 text-xs font-bold text-slate-200 hover:bg-slate-800/90 transition">
+        🔊 <span class="hidden md:inline" id="soundStatusLabel">SFX ON</span>
+      </button>
+      <button id="btnToggleLang" title="Commentary Language" class="scoreboard-pill rounded-xl p-2 sm:px-3 sm:py-2 text-xs font-bold text-amber-300 hover:bg-slate-800/90 transition">
+        🎙️ <span id="langBadgeLabel">EN</span>
+      </button>
+      <button id="btnPauseMatch" class="scoreboard-pill rounded-xl px-3 py-2 text-xs sm:text-sm font-display font-bold text-white hover:bg-amber-500/20 border-amber-400/40 transition">
+        ❚❚ <span class="hidden sm:inline">PAUSE</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Event & Commentary Ticker Banner -->
+  <div id="eventTickerWrap" class="hidden fixed top-16 sm:top-[72px] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center gap-1.5 w-[94%] max-w-xl">
+    <div id="eventBanner" class="hidden event-banner-anim px-4 py-1.5 rounded-full font-display font-extrabold text-xs sm:text-base tracking-wider uppercase shadow-2xl border border-white/40 text-center">
+      GOAL!
+    </div>
+    <div id="commentarySub" class="bg-slate-950/80 border border-white/10 backdrop-blur-md rounded-full px-3.5 py-1 text-[11px] sm:text-xs text-slate-200 font-medium text-center shadow-lg max-w-full truncate">
+      Welcome to MLK Football! Kickoff approaching...
+    </div>
+  </div>
+
+  <!-- Replay / Goal Overlay Tag -->
+  <div id="replayBadge" class="hidden fixed top-16 right-4 z-20 pointer-events-none bg-red-600/90 border border-white/50 text-white font-display font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-lg tracking-widest shadow-xl animate-pulse">
+    ● GOAL REPLAY
+  </div>
+
+  <!-- Touch Virtual Joystick -->
+  <div id="joystickZone" class="hidden">
+    <div id="joystickBase"></div>
+    <div id="joystickKnob"></div>
+  </div>
+
+  <!-- Touch Action Buttons -->
+  <div id="actionCluster" class="hidden">
+    <button id="btnSwitch" class="action-btn">
+      <span>SWAP</span>
+      <span class="text-[8px] opacity-80 font-semibold">SWITCH</span>
+    </button>
+    <button id="btnShoot" class="action-btn">
+      <span>SHOOT</span>
+      <span class="text-[8px] opacity-85 font-semibold">SHOT</span>
+    </button>
+    <button id="btnPass" class="action-btn">
+      <span>PASS</span>
+      <span class="text-[8px] opacity-85 font-semibold">THRU/GND</span>
+    </button>
+    <button id="btnSprint" class="action-btn">
+      <span>RUN</span>
+      <span class="text-[8px] opacity-85 font-semibold">SPRINT</span>
+    </button>
+  </div>
+
+  <!-- Main Menu / Match Setup Modal -->
+  <div id="mainMenuOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-panel w-full max-w-3xl rounded-3xl p-4 sm:p-7 my-auto custom-scroll max-h-[95vh] overflow-y-auto">
+      <!-- Header Branding -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-red-600 flex items-center justify-center shadow-lg shadow-orange-500/30 border border-white/30 shrink-0">
+            <span class="font-display font-black text-xl sm:text-2xl text-slate-950">MLK</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-white">
+                MLK <span class="text-amber-400">FOOTBALL</span>
+              </h1>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                PHASE 6 FINAL
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300">
+              11v11 Offline Tactical Football • AI, Referees, Net Physics & Bilingual Commentary
+            </p>
+          </div>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-white/10 self-start sm:self-auto">
+          <button id="menuLangEn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition">
+            English
+          </button>
+          <button id="menuLangBn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+            বাংলা (Bangla)
+          </button>
+        </div>
+      </div>
+
+      <!-- Team Selection Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <!-- Home Team (User) -->
+        <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-3.5 sm:p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Your Team (Home)</span>
+            <span id="homeKitPreview" class="text-[11px] px-2 py-0.5 rounded bg-white/10 font-semibold">Kit #1</span>
+          </div>
+          <select id="selectHomeTeam" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+          </select>
+          <div class="mt-3">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Tactical Formation</label>
+            <div class="grid grid-cols-3 gap-2" id="homeFormationGroup">
+              <button type="button" data-form="4-3-3" class="form-btn py-2 rounded-xl text-xs font-display font-bold bg-amber-400 text-slate-950 border border-amber-300">4-3-3</button>
+              <button type="button" data-form="4-4-2" class="form-btn py-2 rounded-xl text-xs font-display font-bold bg-slate-800 text-slate-200 border border-white/10 hover:bg-slate-700">4-4-2</button>
+              <button type="button" data-form="3-5-2" class="form-btn py-2 rounded-xl text-xs font-display font-bold bg-slate-800 text-slate-200 border border-white/10 hover:bg-slate-700">3-5-2</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Away Team (AI Opponent) -->
+        <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-3.5 sm:p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Opponent (AI Away)</span>
+            <span id="awayKitPreview" class="text-[11px] px-2 py-0.5 rounded bg-white/10 font-semibold">AI Tactical</span>
+          </div>
+          <select id="selectAwayTeam" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-sky-400">
+          </select>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">AI Difficulty</label>
+              <select id="selectDifficulty" class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                <option value="standard">Standard</option>
+                <option value="pro" selected>Pro AI</option>
+                <option value="legend">World Class</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Match Length</label>
+              <select id="selectMatchLength" class="w-full bg-slate-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                <option value="120" selected>2 Min (90' Sim)</option>
+                <option value="180">3 Min (90' Sim)</option>
+                <option value="90">90 Sec Quick</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Legend -->
+      <div class="mt-4 bg-slate-900/60 border border-white/10 rounded-2xl p-3 text-[11px] sm:text-xs text-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div>
+          <span class="font-bold text-amber-300">📱 Touch / Mobile:</span> Virtual Joystick on left; <span class="text-emerald-300 font-semibold">PASS</span>, <span class="text-rose-300 font-semibold">SHOOT</span>, <span class="text-sky-300 font-semibold">RUN</span>, and <span class="text-amber-200 font-semibold">SWAP</span> on right.
+        </div>
+        <div>
+          <span class="font-bold text-sky-300">⌨️ Keyboard:</span> <span class="font-mono bg-slate-800 px-1.5 py-0.5 rounded">WASD/Arrows</span> Move • <span class="font-mono bg-slate-800 px-1.5 py-0.5 rounded">J/Z</span> Pass • <span class="font-mono bg-slate-800 px-1.5 py-0.5 rounded">K/X</span> Shoot • <span class="font-mono bg-slate-800 px-1.5 py-0.5 rounded">L/C</span> Sprint • <span class="font-mono bg-slate-800 px-1.5 py-0.5 rounded">U/V</span> Switch • <span class="font-mono bg-slate-800 px-1.5 py-0.5 rounded">Space</span> Tackle/Press
+        </div>
+      </div>
+
+      <!-- Start Match CTA -->
+      <div class="mt-5 flex items-center justify-end gap-3">
+        <button id="btnStartMatch" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display font-black text-base sm:text-lg tracking-wider uppercase bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 shadow-xl shadow-orange-500/30 hover:brightness-110 active:scale-[0.99] transition cursor-pointer">
+          ▶ START MATCH
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="pauseOverlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 text-center">
+      <h2 class="font-display font-black text-2xl text-white mb-1">MATCH PAUSED</h2>
+      <p class="text-xs text-slate-400 mb-5">Take a breather or switch tactics / commentary language</p>
+
+      <div class="flex justify-center gap-2 mb-5">
+        <button id="pauseLangEn" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">English Voice</button>
+        <button id="pauseLangBn" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">বাংলা ধারাভাষ্য</button>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="btnResumeMatch" class="w-full py-3 rounded-2xl font-display font-extrabold text-sm uppercase bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer">
+          ▶ RESUME MATCH
+        </button>
+        <button id="btnRestartMatch" class="w-full py-2.5 rounded-2xl font-display font-bold text-sm uppercase bg-slate-800 hover:bg-slate-700 text-white border border-white/10 transition cursor-pointer">
+          ↻ RESTART MATCH
+        </button>
+        <button id="btnBackToMenu" class="w-full py-2.5 rounded-2xl font-display font-bold text-sm uppercase bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 transition cursor-pointer">
+          ⌂ MAIN MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Time Summary Modal -->
+  <div id="fullTimeOverlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-6">
+      <div class="text-center">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-display font-bold uppercase tracking-widest bg-amber-400/20 text-amber-300 border border-amber-400/30 mb-2">
+          FULL TIME
+        </span>
+        <h2 id="ftHeadline" class="font-display font-black text-2xl sm:text-3xl text-white">MATCH CONCLUDED</h2>
+      </div>
+
+      <div class="my-5 bg-slate-900/90 border border-white/10 rounded-2xl p-4 flex items-center justify-around">
+        <div class="text-center">
+          <div id="ftHomeTeam" class="font-display font-bold text-sm text-amber-300">NXT GAMING XI</div>
+          <div id="ftHomeScore" class="font-display font-black text-4xl text-white mt-1">0</div>
+        </div>
+        <div class="text-slate-500 font-display font-black text-xl">VS</div>
+        <div class="text-center">
+          <div id="ftAwayTeam" class="font-display font-bold text-sm text-sky-300">FERDINAND UTD</div>
+          <div id="ftAwayScore" class="font-display font-black text-4xl text-white mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Goal Scorers & Stats -->
+      <div class="bg-slate-900/65 border border-white/10 rounded-2xl p-3.5 mb-5 max-h-40 overflow-y-auto custom-scroll">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Goal Scorers & Key Events</div>
+        <div id="ftGoalList" class="space-y-1.5 text-xs text-slate-200">
+          <div class="text-slate-400 italic">No goals scored.</div>
+        </div>
+        <div id="ftStatsRow" class="mt-3 pt-2.5 border-t border-white/10 grid grid-cols-3 gap-2 text-center text-[11px] text-slate-300">
+    
