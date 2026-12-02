@@ -1315,4 +1315,95 @@
     }, { passive: true });
   }
 })();
-</script>
+</script><script>
+(function() {
+  var c = document.getElementById("gameCanvas");
+  if (!c) return;
+  var g = c.getContext("2d");
+  var active = false;
+  var ball = { x: 0, y: 0, vx: 0, vy: 0 };
+  var players = [];
+  var joyDx = 0, joyDy = 0;
+
+  function initPitchEntities() {
+    players = [];
+    for (var i = 0; i < 11; i++) {
+      players.push({ team: "h", x: -260 + (i % 4) * 70, y: -150 + (i % 5) * 75, color: "#2563eb" });
+      players.push({ team: "a", x: 260 - (i % 4) * 70, y: -150 + (i % 5) * 75, color: "#ef4444" });
+    }
+    ball.x = 0; ball.y = 0; ball.vx = 0; ball.vy = 0;
+  }
+
+  var jz = document.getElementById("joystickZone");
+  if (jz) {
+    jz.addEventListener("touchmove", function(e) {
+      var t = e.touches[0], r = jz.getBoundingClientRect();
+      joyDx = Math.max(-1, Math.min(1, (t.clientX - (r.left + r.width/2)) / 45));
+      joyDy = Math.max(-1, Math.min(1, (t.clientY - (r.top + r.height/2)) / 45));
+    }, { passive: true });
+    jz.addEventListener("touchend", function() { joyDx = 0; joyDy = 0; }, { passive: true });
+  }
+
+  var passBtn = document.getElementById("btnPass");
+  var shootBtn = document.getElementById("btnShoot");
+  if (passBtn) passBtn.addEventListener("click", function() { ball.vx = 8; ball.vy = (Math.random() - 0.5) * 6; });
+  if (shootBtn) shootBtn.addEventListener("click", function() { ball.vx = 14; ball.vy = (Math.random() - 0.5) * 5; });
+
+  var playBtn = document.getElementById("startMatchBtn");
+  if (playBtn) {
+    playBtn.addEventListener("click", function() {
+      initPitchEntities();
+      active = true;
+    });
+  }
+
+  function step() {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    g.fillStyle = "#0b1320";
+    g.fillRect(0, 0, c.width, c.height);
+
+    if (active) {
+      g.save();
+      g.translate(c.width / 2, c.height / 2);
+      var sc = Math.min(c.width / 820, c.height / 540);
+      g.scale(sc, sc);
+
+      g.fillStyle = "#16a34a";
+      g.fillRect(-380, -240, 760, 480);
+      g.strokeStyle = "#ffffff";
+      g.lineWidth = 3;
+      g.strokeRect(-380, -240, 760, 480);
+      g.beginPath(); g.moveTo(0, -240); g.lineTo(0, 240); g.stroke();
+      g.beginPath(); g.arc(0, 0, 70, 0, Math.PI * 2); g.stroke();
+      g.strokeRect(-405, -65, 25, 130);
+      g.strokeRect(380, -65, 25, 130);
+
+      if (players.length) {
+        players[9].x = Math.max(-360, Math.min(360, players[9].x + joyDx * 4.2));
+        players[9].y = Math.max(-220, Math.min(220, players[9].y + joyDy * 4.2));
+        ball.x = players[9].x + 12;
+        ball.y = players[9].y;
+      }
+      ball.x += ball.vx; ball.y += ball.vy;
+      ball.vx *= 0.96; ball.vy *= 0.96;
+
+      for (var i = 0; i < players.length; i++) {
+        var p = players[i];
+        g.fillStyle = p.color;
+        g.beginPath(); g.arc(p.x, p.y, 11, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#f1c27d";
+        g.beginPath(); g.arc(p.x, p.y - 12, 6, 0, Math.PI * 2); g.fill();
+      }
+
+      g.fillStyle = "#ffffff";
+      g.beginPath(); g.arc(ball.x, ball.y, 7, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#000"; g.stroke();
+      g.restore();
+    }
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
+      </script>
+
