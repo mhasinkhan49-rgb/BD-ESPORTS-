@@ -1,211 +1,415 @@
 ```html
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <base href="./" />
   <title>MLK Football — Phase 6 Final Integration</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-<!-- ... existing code ... -->
-          // Check Left Goal (Away scores) & Right Goal (Home scores)
-          // Goal only counts once the ball clearly crosses the goal line inside the goal frame
-          const inLeftNetArea =
-            this.x < PITCH.left - 3 &&
-            this.x > PITCH.left - PITCH.goalDepth &&
-            this.y > goalTop + 5 &&
-            this.y < goalBot - 5 &&
-            this.z < 36;
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap');
 
-          const inRightNetArea =
-            this.x > PITCH.right + 3 &&
-            this.x < PITCH.right + PITCH.goalDepth &&
-            this.y > goalTop + 5 &&
-            this.y < goalBot - 5 &&
-            this.z < 36;
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-          if (inLeftNetArea || inRightNetArea) {
-<!-- ... existing code ... -->
-        updateGoalkeeper(dt, matchState) {
-          const ball = matchState.ball;
-          const ownGoalX = this.attackingRight ? (PITCH.right - 22) : (PITCH.left + 22);
-          const goalLineX = this.attackingRight ? PITCH.right : PITCH.left;
-          const dirSign = this.attackingRight ? -1 : 1;
-          const halfGoal = PITCH.goalWidth * 0.5;
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #06120c;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      touch-action: none;
+    }
 
-          // If GK holds the ball, distribute after brief hold
-          if (ball.owner === this) {
-            this.diveTimer = 0;
-            this.facing = this.attackingRight ? Math.PI : 0;
-            const mates = matchState.players.filter(p => p.teamSide === this.teamSide && !p.isGK && !p.redCard);
-            mates.sort((a, b) => {
-              const scoreA = (this.attackingRight ? -a.x : a.x);
-              const scoreB = (this.attackingRight ? -b.x : b.x);
-              return scoreB - scoreA;
-            });
-            const target = mates[0] || mates[mates.length - 1];
-            if (target) {
-              const dx = target.x - this.x;
-              const dy = target.y - this.y;
-              const dist = Math.hypot(dx, dy) || 1;
-              const spd = 485;
-              ball.kick((dx / dist) * spd, (dy / dist) * spd, 145, 0, this, { passTarget: target });
-              matchState.audio.playKick(0.65);
-              matchState.audio.commentate(
-                `Quick distribution from ${this.name} to ${target.name}.`,
-                `গোলকিপার ${this.name} দ্রুত পাস দিলেন ${target.name}-কে।`,
-                { minGap: 2800 }
-              );
-            }
-            return;
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      background: #092114;
+    }
+
+    .glass-panel {
+      background: rgba(7, 18, 13, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .action-btn {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .action-btn:active,
+    .action-btn.active {
+      transform: scale(0.92);
+      filter: brightness(1.18);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+      50% { box-shadow: 0 0 26px 6px rgba(16, 185, 129, 0.22); }
+    }
+
+    .start-glow {
+      animation: pulseGlow 2.1s infinite;
+    }
+  </style>
+</head>
+<body>
+  <!-- Main 2D Stadium & Football Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top Match HUD -->
+  <div id="matchHud" class="pointer-events-none fixed top-0 left-0 right-0 z-20 p-2 sm:p-3.5 flex flex-col items-center gap-1.5 hidden">
+    <div class="glass-panel rounded-2xl px-3 sm:px-5 py-1.5 sm:py-2 flex items-center gap-2.5 sm:gap-5 max-w-full">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <span id="hudHomeBadge" class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/60 bg-sky-400"></span>
+        <span id="hudHomeName" class="font-extrabold text-xs sm:text-sm tracking-wide truncate max-w-[74px] sm:max-w-[115px]">ARGENTINA</span>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 bg-slate-950/95 px-3 py-1 rounded-xl border border-white/10">
+        <span id="hudHomeScore" class="font-black text-base sm:text-xl text-emerald-400">0</span>
+        <span class="text-slate-500 font-bold text-xs sm:text-sm">-</span>
+        <span id="hudAwayScore" class="font-black text-base sm:text-xl text-rose-400">0</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <span id="hudAwayName" class="font-extrabold text-xs sm:text-sm tracking-wide truncate max-w-[74px] sm:max-w-[115px]">BRAZIL</span>
+        <span id="hudAwayBadge" class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/60 bg-amber-400"></span>
+      </div>
+
+      <div class="h-5 w-px bg-white/15 hidden sm:block"></div>
+
+      <div class="text-right leading-tight">
+        <div id="hudClock" class="font-mono font-extrabold text-xs sm:text-sm text-amber-300">00:00</div>
+        <div id="hudHalf" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">1ST HALF</div>
+      </div>
+    </div>
+
+    <!-- Stamina & Set-Piece Status Pill -->
+    <div class="flex items-center gap-2 text-[10px] sm:text-xs font-bold">
+      <div class="glass-panel rounded-full px-3 py-0.5 flex items-center gap-2">
+        <span class="text-amber-300">STAMINA</span>
+        <div class="w-20 sm:w-28 h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div id="staminaBarFill" class="h-full bg-gradient-to-r from-emerald-400 to-amber-300 transition-all duration-75" style="width: 100%;"></div>
+        </div>
+      </div>
+      <div id="setPieceBadge" class="glass-panel rounded-full px-3 py-0.5 text-sky-300 hidden">
+        PENALTY SPOT
+      </div>
+    </div>
+
+    <!-- Event Banner (Goal / Great Save / Penalty / Card / Offside / Replay) -->
+    <div id="eventBanner" class="hidden px-4 py-1.5 rounded-full font-black text-xs sm:text-sm tracking-wider uppercase shadow-xl bg-emerald-400 text-slate-950">
+      GOAL!
+    </div>
+
+    <!-- Commentary Ticker -->
+    <div id="commentaryBox" class="glass-panel rounded-full px-3.5 py-1 text-[11px] sm:text-xs text-emerald-200 font-medium max-w-[94vw] truncate">
+      Welcome to MLK Football! Ready for kickoff.
+    </div>
+  </div>
+
+  <!-- Top-Right Match Utility Buttons -->
+  <div id="topControls" class="pointer-events-auto fixed top-2 right-2 sm:top-3.5 sm:right-4 z-30 flex items-center gap-1.5 sm:gap-2 hidden">
+    <button id="btnLang" type="button" class="action-btn glass-panel rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-bold text-slate-100 hover:bg-slate-800/90">
+      LANG: EN
+    </button>
+    <button id="btnAudio" type="button" class="action-btn glass-panel rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-bold text-emerald-300 hover:bg-slate-800/90">
+      SFX: ON
+    </button>
+    <button id="btnPause" type="button" class="action-btn glass-panel rounded-xl px-3 py-2 text-[11px] sm:text-xs font-extrabold text-amber-300 hover:bg-slate-800/90">
+      PAUSE
+    </button>
+  </div>
+
+  <!-- Mobile & Desktop Touch Controls -->
+  <div id="touchControls" class="pointer-events-none fixed inset-x-0 bottom-0 z-20 p-3 sm:p-5 flex items-end justify-between hidden">
+    <!-- Left Virtual Joystick -->
+    <div id="joystickZone" class="pointer-events-auto relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-950/60 border-2 border-white/20 backdrop-blur-sm flex items-center justify-center shadow-2xl">
+      <div class="w-16 h-16 rounded-full border border-dashed border-white/15 pointer-events-none"></div>
+      <div id="joystickKnob" class="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 border-2 border-white shadow-lg flex items-center justify-center pointer-events-none" style="transform: translate(0px, 0px);">
+        <div class="w-3 h-3 rounded-full bg-white/80"></div>
+      </div>
+    </div>
+
+    <!-- Right Action Buttons -->
+    <div class="pointer-events-auto grid grid-cols-2 gap-2.5 sm:gap-3">
+      <button id="btnSprint" type="button" class="action-btn w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-500/85 border-2 border-amber-200 text-slate-950 font-black text-[11px] sm:text-xs shadow-lg flex items-center justify-center">
+        RUN
+      </button>
+      <button id="btnSwitch" type="button" class="action-btn w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-sky-500/85 border-2 border-sky-200 text-white font-black text-[11px] sm:text-xs shadow-lg flex items-center justify-center">
+        SWITCH
+      </button>
+      <button id="btnPass" type="button" class="action-btn w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-500/90 border-2 border-emerald-200 text-slate-950 font-black text-[11px] sm:text-xs shadow-lg flex items-center justify-center">
+        PASS
+      </button>
+      <button id="btnShoot" type="button" class="action-btn w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-rose-500/90 border-2 border-rose-200 text-white font-black text-[11px] sm:text-xs shadow-lg flex items-center justify-center">
+        SHOOT
+      </button>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="pauseModal" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center space-y-4">
+      <h2 class="text-2xl font-black tracking-tight text-white">MATCH PAUSED</h2>
+      <p class="text-xs text-slate-300">Resume your match, start a penalty practice spot-kick, or return to the menu.</p>
+      <div class="flex flex-col gap-2.5 pt-1">
+        <button id="btnResume" type="button" class="action-btn w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
+          RESUME MATCH
+        </button>
+        <button id="btnPenaltyDrill" type="button" class="action-btn w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">
+          PENALTY KICK (প্লান্টিক)
+        </button>
+        <button id="btnRestartMatch" type="button" class="action-btn w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-white/10">
+          RESTART MATCH
+        </button>
+        <button id="btnMainMenuFromPause" type="button" class="action-btn w-full py-3 rounded-xl bg-rose-600/85 hover:bg-rose-500 text-white font-bold text-sm">
+          MAIN MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Time Modal -->
+  <div id="fullTimeModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="glass-panel rounded-3xl p-6 max-w-md w-full text-center space-y-4">
+      <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400">FULL TIME</div>
+      <h2 id="ftOutcomeTitle" class="text-2xl sm:text-3xl font-black text-white">VICTORY!</h2>
+      <div class="bg-slate-950/85 rounded-2xl p-4 border border-white/10 flex items-center justify-around">
+        <div>
+          <div id="ftHomeTeam" class="text-xs font-bold text-slate-400">ARGENTINA</div>
+          <div id="ftHomeScore" class="text-3xl font-black text-emerald-400">0</div>
+        </div>
+        <div class="text-lg font-black text-slate-600">VS</div>
+        <div>
+          <div id="ftAwayTeam" class="text-xs font-bold text-slate-400">BRAZIL</div>
+          <div id="ftAwayScore" class="text-3xl font-black text-rose-400">0</div>
+        </div>
+      </div>
+      <p id="ftSummaryText" class="text-xs text-slate-300">Great tactical battle under the stadium lights.</p>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button id="btnPlayAgain" type="button" class="action-btn flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
+          PLAY AGAIN
+        </button>
+        <button id="btnBackToMenu" type="button" class="action-btn flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-white/10">
+          MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu Overlay -->
+  <div id="menuOverlay" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl p-4 sm:p-6 my-auto space-y-4">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg">
+            MLK
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-none">MLK FOOTBALL</h1>
+            <p class="text-[11px] sm:text-xs text-emerald-300 font-medium mt-1">2D Stadium Soccer • Messi &amp; Neymar • Penalties, Cards &amp; Offside</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="menuBtnLang" type="button" class="action-btn px-3 py-1.5 rounded-xl bg-slate-800/90 border border-white/15 text-xs font-bold text-slate-100">
+            LANG: EN
+          </button>
+          <button id="menuBtnAudio" type="button" class="action-btn px-3 py-1.5 rounded-xl bg-slate-800/90 border border-white/15 text-xs font-bold text-emerald-300">
+            SFX: ON
+          </button>
+        </div>
+      </div>
+
+      <!-- Team & Opponent Selection -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div class="bg-slate-900/80 rounded-2xl p-3.5 border border-white/10 space-y-1.5">
+          <label for="selectHomeTeam" class="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
+            Your Team (Home)
+          </label>
+          <select id="selectHomeTeam" class="w-full rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
+            <option value="argentina">Argentina (L. Messi #10)</option>
+            <option value="brazil">Brazil (Neymar Jr #10)</option>
+            <option value="portugal">Portugal (C. Ronaldo #7)</option>
+            <option value="france">France (K. Mbappe #10)</option>
+            <option value="bangladesh">Bangladesh (J. Bhuyan #10)</option>
+          </select>
+          <div id="homeStarInfo" class="text-[11px] text-slate-300">Star: L. Messi #10 • Close Dribble &amp; Curve Shot</div>
+        </div>
+
+        <div class="bg-slate-900/80 rounded-2xl p-3.5 border border-white/10 space-y-1.5">
+          <label for="selectAwayTeam" class="block text-[11px] font-extrabold uppercase tracking-wider text-rose-400">
+            Opponent Team (Away)
+          </label>
+          <select id="selectAwayTeam" class="w-full rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-rose-400">
+            <option value="brazil">Brazil (Neymar Jr #10)</option>
+            <option value="argentina">Argentina (L. Messi #10)</option>
+            <option value="portugal">Portugal (C. Ronaldo #7)</option>
+            <option value="france">France (K. Mbappe #10)</option>
+            <option value="bangladesh">Bangladesh (J. Bhuyan #10)</option>
+          </select>
+          <div id="awayStarInfo" class="text-[11px] text-slate-300">Star: Neymar Jr #10 • Flair Stepover &amp; Quick Turn</div>
+        </div>
+      </div>
+
+      <!-- Mode, Formation & Match Length -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-white/10 space-y-1.5">
+          <label for="selectGameMode" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+            Match Mode
+          </label>
+          <select id="selectGameMode" class="w-full rounded-xl bg-slate-950 border border-white/15 px-2.5 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
+            <option value="match">Full Match (90m)</option>
+            <option value="penalty">Penalty Kicks (প্লান্টিক)</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-white/10 space-y-1.5">
+          <label for="selectFormation" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+            Formation
+          </label>
+          <select id="selectFormation" class="w-full rounded-xl bg-slate-950 border border-white/15 px-2.5 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
+            <option value="4-3-3">4-3-3 Attack</option>
+            <option value="4-4-2">4-4-2 Balanced</option>
+            <option value="3-5-2">3-5-2 Midfield</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-white/10 space-y-1.5">
+          <label for="selectDifficulty" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+            AI &amp; Discipline
+          </label>
+          <select id="selectDifficulty" class="w-full rounded-xl bg-slate-950 border border-white/15 px-2.5 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
+            <option value="pro">Pro (Balanced)</option>
+            <option value="semi">Semi-Pro</option>
+            <option value="legend">Legend (Tough Press &amp; GK)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Controls Hint -->
+      <div class="bg-slate-900/65 rounded-2xl px-3.5 py-2.5 border border-white/10 text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
+        <span><strong class="text-white">Touch:</strong> Joystick + RUN / SWITCH / PASS / SHOOT</span>
+        <span><strong class="text-white">Keyboard:</strong> WASD/Arrows • J: Pass • K: Shoot • Shift: Run • Q: Switch • P: Pause</span>
+      </div>
+
+      <!-- Start Match CTA -->
+      <button id="btnStartMatch" type="button" class="start-glow action-btn w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-base sm:text-lg tracking-wide shadow-xl cursor-pointer">
+        START MATCH
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe storage wrapper for mobile/sandboxed/GitHub Pages contexts
+      const safeStorage = {
+        get(key, fallback = null) {
+          try {
+            return window.localStorage.getItem(key) ?? fallback;
+          } catch (_) {
+            return fallback;
           }
-
-          // Real-time shot / ball trajectory prediction toward the goal line
-          let targetY = PITCH.centerY + Math.max(-halfGoal + 16, Math.min(halfGoal - 16, (ball.y - PITCH.centerY) * 0.52));
-          let targetX = ownGoalX;
-
-          const ballMovingTowardGoal =
-            (this.attackingRight && ball.vx > 35 && ball.x < goalLineX + 12) ||
-            (!this.attackingRight && ball.vx < -35 && ball.x > goalLineX - 12);
-
-          let predictedCrossingY = ball.y;
-          let timeToGoalLine = 99;
-
-          if (ballMovingTowardGoal && Math.abs(ball.vx) > 15) {
-            timeToGoalLine = (goalLineX - ball.x) / ball.vx;
-            if (timeToGoalLine > 0 && timeToGoalLine < 1.35) {
-              predictedCrossingY = ball.y + ball.vy * timeToGoalLine;
-              if (Math.abs(predictedCrossingY - PITCH.centerY) <= halfGoal + 24) {
-                targetY = Math.max(PITCH.centerY - halfGoal + 14, Math.min(PITCH.centerY + halfGoal - 14, predictedCrossingY));
-                // Step slightly forward to cut down shooting angle when shot is on target
-                targetX = ownGoalX + (this.attackingRight ? -10 : 10);
-              }
-            }
-          }
-
-          const dyToTarget = targetY - this.y;
-          const distToBall = Math.hypot(ball.x - this.x, ball.y - (this.y + 2));
-          const ballSpeed = Math.hypot(ball.vx, ball.vy);
-
-          // Trigger dive when a shot is heading toward the goal mouth and within reaction range
-          if (
-            ballMovingTowardGoal &&
-            timeToGoalLine > 0.03 &&
-            timeToGoalLine < 0.72 &&
-            Math.abs(predictedCrossingY - PITCH.centerY) <= halfGoal + 16 &&
-            Math.abs(dyToTarget) > 12 &&
-            distToBall < 235 &&
-            this.diveTimer <= 0
-          ) {
-            this.diveTimer = 0.56;
-            this.diveDirY = Math.sign(dyToTarget);
-          }
-
-          // Generous goalkeeper save / glove reach check so saves feel responsive & reliable
-          const saveReachRadius = this.diveTimer > 0 ? 42 : 34;
-          const withinGoalMouthY = Math.abs(ball.y - PITCH.centerY) <= halfGoal + 22;
-          const nearGoalZone = this.attackingRight
-            ? (ball.x >= PITCH.right - 95 && ball.x <= PITCH.right + 12)
-            : (ball.x >= PITCH.left - 12 && ball.x <= PITCH.left + 95);
-
-          if (!ball.owner && ball.z < 42 && (distToBall <= saveReachRadius || (nearGoalZone && withinGoalMouthY && Math.abs(ball.y - this.y) <= saveReachRadius + 8))) {
-            // Snap keeper slightly toward ball for clean glove/body contact
-            this.y += (ball.y - this.y) * 0.45;
-            this.diveTimer = Math.max(this.diveTimer, 0.34);
-            this.diveDirY = ball.y >= this.y ? 1 : -1;
-
-            matchState.audio.playSave();
-            matchState.audio.showBanner(
-              `GREAT SAVE BY ${this.name.toUpperCase()}!`,
-              'bg-sky-400 text-slate-950',
-              1900
-            );
-            matchState.audio.commentate(
-              `Great save by the keeper! ${this.name} denies the shot!`,
-              `গোলকিপার দারুণ সেভ করল! ${this.name} গোল বাঁচিয়ে দিলেন!`,
-              { force: true, minGap: 1600 }
-            );
-
-            // Soft/medium shots are cleanly caught & held; powerful shots are punched/deflected wide
-            const catchThreshold = matchState.difficulty === 'legend' ? 540 : 480;
-            if (ballSpeed < catchThreshold && Math.random() < 0.75) {
-              ball.owner = this;
-              ball.vx = 0;
-              ball.vy = 0;
-              ball.vz = 0;
-              ball.spin = 0;
-              ball.isShot = false;
-              ball.passTarget = null;
-            } else {
-              // Deflect / punch away from goal mouth into safe/rebound zone
-              const deflectSpeed = Math.max(250, Math.min(410, ballSpeed * 0.52));
-              const outAngleY = (ball.y < PITCH.centerY ? -0.45 : 0.45) + (Math.random() - 0.5) * 0.35;
-              ball.vx = dirSign * deflectSpeed * 0.85;
-              ball.vy = Math.sin(outAngleY) * deflectSpeed + (ball.vy * 0.25);
-              ball.vz = 95 + Math.random() * 55;
-              ball.spin = 0;
-              ball.isShot = false;
-              ball.passTarget = null;
-              // Nudge ball slightly clear of goal line so it cannot trickle over accidentally
-              if (this.attackingRight && ball.x > PITCH.right - 14) ball.x = PITCH.right - 18;
-              if (!this.attackingRight && ball.x < PITCH.left + 14) ball.x = PITCH.left + 18;
-            }
-            return;
-          }
-
-          if (this.diveTimer > 0) {
-            this.vy = this.diveDirY * 295;
-            this.vx = dirSign * 35;
-          } else {
-            this.moveToward(targetX, targetY, 245, dt);
-          }
-          this.facing = this.attackingRight ? 0 : Math.PI;
-        }
-<!-- ... existing code ... -->
-          // Dive rotation & outstretched glove/hands for GK
-          if (this.diveTimer > 0) {
-            ctx.rotate(this.diveDirY * 0.68);
-          }
-
-          ctx.translate(0, jumpOffset);
-
-          if (this.isGK) {
-            const reachExt = this.diveTimer > 0 ? 15 : 8;
-            const gloveColor = this.teamData.secondary || '#facc15';
-            ctx.strokeStyle = this.skinTone;
-            ctx.lineWidth = 4.5;
-            ctx.beginPath();
-            ctx.moveTo(-8, -19);
-            ctx.lineTo(-14 - reachExt * 0.6, -24 - reachExt);
-            ctx.moveTo(8, -19);
-            ctx.lineTo(14 + reachExt * 0.6, -24 - reachExt);
-            ctx.stroke();
-
-            // Goalkeeper gloves
-            ctx.fillStyle = gloveColor;
-            ctx.beginPath();
-            ctx.arc(-14 - reachExt * 0.6, -24 - reachExt, 4.5, 0, Math.PI * 2);
-            ctx.arc(14 + reachExt * 0.6, -24 - reachExt, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-<!-- ... existing code ... -->
-      // Bootstrap application on load (safe for GitHub Pages and local/embedded previews)
-      const bootGame = () => {
-        try {
-          if (!window.__mlkFootballInstance) {
-            window.__mlkFootballInstance = new MLKFootballGame();
-          }
-        } catch (err) {
-          console.error('MLK Football initialization error:', err);
+        },
+        set(key, value) {
+          try {
+            window.localStorage.setItem(key, String(value));
+          } catch (_) {}
         }
       };
 
-      if (document.readyState === 'loading') {
-        window.addEventListener('DOMContentLoaded', bootGame, { once: true });
-      } else {
-        bootGame();
-      }
-    })();
-  </script>
-</body>
-</html>
-```
+      // Team & star player definitions
+      const TEAMS = {
+        argentina: {
+          id: 'argentina',
+          name: 'ARGENTINA',
+          primary: '#38bdf8',
+          secondary: '#f8fafc',
+          shorts: '#0f172a',
+          starName: 'L. Messi',
+          starNumber: 10,
+          starTrait: 'Close Dribble & Curve Shot',
+          starHair: '#2b1d14',
+          starSkin: '#e8be9e',
+          squad: [
+            'E. Martinez', 'N. Molina', 'C. Romero', 'L. Martinez', 'N. Tagliafico',
+            'R. De Paul', 'E. Fernandez', 'A. Mac Allister', 'L. Messi', 'J. Alvarez', 'A. Di Maria'
+          ]
+        },
+        brazil: {
+          id: 'brazil',
+          name: 'BRAZIL',
+          primary: '#facc15',
+          secondary: '#16a34a',
+          shorts: '#1d4ed8',
+          starName: 'Neymar Jr',
+          starNumber: 10,
+          starTrait: 'Flair Stepover & Quick Turn',
+          starHair: '#1a1412',
+          starSkin: '#c98a63',
+          squad: [
+            'Alisson', 'Danilo', 'Marquinhos', 'Gabriel', 'Alex Telles',
+            'Bruno G.', 'Casemiro', 'Lucas Paqueta', 'Neymar Jr', 'Vinicius Jr', 'Rodrygo'
+          ]
+        },
+        portugal: {
+          id: 'portugal',
+          name: 'PORTUGAL',
+          primary: '#dc2626',
+          secondary: '#15803d',
+          shorts: '#111827',
+          starName: 'C. Ronaldo',
+          starNumber: 7,
+          starTrait: 'Power Strike & Sprint',
+          starHair: '#1f1712',
+          starSkin: '#dfa984',
+          squad: [
+            'Diogo Costa', 'Dalot', 'Ruben Dias', 'Antonio Silva', 'Nuno Mendes',
+            'Vitinha', 'Palhinha', 'Bruno F.', 'C. Ronaldo', 'Rafael Leao', 'Bernardo'
+          ]
+        },
+        france: {
+          id: 'france',
+          name: 'FRANCE',
+          primary: '#2563eb',
+          secondary: '#ffffff',
+          shorts: '#ffffff',
+          starName: 'K. Mbappe',
+          starNumber: 10,
+          starTrait: 'Blistering Pace & Finish',
+          starHair: '#161312',
+          starSkin: '#8d583a',
+          squad: [
+            'Maignan', 'Kounde', 'Saliba', 'Upamecano', 'Theo H.',
+            'Tchouameni', 'Camavinga', 'Griezmann', 'K. Mbappe', 'Dembele', 'Giroud'
+          ]
+        },
+        bangladesh: {
+          id: 'bangladesh',
+          name: 'BANGLADESH',
+          primary: '#059669',
+          secondary: '#ef4444',
+          shorts: '#064e3b',
+          starName: 'J. Bhuyan',
+          starNumber: 10,
+          starTrait: 'Playmaker & Pinpoint Pass',
+          starHair: '#181412',
+          starSkin: '#b97d56',
+          squad: [
+            'Mitul Marma', 'Tariq Ka
