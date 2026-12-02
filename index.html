@@ -627,106 +627,572 @@
         goalW: 32,
         goalH: 196
       };
-      PITCH.midX = PITCH.x + PITCH.w / 2;
-      PITCH.midY = PITCH.y + PITCH.h / 2;
+<script>
+(function() {
+  var c = document.getElementById("gameCanvas");
+  if (!c) return;
+  var g = c.getContext("2d");
 
-      const TEAMS = [
-        { id: "mlk", name: "MLK United", short: "MLK", primary: "#2563eb", secondary: "#facc15", gk: "#22c55e" },
-        { id: "bgd", name: "Bengal Tigers", short: "BGD", primary: "#15803d", secondary: "#ef4444", gk: "#f59e0b" },
-        { id: "mad", name: "Madrid Royals", short: "MAD", primary: "#f8fafc", secondary: "#7c3aed", gk: "#0ea5e9" },
-        { id: "arg", name: "Albiceleste", short: "ALB", primary: "#38bdf8", secondary: "#0f172a", gk: "#ec4899" }
-      ];
+  var audioCtx = null;
+  var soundOn = true;
+  var lang = "bn";
+  var active = false;
+  var paused = false;
+  var homeScore = 0, awayScore = 0;
+  var matchSec = 0, maxSec = 120;
+  var bannerTimer = 0, celebTimer = 0;
+  var lastAnnouncedOwner = -1;
+  var lastAnnounceTime = 0;
 
-      const FORMATIONS = {
-        "4-3-3": [
-          [0.05, 0.50], [0.22, 0.16], [0.22, 0.39], [0.22, 0.61], [0.22, 0.84],
-          [0.44, 0.25], [0.42, 0.50], [0.44, 0.75], [0.68, 0.20], [0.74, 0.50], [0.68, 0.80]
-        ],
-        "4-4-2": [
-          [0.05, 0.50], [0.22, 0.16], [0.22, 0.39], [0.22, 0.61], [0.22, 0.84],
-          [0.45, 0.18], [0.45, 0.40], [0.45, 0.60], [0.45, 0.82], [0.69, 0.36], [0.69, 0.64]
-        ],
-        "4-2-3-1": [
-          [0.05, 0.50], [0.22, 0.16], [0.22, 0.39], [0.22, 0.61], [0.22, 0.84],
-          [0.37, 0.34], [0.37, 0.66], [0.56, 0.20], [0.58, 0.50], [0.56, 0.80], [0.75, 0.50]
-        ]
-      };
+  function unlockAudio() {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    } catch (_) {}
+  }
 
-      const HOME_NAMES = [
-        "Alisson", "Saliba", "Ruben", "Hakimi", "Bellingham",
-        "Pedri", "Saka", "Neymar", "Tamim", "Messi", "Rafiq"
-      ];
+  function playWhistle() {
+    if (!soundOn) return;
+    unlockAudio();
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(2850, now);
+      osc.frequency.linearRampToValueAtTime(2600, now + 0.14);
+      osc.frequency.linearRampToValueAtTime(2900, now + 0.28);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    } catch (_) {}
+  }
 
-      const AWAY_NAMES = [
-        "Courtois", "Araujo", "Ramos", "Davies", "Rodri",
-        "Modric", "Valverde", "Vinicius", "Haaland", "Mbappe", "Karim"
-      ];
+  function playKick(power) {
+    if (!soundOn) return;
+    unlockAudio();
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(155 * (power || 1), now);
+      osc.frequency.exponentialRampToValueAtTime(45, now + 0.11);
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    } catch (_) {}
+  }
 
-      // Procedural Web Audio SFX & Optional Speech Commentary
-      class SoundFX {
-        constructor() {
-          this.ctx = null;
-          this.enabled = true;
-        }
-        ensure() {
-          if (!this.enabled) return null;
-          if (!this.ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) {
-              this.ctx = new AC();
-            }
+  function playCheer() {
+    if (!soundOn) return;
+    unlockAudio();
+    if (!audioCtx) return;
+    try {
+      var freqs = [523.25, 659.25, 783.99, 1046.5];
+      freqs.forEach(function(f, i) {
+        var t0 = audioCtx.currentTime + i * 0.07;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(f, t0);
+        gain.gain.setValueAtTime(0.07, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.36);
+      });
+    } catch (_) {}
+  }
+
+  function speakCommentary(text, force) {
+    if (!soundOn || !("speechSynthesis" in window)) return;
+    var now = Date.now();
+    if (!force && now - lastAnnounceTime < 2600) return;
+    lastAnnounceTime = now;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = /[অ-হ]/.test(text) ? "bn-BD" : "en-US";
+      u.rate = 1.06;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function showMsg(txt, sec) {
+    var el = document.getElementById("eventBanner");
+    if (!el) return;
+    el.textContent = txt;
+    el.classList.add("show");
+    bannerTimer = sec || 2.2;
+  }
+
+  var names = ["Alisson", "Saliba", "Ruben", "Hakimi", "Bellingham", "Pedri", "Saka", "Neymar", "Tamim", "Messi", "Rafiq"];
+  var hairColors = ["#1e293b", "#451a03", "#78350f", "#0f172a", "#334155"];
+
+  var P = { x: -460, y: -270, w: 920, h: 540, goalW: 32, goalH: 126 };
+  var ball = { x: 0, y: 0, vx: 0, vy: 0, owner: -1, lastTeam: null, lastPlayer: -1 };
+  var players = [];
+  var ref = { x: 60, y: -90, whistleAnim: 0 };
+  var joyDx = 0, joyDy = 0, keys = {};
+  var cam = { x: 0, y: 0 };
+
+  function buildTeam() {
+    players = [];
+    var slots = [
+      [-415, 0],
+      [-280, -175], [-280, -65], [-280, 65], [-280, 175],
+      [-115, -135], [-125, 0], [-115, 135],
+      [95, -155], [145, 0], [95, 155]
+    ];
+    for (var i = 0; i < 11; i++) {
+      var s = slots[i];
+      players.push({
+        id: i, team: "home", isGK: i === 0, num: i + 1,
+        name: (i === 0 ? "GK " : "") + names[i],
+        x: s[0], y: s[1], hx: s[0], hy: s[1],
+        vx: 0, vy: 0, stride: i, hair: hairColors[i % hairColors.length],
+        gkHoldTimer: 0, diveY: 0
+      });
+      players.push({
+        id: 11 + i, team: "away", isGK: i === 0, num: i + 1,
+        name: (i === 0 ? "GK " : "AI ") + (i + 1),
+        x: -s[0], y: s[1], hx: -s[0], hy: s[1],
+        vx: 0, vy: 0, stride: i + 2, hair: hairColors[(i + 1) % hairColors.length],
+        gkHoldTimer: 0, diveY: 0
+      });
+    }
+    ball.x = 0; ball.y = 0; ball.vx = 0; ball.vy = 0;
+    ball.owner = 19; // Messi starts with ball
+    ball.lastTeam = "home";
+    ball.lastPlayer = 19;
+    lastAnnouncedOwner = -1;
+  }
+
+  function resetAfterGoal(kickoffTeam) {
+    buildTeam();
+    ball.owner = kickoffTeam === "home" ? 19 : 21;
+  }
+
+  function passBall(fromIdx, isShot) {
+    var p = players[fromIdx];
+    if (!p || ball.owner !== fromIdx) return;
+    if (isShot) {
+      var targetX = p.team === "home" ? P.x + P.w : P.x;
+      var targetY = (Math.random() - 0.5) * (P.goalH * 0.72);
+      var dx = targetX - ball.x, dy = targetY - ball.y;
+      var d = Math.hypot(dx, dy) || 1;
+      ball.vx = (dx / d) * 14.5;
+      ball.vy = (dy / d) * 14.5;
+      ball.owner = -1;
+      ball.lastTeam = p.team;
+      ball.lastPlayer = fromIdx;
+      p.gkHoldTimer = 0;
+      playKick(1.45);
+      showMsg(lang === "bn" ? "⚡ শট! " + p.name : "⚡ SHOT by " + p.name, 1.4);
+      return;
+    }
+
+    // Find best teammate
+    var best = null, bestScore = -9999;
+    var dir = p.team === "home" ? 1 : -1;
+    for (var i = 0; i < players.length; i++) {
+      var m = players[i];
+      if (m.team !== p.team || m.id === fromIdx || m.isGK) continue;
+      var s = (m.x - p.x) * dir * 0.7 - Math.hypot(m.x - p.x, m.y - p.y) * 0.12;
+      if (s > bestScore) { bestScore = s; best = m; }
+    }
+    var tx = best ? best.x : p.x + dir * 160;
+    var ty = best ? best.y : p.y;
+    var pdx = tx - ball.x, pdy = ty - ball.y;
+    var pd = Math.hypot(pdx, pdy) || 1;
+    ball.vx = (pdx / pd) * 10.5;
+    ball.vy = (pdy / pd) * 10.5;
+    ball.owner = -1;
+    ball.lastTeam = p.team;
+    ball.lastPlayer = fromIdx;
+    p.gkHoldTimer = 0;
+    playKick(1.0);
+    if (p.team === "home" && best) {
+      // Move controlled player closer to best teammate
+      players[19].x = best.x;
+      players[19].y = best.y;
+    }
+  }
+
+  // Controls binding
+  var playBtn = document.getElementById("startMatchBtn");
+  if (playBtn) {
+    playBtn.addEventListener("click", function() {
+      unlockAudio();
+      var durSel = document.getElementById("durationSelect");
+      if (durSel) maxSec = parseInt(durSel.value, 10) || 120;
+      homeScore = 0; awayScore = 0; matchSec = 0; celebTimer = 0; paused = false;
+      var hs = document.getElementById("hudHomeScore");
+      var as = document.getElementById("hudAwayScore");
+      if (hs) hs.textContent = "0";
+      if (as) as.textContent = "0";
+      buildTeam();
+      active = true;
+      playWhistle();
+      showMsg(lang === "bn" ? "কিক অফ! রেফারির বাঁশি!" : "KICK OFF! WHISTLE!", 2.2);
+      speakCommentary(lang === "bn" ? "কিক অফ! খেলা শুরু হলো!" : "Kick off! The match is underway!", true);
+    });
+  }
+
+  var langBtn = document.getElementById("langToggle");
+  if (langBtn) {
+    langBtn.addEventListener("click", function() {
+      lang = lang === "bn" ? "en" : "bn";
+      langBtn.textContent = lang === "bn" ? "বাংলা / EN" : "EN / বাংলা";
+    });
+  }
+
+  var sndBtn = document.getElementById("soundToggle");
+  if (sndBtn) {
+    sndBtn.addEventListener("click", function() {
+      soundOn = !soundOn;
+      sndBtn.textContent = soundOn ? "🔊 সাউন্ড ON" : "🔇 সাউন্ড OFF";
+      if (soundOn) unlockAudio();
+    });
+  }
+
+  var jz = document.getElementById("joystickZone");
+  var jk = document.getElementById("joystickKnob");
+  if (jz) {
+    jz.addEventListener("pointermove", function(e) {
+      if (!e.buttons && e.pointerType === "mouse") return;
+      var r = jz.getBoundingClientRect();
+      var maxR = r.width * 0.4;
+      var dx = e.clientX - (r.left + r.width / 2);
+      var dy = e.clientY - (r.top + r.height / 2);
+      var len = Math.hypot(dx, dy);
+      if (len > maxR) { dx = (dx / len) * maxR; dy = (dy / len) * maxR; }
+      joyDx = dx / maxR;
+      joyDy = dy / maxR;
+      if (jk) jk.style.transform = "translate(" + dx + "px," + dy + "px)";
+    });
+    jz.addEventListener("pointerup", function() {
+      joyDx = 0; joyDy = 0;
+      if (jk) jk.style.transform = "translate(0px,0px)";
+    });
+    jz.addEventListener("pointercancel", function() {
+      joyDx = 0; joyDy = 0;
+      if (jk) jk.style.transform = "translate(0px,0px)";
+    });
+  }
+
+  var bPass = document.getElementById("btnPass");
+  var bThru = document.getElementById("btnThrough");
+  var bShoot = document.getElementById("btnShoot");
+  if (bPass) bPass.addEventListener("click", function() { passBall(ball.owner >= 0 ? ball.owner : 19, false); });
+  if (bThru) bThru.addEventListener("click", function() { passBall(ball.owner >= 0 ? ball.owner : 19, false); });
+  if (bShoot) bShoot.addEventListener("click", function() { passBall(ball.owner >= 0 ? ball.owner : 19, true); });
+
+  var bPause = document.getElementById("btnPause");
+  var bResume = document.getElementById("modalResumeBtn");
+  var bRestart = document.getElementById("modalRestartBtn");
+  var mBox = document.getElementById("modalBox");
+  if (bPause) bPause.addEventListener("click", function() {
+    paused = true;
+    if (mBox) mBox.classList.add("active");
+  });
+  if (bResume) bResume.addEventListener("click", function() {
+    paused = false;
+    if (mBox) mBox.classList.remove("active");
+  });
+  if (bRestart) bRestart.addEventListener("click", function() {
+    if (mBox) mBox.classList.remove("active");
+    if (playBtn) playBtn.click();
+  });
+
+  window.addEventListener("keydown", function(e) {
+    keys[e.code] = true;
+    if (e.code === "KeyJ" || e.code === "Space") passBall(ball.owner >= 0 ? ball.owner : 19, false);
+    if (e.code === "KeyK") passBall(ball.owner >= 0 ? ball.owner : 19, true);
+  });
+  window.addEventListener("keyup", function(e) { keys[e.code] = false; });
+
+  function updateGame(dt) {
+    if (!active || paused) return;
+
+    if (bannerTimer > 0) {
+      bannerTimer -= dt;
+      if (bannerTimer <= 0) {
+        var eb = document.getElementById("eventBanner");
+        if (eb) eb.classList.remove("show");
+      }
+    }
+
+    if (celebTimer > 0) {
+      celebTimer -= dt;
+      if (celebTimer <= 0) {
+        resetAfterGoal(ball.lastTeam === "home" ? "away" : "home");
+        playWhistle();
+      }
+      return;
+    }
+
+    matchSec += dt;
+    var rem = Math.max(0, Math.ceil(maxSec - matchSec));
+    var clk = document.getElementById("hudClock");
+    if (clk) clk.textContent = String(Math.floor(rem / 60)).padStart(2, "0") + ":" + String(rem % 60).padStart(2, "0");
+
+    // Move players
+    var ctrl = players[19];
+    for (var i = 0; i < players.length; i++) {
+      var p = players[i];
+      var vx = 0, vy = 0, spd = p.isGK ? 2.6 : 3.2;
+
+      if (p.isGK) {
+        var gx = p.team === "home" ? P.x + 28 : P.x + P.w - 28;
+        var ty = Math.max(-P.goalH * 0.45, Math.min(P.goalH * 0.45, ball.y));
+        vx = (gx - p.x) * 0.08;
+        vy = (ty - p.y) * 0.14;
+        if (ball.owner === p.id) {
+          p.gkHoldTimer += dt;
+          if (p.gkHoldTimer > 1.15) {
+            passBall(p.id, false);
+            showMsg(lang === "bn" ? "🧤 গোলকিপার পাস দিল!" : "🧤 GK DISTRIBUTED!", 1.3);
           }
-          if (this.ctx && this.ctx.state === "suspended") {
-            this.ctx.resume().catch(function () {});
+        }
+      } else if (p.id === 19 && ball.owner === 19) {
+        var ix = joyDx, iy = joyDy;
+        if (keys["ArrowLeft"] || keys["KeyA"]) ix -= 1;
+        if (keys["ArrowRight"] || keys["KeyD"]) ix += 1;
+        if (keys["ArrowUp"] || keys["KeyW"]) iy -= 1;
+        if (keys["ArrowDown"] || keys["KeyS"]) iy += 1;
+        var m = Math.hypot(ix, iy);
+        if (m > 0.08) { vx = (ix / Math.max(1, m)) * spd; vy = (iy / Math.max(1, m)) * spd; }
+      } else {
+        var tx = p.hx + ball.x * 0.28;
+        var ty2 = p.hy + ball.y * 0.25;
+        if (p.team === "away" && ball.owner === p.id) {
+          tx = P.x + 60;
+          ty2 = Math.sin(matchSec * 2 + p.id) * 90;
+        } else if (p.team === "away" && ball.owner === -1 && Math.hypot(ball.x - p.x, ball.y - p.y) < 160) {
+          tx = ball.x; ty2 = ball.y;
+        }
+        var dx = tx - p.x, dy = ty2 - p.y, dist = Math.hypot(dx, dy);
+        if (dist > 10) { vx = (dx / dist) * (spd * 0.78); vy = (dy / dist) * (spd * 0.78); }
+      }
+
+      p.x = Math.max(P.x + 10, Math.min(P.x + P.w - 10, p.x + vx));
+      p.y = Math.max(P.y + 10, Math.min(P.y + P.h - 10, p.y + vy));
+      if (Math.hypot(vx, vy) > 0.25) p.stride += dt * 11;
+    }
+
+    // Ball movement & possession
+    if (ball.owner >= 0) {
+      var owner = players[ball.owner];
+      if (owner) {
+        ball.x = owner.x + (owner.team === "home" ? 13 : -13);
+        ball.y = owner.y + 4;
+        ball.lastTeam = owner.team;
+        ball.lastPlayer = owner.id;
+        if (lastAnnouncedOwner !== owner.id && !owner.isGK) {
+          lastAnnouncedOwner = owner.id;
+          speakCommentary(lang === "bn" ? owner.name + " বল নিয়ে এগোচ্ছেন!" : owner.name + " on the ball!", false);
+        }
+        if (owner.team === "away" && !owner.isGK && Math.random() < dt * 0.9) {
+          if (Math.abs(owner.x - P.x) < 250) passBall(owner.id, true);
+          else passBall(owner.id, false);
+        }
+      }
+    } else {
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+      ball.vx *= 0.975;
+      ball.vy *= 0.975;
+
+      for (var j = 0; j < players.length; j++) {
+        var pl = players[j];
+        var rad = pl.isGK ? 24 : 18;
+        if (Math.hypot(pl.x - ball.x, pl.y - ball.y) < rad) {
+          if (pl.isGK && Math.hypot(ball.vx, ball.vy) > 6 && ball.lastTeam !== pl.team) {
+            playKick(0.8);
+            showMsg(lang === "bn" ? "🧤 গোলকিপার সেভ করল!" : "🧤 GK SAVED IT!", 1.5);
+            speakCommentary(lang === "bn" ? "দারুণ সেভ গোলকিপারের!" : "Great save by the keeper!", true);
           }
-          return this.ctx;
+          ball.owner = pl.id;
+          ball.vx = 0; ball.vy = 0;
+          pl.gkHoldTimer = 0;
+          if (pl.team === "home" && !pl.isGK && ctrl) {
+            ctrl.x = pl.x; ctrl.y = pl.y;
+          }
+          break;
         }
-        kick(power) {
-          const c = this.ensure();
-          if (!c) return;
-          const p = Math.min(1.6, Math.max(0.6, power || 1));
-          const osc = c.createOscillator();
-          const gain = c.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(145 * p, c.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(42, c.currentTime + 0.12);
-          gain.gain.setValueAtTime(0.22, c.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.13);
-          osc.connect(gain).connect(c.destination);
-          osc.start();
-          osc.stop(c.currentTime + 0.13);
-        }
-        whistle() {
-          const c = this.ensure();
-          if (!c) return;
-          const osc = c.createOscillator();
-          const gain = c.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(2780, c.currentTime);
-          osc.frequency.linearRampToValueAtTime(2520, c.currentTime + 0.25);
-          gain.gain.setValueAtTime(0.12, c.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.27);
-          osc.connect(gain).connect(c.destination);
-          osc.start();
-          osc.stop(c.currentTime + 0.27);
-        }
-        goalCheer() {
-          const c = this.ensure();
-          if (!c) return;
-          const notes = [523.25, 659.25, 783.99, 1046.5];
-          notes.forEach(function (freq, idx) {
-            const osc = c.createOscillator();
-            const gain = c.createGain();
-            osc.type = "sawtooth";
-            const t0 = c.currentTime + idx * 0.08;
-            osc.frequency.setValueAtTime(freq, t0);
-            gain.gain.setValueAtTime(0.06, t0);
-            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
-            osc.connect(gain).connect(c.destination);
-            osc.start(t0);
-            osc.stop(t0 + 0.35);
-          });
-        }
-        speak(text) {
-          if (!this.enabled || !("speechSynthesis" in window)) return;
-          try {
+      }
+    }
+
+    // Goal check
+    var inGoal = Math.abs(ball.y) <= P.goalH / 2;
+    if (ball.x > P.x + P.w && inGoal) {
+      homeScore++;
+      var hEl = document.getElementById("hudHomeScore");
+      if (hEl) hEl.textContent = String(homeScore);
+      celebTimer = 2.4;
+      playWhistle(); playCheer();
+      var scorer = players[ball.lastPlayer] ? players[ball.lastPlayer].name : "Messi";
+      showMsg("⚽ " + scorer + "! GOOOAL!", 2.4);
+      speakCommentary(lang === "bn" ? "গোল! " + scorer + "! গোল!" : scorer + "! " + scorer + "! Goooal!", true);
+    } else if (ball.x < P.x && inGoal) {
+      awayScore++;
+      var aEl = document.getElementById("hudAwayScore");
+      if (aEl) aEl.textContent = String(awayScore);
+      celebTimer = 2.4;
+      playWhistle(); playCheer();
+      showMsg("⚽ AWAY GOAL!", 2.4);
+      speakCommentary(lang === "bn" ? "প্রতিপক্ষ গোল করলো!" : "Goal for the away side!", true);
+    }
+
+    if (ball.x < P.x - 8 || ball.x > P.x + P.w + 8) { ball.vx *= -0.6; ball.x = Math.max(P.x, Math.min(P.x + P.w, ball.x)); }
+    if (ball.y < P.y + 8 || ball.y > P.y + P.h - 8) { ball.vy *= -0.6; ball.y = Math.max(P.y + 8, Math.min(P.y + P.h - 8, ball.y)); }
+
+    ref.x += ((ball.x - 75) - ref.x) * 0.06;
+    ref.y += ((ball.y - 65) - ref.y) * 0.06;
+
+    cam.x += (ball.x * 0.65 - cam.x) * 0.08;
+    cam.y += (ball.y * 0.65 - cam.y) * 0.08;
+  }
+
+  function drawRealisticHuman(p) {
+    var col = p.team === "home" ? (p.isGK ? "#22c55e" : "#2563eb") : (p.isGK ? "#f59e0b" : "#dc2626");
+    var legSwing = Math.sin(p.stride) * 6;
+    g.save();
+    g.translate(p.x, p.y);
+
+    if (p.id === 19) {
+      g.strokeStyle = "#facc15";
+      g.lineWidth = 2.5;
+      g.beginPath(); g.ellipse(0, 11, 16, 8, 0, 0, Math.PI * 2); g.stroke();
+    }
+
+    // Shadow
+    g.fillStyle = "rgba(0,0,0,0.32)";
+    g.beginPath(); g.ellipse(0, 13, 12, 5.5, 0, 0, Math.PI * 2); g.fill();
+
+    // Legs & shorts
+    g.strokeStyle = "#f1c27d";
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(-4, 3); g.lineTo(-4 + legSwing, 13);
+    g.moveTo(4, 3); g.lineTo(4 - legSwing, 13);
+    g.stroke();
+
+    // Jersey torso
+    g.fillStyle = col;
+    g.beginPath(); g.roundRect(-9, -9, 18, 14, 4); g.fill();
+    g.strokeStyle = "#ffffff"; g.lineWidth = 1.2; g.stroke();
+
+    // Arms
+    g.strokeStyle = "#f1c27d"; g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(-9, -6); g.lineTo(-13, 2 - legSwing * 0.5);
+    g.moveTo(9, -6); g.lineTo(13, 2 + legSwing * 0.5);
+    g.stroke();
+
+    // Head + hair
+    g.fillStyle = "#f1c27d";
+    g.beginPath(); g.arc(0, -16, 6.8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = p.hair;
+    g.beginPath(); g.arc(0, -17.5, 6.8, Math.PI, Math.PI * 2); g.fill();
+
+    // Name tag
+    g.fillStyle = "rgba(2,6,23,0.75)";
+    g.fillRect(-20, -33, 40, 10);
+    g.fillStyle = "#fff";
+    g.font = "bold 7.5px sans-serif";
+    g.textAlign = "center";
+    g.fillText(p.name, 0, -25.5);
+    g.restore();
+  }
+
+  function renderGame() {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    g.fillStyle = "#09111e";
+    g.fillRect(0, 0, c.width, c.height);
+
+    if (!active) return;
+
+    g.save();
+    g.translate(c.width / 2, c.height / 2);
+    var sc = Math.min(c.width / 1020, c.height / 640);
+    g.scale(sc, sc);
+    g.translate(-cam.x, -cam.y);
+
+    // Crowd stands
+    g.fillStyle = "#1e293b";
+    g.fillRect(P.x - 90, P.y - 90, P.w + 180, P.h + 180);
+    var dotColors = ["#facc15", "#ef4444", "#38bdf8", "#22c55e", "#f97316"];
+    for (var k = 0; k < 140; k++) {
+      var cx = P.x - 70 + ((k * 73) % (P.w + 140));
+      var cy = (k % 2 === 0) ? P.y - 55 + Math.sin(matchSec * 7 + k) * (celebTimer > 0 ? 5 : 1.5) : P.y + P.h + 55 + Math.cos(matchSec * 7 + k) * (celebTimer > 0 ? 5 : 1.5);
+      g.fillStyle = dotColors[k % dotColors.length];
+      g.beginPath(); g.arc(cx, cy, 4.5, 0, Math.PI * 2); g.fill();
+    }
+
+    // Striped pitch
+    var sw = P.w / 12;
+    for (var s = 0; s < 12; s++) {
+      g.fillStyle = s % 2 === 0 ? "#16a34a" : "#15803d";
+      g.fillRect(P.x + s * sw, P.y, sw + 1, P.h);
+    }
+
+    g.strokeStyle = "rgba(255,255,255,0.9)";
+    g.lineWidth = 3;
+    g.strokeRect(P.x, P.y, P.w, P.h);
+    g.beginPath(); g.moveTo(0, P.y); g.lineTo(0, P.y + P.h); g.stroke();
+    g.beginPath(); g.arc(0, 0, 72, 0, Math.PI * 2); g.stroke();
+
+    // Goals & nets
+    g.fillStyle = "rgba(255,255,255,0.16)";
+    g.fillRect(P.x - P.goalW, -P.goalH / 2, P.goalW, P.goalH);
+    g.fillRect(P.x + P.w, -P.goalH / 2, P.goalW, P.goalH);
+    g.strokeStyle = "#ffffff"; g.lineWidth = 4;
+    g.strokeRect(P.x - P.goalW, -P.goalH / 2, P.goalW, P.goalH);
+    g.strokeRect(P.x + P.w, -P.goalH / 2, P.goalW, P.goalH);
+
+    // Referee
+    g.fillStyle = "#eab308";
+    g.beginPath(); g.arc(ref.x, ref.y, 8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#fff";
+    g.font = "bold 7px sans-serif"; g.textAlign = "center";
+    g.fillText("REF", ref.x, ref.y - 11);
+
+    for (var i = 0; i < players.length; i++) drawRealisticHuman(players[i]);
+
+    // Ball
+    g.fillStyle = "#ffffff";
+    g.beginPath(); g.arc(ball.x, ball.y, 6.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#0f172a"; g.lineWidth = 2; g.stroke();
+
+    g.restore();
+  }
+
+  var prev = performance.now();
+  function tick(now) {
+    var dt = Math.min(0.05, (now - prev) / 1000);
+    prev = now;
+    updateGame(dt);
+    renderGame();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
