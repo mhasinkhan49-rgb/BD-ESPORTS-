@@ -1286,3 +1286,33 @@
   </script>
 </body>
 </html>
+<script>
+(function() {
+  function forceStartGame() {
+    var lobby = document.getElementById("lobbyScreen");
+    var hud = document.getElementById("hud");
+    var modal = document.getElementById("modalBox");
+    if (lobby) lobby.classList.remove("active");
+    if (modal) modal.classList.remove("active");
+    if (hud) {
+      hud.classList.add("active");
+      hud.style.display = "block";
+    }
+    var banner = document.getElementById("eventBanner");
+    if (banner) {
+      banner.textContent = "KICK OFF! MLK FOOTBALL";
+      banner.classList.add("show");
+    }
+  }
+
+  var btn = document.getElementById("startMatchBtn");
+  if (btn) {
+    btn.addEventListener("click", function() {
+      setTimeout(forceStartGame, 30);
+    }, true);
+    btn.addEventListener("touchend", function() {
+      setTimeout(forceStartGame, 30);
+    }, { passive: true });
+  }
+})();
+</script>
