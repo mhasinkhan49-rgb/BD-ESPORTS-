@@ -1,1198 +1,460 @@
-```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MLK Football — Final Phase 6</title>
+  <title>MLK FOOTBALL — FINAL PHASE 6</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    :root {
-      --bg-dark: #050c17;
-      --panel: rgba(10, 22, 42, 0.92);
-      --border: rgba(148, 163, 184, 0.22);
-      --gold: #facc15;
-      --green: #22c55e;
-      --cyan: #38bdf8;
-      --red: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #07111e; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #fff; touch-action: none; }
+    #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      margin: 0;
-      padding: 0;
+    /* MENU OVERLAY */
+    .overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: radial-gradient(circle at 20% 20%, rgba(16, 48, 92, 0.94), rgba(5, 11, 22, 0.97));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; text-align: center;
     }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg-dark);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
-      touch-action: none;
-    }
-
-    #gameCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      display: block;
-      z-index: 1;
-    }
-
-    /* ==================== LOBBY SCREEN ==================== */
-    .screen {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: clamp(10px, 2.2vh, 22px) clamp(12px, 3vw, 28px);
-      background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18), transparent 52%),
-        linear-gradient(170deg, rgba(6, 16, 33, 0.96) 0%, rgba(8, 30, 48, 0.95) 55%, rgba(6, 26, 18, 0.97) 100%);
-      overflow-y: auto;
-      gap: 12px;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    .lobby-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 16px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-    }
-
+    .hidden { display: none !important; }
     .brand-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #facc15, #f97316);
-      color: #07111e;
-      font-weight: 900;
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #ff007a, #00d2ff);
+      padding: 4px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 1.5px;
+      margin-bottom: 8px; text-transform: uppercase;
     }
-
-    .brand-title {
-      font-size: clamp(18px, 3.2vw, 26px);
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      line-height: 1.1;
+    .game-title {
+      font-size: clamp(28px, 6vw, 48px); font-weight: 900; letter-spacing: 2px;
+      background: linear-gradient(180deg, #ffffff 30%, #7ad7ff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-shadow: 0 6px 24px rgba(0, 210, 255, 0.35);
+      margin-bottom: 4px;
     }
+    .sub-title { font-size: 13px; color: #9ec5e5; margin-bottom: 16px; }
 
-    .brand-sub {
-      font-size: 11px;
-      color: var(--gold);
-      font-weight: 800;
-      letter-spacing: 0.8px;
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; width: 100%; max-width: 760px; margin-bottom: 18px;
     }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chip-btn {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 13px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .chip-btn.active {
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    .lobby-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-      gap: 12px;
-      width: 100%;
-      max-width: 1060px;
-      margin: 0 auto;
-    }
-
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px; padding: 12px; backdrop-filter: blur(8px);
     }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
+    .card h3 { font-size: 13px; color: #5ce1e6; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .opt-btn {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
+    .opt-btn.active { background: linear-gradient(135deg, #00c6ff, #0072ff); border-color: #7ae2ff; box-shadow: 0 0 12px rgba(0,198,255,0.5); }
 
-    .card-title {
-      font-size: 12px;
-      font-weight: 900;
-      color: var(--cyan);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
+    .start-btn {
+      background: linear-gradient(135deg, #00e676, #00b0ff);
+      border: none; color: #041322; font-size: 18px; font-weight: 900;
+      padding: 13px 38px; border-radius: 30px; cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0, 230, 118, 0.45); letter-spacing: 1px;
     }
+    .start-btn:active { transform: scale(0.96); }
 
-    .jersey-swatch {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid #ffffff;
+    /* IN-GAME HUD */
+    #hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+    .top-bar {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start;
     }
-
-    label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-      margin-top: 8px;
-    }
-
-    label:first-of-type {
-      margin-top: 0;
-    }
-
-    select {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: #0c1b33;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .rule-list {
-      list-style: none;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #cbd5e1;
-      margin-top: 10px;
-    }
-
-    .rule-list li {
-      margin-bottom: 4px;
-    }
-
-    .lobby-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      width: 100%;
-      max-width: 1060px;
-      margin: 0 auto;
-      background: rgba(7, 15, 29, 0.94);
-      border: 1px solid var(--border);
-      padding: 12px 16px;
-      border-radius: 18px;
-    }
-
-    .play-btn {
-      background: linear-gradient(180deg, #4ade80, #16a34a);
-      color: #05130a;
-      border: 2px solid #ffffff;
-      padding: 13px 28px;
-      border-radius: 15px;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #14532d, 0 10px 24px rgba(34, 197, 94, 0.4);
-      touch-action: manipulation;
-    }
-
-    .play-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #14532d;
-    }
-
-    /* ==================== IN-GAME HUD ==================== */
-    #hud {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      display: none;
-    }
-
-    #hud.active {
-      display: block;
-    }
-
-    .hud-top {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
     .scoreboard {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(6, 14, 26, 0.9);
-      border: 1.5px solid rgba(56, 189, 248, 0.4);
-      padding: 6px 12px;
-      border-radius: 14px;
-      pointer-events: auto;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      display: flex; align-items: center; background: rgba(8, 15, 30, 0.88);
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5); font-weight: 800; font-size: 13px;
+    }
+    .team-tag { padding: 6px 10px; display: flex; align-items: center; gap: 6px; }
+    .score-box { background: #f8d210; color: #091322; padding: 6px 10px; font-size: 15px; font-weight: 900; }
+    .time-box { background: #142744; color: #5ce1e6; padding: 6px 10px; font-variant-numeric: tabular-nums; }
+    .stadium-ticker {
+      background: rgba(0, 0, 0, 0.75); border: 1px solid #ff007a; color: #fff;
+      padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
+      max-width: 44vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .top-actions { display: flex; gap: 8px; pointer-events: auto; }
+    .hud-icon-btn {
+      background: rgba(10, 20, 40, 0.85); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    .team-tag {
-      font-size: 12px;
-      font-weight: 900;
-      max-width: 84px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    /* EVENT BANNER (GOAL / FOUL / OFFSIDE / CARD) */
+    #eventBanner {
+      position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(255,0,122,0.92), rgba(0,114,255,0.92));
+      padding: 8px 22px; border-radius: 24px; font-size: 15px; font-weight: 900;
+      letter-spacing: 1px; box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+      opacity: 0; transition: opacity 0.25s ease; text-align: center;
+    }
+    #eventBanner.show { opacity: 1; }
+
+    /* RADAR MINIMAP */
+    #radar {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: 140px; height: 90px; background: rgba(8, 38, 18, 0.72);
+      border: 1.5px solid rgba(255,255,255,0.45); border-radius: 6px;
     }
 
-    .score-box {
-      background: #020617;
-      border: 1.5px solid rgba(250, 204, 21, 0.55);
-      color: var(--gold);
-      font-weight: 900;
-      font-size: 15px;
-      padding: 3px 10px;
-      border-radius: 8px;
-    }
-
-    .clock-box {
-      font-size: 12px;
-      font-weight: 800;
-      color: #e2e8f0;
-    }
-
-    .hud-controls-top {
-      display: flex;
-      gap: 6px;
-      pointer-events: auto;
-    }
-
-    .mini-btn {
-      background: rgba(6, 14, 26, 0.9);
-      border: 1px solid var(--border);
-      color: #ffffff;
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .event-banner {
-      position: fixed;
-      top: 56px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(10, 20, 38, 0.94);
-      border: 1.5px solid var(--gold);
-      color: #ffffff;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 900;
-      opacity: 0;
-      transition: opacity 0.22s ease;
-      pointer-events: none;
-      z-index: 15;
-      white-space: nowrap;
-      max-width: 94vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-    }
-
-    .event-banner.show {
-      opacity: 1;
-    }
-
-    /* Mobile Touch Controls */
+    /* TOUCH CONTROLS */
     #joystickZone {
-      position: fixed;
-      left: 20px;
-      bottom: 20px;
-      width: 126px;
-      height: 126px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.52);
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      pointer-events: auto;
-      touch-action: none;
-    }
-
-    #joystickKnob {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 50px;
-      height: 50px;
-      margin-left: -25px;
-      margin-top: -25px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #fde047, #eab308);
-      border: 2px solid #ffffff;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-      pointer-events: none;
-    }
-
-    .action-pad {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      display: grid;
-      grid-template-columns: repeat(2, 66px);
-      gap: 10px;
+      position: absolute; bottom: 20px; left: 20px; width: 130px; height: 130px;
       pointer-events: auto;
     }
+    .joy-base {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12); border: 2px solid rgba(255, 255, 255, 0.35);
+      position: relative; display: flex; align-items: center; justify-content: center;
+    }
+    .joy-stick {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #9ad9ff);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5); position: absolute;
+      transform: translate(0px, 0px);
+    }
 
+    .action-cluster {
+      position: absolute; bottom: 18px; right: 16px; width: 210px; height: 175px;
+      pointer-events: auto;
+    }
     .act-btn {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 900;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
-      touch-action: none;
+      position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,0.55);
+      color: #fff; font-weight: 900; font-size: 11px; display: flex; align-items: center;
+      justify-content: center; flex-direction: column; box-shadow: 0 6px 16px rgba(0,0,0,0.55);
+      cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.8);
     }
+    .act-btn:active { transform: scale(0.92); }
+    #btnPass { width: 58px; height: 58px; bottom: 8px; right: 74px; background: radial-gradient(circle, #18d26e, #0c7c40); }
+    #btnThrough { width: 54px; height: 54px; bottom: 68px; right: 122px; background: radial-gradient(circle, #00b4d8, #006494); }
+    #btnLong { width: 52px; height: 52px; bottom: 118px; right: 68px; background: radial-gradient(circle, #f77f00, #b54d00); }
+    #btnShoot { width: 64px; height: 64px; bottom: 52px; right: 6px; background: radial-gradient(circle, #ff2a5f, #a4062c); font-size: 13px; }
+    #btnSprint { width: 50px; height: 50px; bottom: 122px; right: 8px; background: radial-gradient(circle, #ffd166, #c98a00); color: #111; text-shadow: none; }
+    #btnSwitch { width: 48px; height: 48px; bottom: 4px; right: 142px; background: radial-gradient(circle, #7b2cbf, #3c096c); font-size: 10px; }
 
-    .act-btn:active {
-      transform: scale(0.92);
-    }
-
-    #btnShoot   { background: rgba(239, 68, 68, 0.9); }
-    #btnPass    { background: rgba(34, 197, 94, 0.9); color: #051109; }
-    #btnThrough { background: rgba(56, 189, 248, 0.9); color: #05111a; }
-    #btnSprint  { background: rgba(250, 204, 21, 0.92); color: #171202; }
-
-    /* ==================== MODAL / FULLTIME ==================== */
+    /* PAUSE / FULLTIME MODAL */
     .modal-box {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      background: rgba(2, 6, 23, 0.85);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      background: rgba(10, 20, 38, 0.96); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 16px; padding: 22px; max-width: 360px; width: 90%;
     }
-
-    .modal-box.active {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: #0d1b31;
-      border: 1.5px solid rgba(56, 189, 248, 0.45);
-      border-radius: 20px;
-      padding: 20px;
-      text-align: center;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-card h2 {
-      font-size: 20px;
-      margin-bottom: 8px;
-      color: var(--gold);
-    }
-
-    .modal-card p {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 16px;
-      line-height: 1.5;
-    }
-
-    .modal-btns {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .sec-btn {
-      background: #1e293b;
-      color: #ffffff;
-      border: 1px solid var(--border);
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    @media (max-width: 480px) {
-      #joystickZone {
-        width: 112px;
-        height: 112px;
-      }
-      #joystickKnob {
-        width: 44px;
-        height: 44px;
-        margin-left: -22px;
-        margin-top: -22px;
-      }
-      .action-pad {
-        grid-template-columns: repeat(2, 58px);
-        gap: 8px;
-      }
-      .act-btn {
-        width: 58px;
-        height: 58px;
-        font-size: 10px;
-      }
-    }
+    .modal-box h2 { font-size: 24px; margin-bottom: 8px; color: #5ce1e6; }
+    .modal-box p { font-size: 14px; color: #d0e4f7; margin-bottom: 16px; line-height: 1.5; }
   </style>
 </head>
 <body>
-  <canvas id="gameCanvas"></canvas>
 
-  <!-- LOBBY SCREEN -->
-  <section id="lobbyScreen" class="screen active">
-    <div class="lobby-top">
-      <div class="brand-box">
-        <div class="brand-badge">MLK</div>
-        <div>
-          <div class="brand-title">MLK FOOTBALL</div>
-          <div class="brand-sub">FINAL PHASE 6 • COMPLETE 2D ENGINE</div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button id="langToggle" type="button" class="chip-btn active">বাংলা / EN</button>
-        <button id="soundToggle" type="button" class="chip-btn active">🔊 সাউন্ড ON</button>
-      </div>
-    </div>
+<canvas id="gameCanvas"></canvas>
 
-    <div class="lobby-grid">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">দল ও ফর্মেশন (Team &amp; Formation)</div>
-          <span id="homeSwatch" class="jersey-swatch"></span>
-        </div>
-        <label for="homeTeamSelect">নিজের দল (Home)</label>
-        <select id="homeTeamSelect"></select>
+<!-- START MENU -->
+<div id="startMenu" class="overlay">
+  <div class="brand-badge">PHASE 6 • FINAL 3D EDITION</div>
+  <div class="game-title">MLK FOOTBALL</div>
+  <div class="sub-title">সম্পূর্ণ 3D স্টেডিয়াম • ১১ বনাম ১১ • স্মার্ট AI • বাংলা ও ইংরেজি ধারাভাষ্য</div>
 
-        <label for="awayTeamSelect">প্রতিপক্ষ দল (Away AI)</label>
-        <select id="awayTeamSelect"></select>
-
-        <label for="formationSelect">ফর্মেশন (Formation)</label>
-        <select id="formationSelect">
-          <option value="4-3-3" selected>4-3-3 (আক্রমণাত্মক)</option>
-          <option value="4-4-2">4-4-2 (ভারসাম্যপূর্ণ)</option>
-          <option value="4-2-3-1">4-2-3-1 (কন্ট্রোল)</option>
-        </select>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">ম্যাচ সেটিংস ও সিস্টেম</div>
-          <span id="awaySwatch" class="jersey-swatch"></span>
-        </div>
-        <label for="durationSelect">ম্যাচের সময়কাল (Match Time)</label>
-        <select id="durationSelect">
-          <option value="90" selected>৯০ সেকেন্ড (Quick Match)</option>
-          <option value="150">১৫০ সেকেন্ড (Standard)</option>
-          <option value="240">২৪০ সেকেন্ড (Extended)</option>
-        </select>
-
-        <label for="difficultySelect">AI লেভেল (Difficulty)</label>
-        <select id="difficultySelect">
-          <option value="easy">সহজ (Easy)</option>
-          <option value="medium" selected>মাঝারি (Medium)</option>
-          <option value="hard">কঠিন (Hard)</option>
-        </select>
-
-        <ul class="rule-list">
-          <li>🥅 <b>গোল ও জাল:</b> বল জালে ঢুকলে জাল দুলবে, স্কোর ও উদযাপন হবে।</li>
-          <li>🧤 <b>গোলকিপার:</b> ডাইভ, শট সেভ ও বল ধরে সতীর্থকে পাস করবে।</li>
-          <li>🚩 <b>রেফারি ও নিয়ম:</b> অফসাইড, ফাউল, কার্ড, পেনাল্টি ও কর্নার কিক।</li>
-        </ul>
+  <div class="menu-grid">
+    <div class="card">
+      <h3>আপনার দল (Home Team)</h3>
+      <div class="btn-row" id="homeTeamBtns">
+        <button class="opt-btn active" data-team="ARG">🇦🇷 Argentina</button>
+        <button class="opt-btn" data-team="BRA">🇧🇷 Brazil</button>
+        <button class="opt-btn" data-team="BAR">🔵🔴 FC Barcelona</button>
+        <button class="opt-btn" data-team="BAN">🇧🇩 Bangladesh</button>
       </div>
     </div>
 
-    <div class="lobby-footer">
-      <div style="font-size:12px; color:#cbd5e1;">
-        মোবাইল: জয়স্টিক + বাটন | পিসি: WASD/Arrows, J=Pass, Space=Thru, K=Shoot, L/Tab=Switch/Tackle, Shift=Run
-      </div>
-      <button id="startMatchBtn" type="button" class="play-btn">▶ PLAY MATCH</button>
-    </div>
-  </section>
-
-  <!-- IN-GAME HUD -->
-  <div id="hud">
-    <div class="hud-top">
-      <div class="scoreboard">
-        <span id="hudHomeName" class="team-tag">HOME</span>
-        <div class="score-box"><span id="hudHomeScore">0</span> - <span id="hudAwayScore">0</span></div>
-        <span id="hudAwayName" class="team-tag">AWAY</span>
-        <div id="hudClock" class="clock-box">01:30</div>
-      </div>
-      <div class="hud-controls-top">
-        <button id="btnPause" type="button" class="mini-btn">⏸</button>
-        <button id="btnExitToLobby" type="button" class="mini-btn">🏠</button>
+    <div class="card">
+      <h3>প্রতিপক্ষ দল (Away AI)</h3>
+      <div class="btn-row" id="awayTeamBtns">
+        <button class="opt-btn active" data-team="BRA">🇧🇷 Brazil</button>
+        <button class="opt-btn" data-team="ARG">🇦🇷 Argentina</button>
+        <button class="opt-btn" data-team="RMA">⚪ Real Madrid</button>
+        <button class="opt-btn" data-team="FRA">🇫🇷 France</button>
       </div>
     </div>
 
-    <div id="eventBanner" class="event-banner">KICK OFF!</div>
-
-    <div id="joystickZone" aria-label="Joystick">
-      <div id="joystickKnob"></div>
-    </div>
-
-    <div class="action-pad">
-      <button id="btnThrough" type="button" class="act-btn">THRU</button>
-      <button id="btnShoot" type="button" class="act-btn">SHOOT</button>
-      <button id="btnSprint" type="button" class="act-btn">RUN</button>
-      <button id="btnPass" type="button" class="act-btn">PASS</button>
-    </div>
-  </div>
-
-  <!-- PAUSE / FULLTIME MODAL -->
-  <div id="modalBox" class="modal-box">
-    <div class="modal-card">
-      <h2 id="modalTitle">PAUSED</h2>
-      <p id="modalDesc">ম্যাচ বিরতিতে আছে।</p>
-      <div class="modal-btns">
-        <button id="modalResumeBtn" type="button" class="play-btn" style="padding:10px 20px; font-size:14px;">▶ RESUME</button>
-        <button id="modalRestartBtn" type="button" class="sec-btn">🔄 RESTART</button>
-        <button id="modalLobbyBtn" type="button" class="sec-btn">🏠 MENU</button>
+    <div class="card">
+      <h3>ফরমেশন ও ধারাভাষ্য</h3>
+      <div class="btn-row" id="formationBtns" style="margin-bottom:8px;">
+        <button class="opt-btn active" data-form="4-3-3">4-3-3</button>
+        <button class="opt-btn" data-form="4-4-2">4-4-2</button>
+        <button class="opt-btn" data-form="3-5-2">3-5-2</button>
+      </div>
+      <div class="btn-row" id="langBtns">
+        <button class="opt-btn active" data-lang="bn">🎙️ বাংলা ধারাভাষ্য</button>
+        <button class="opt-btn" data-lang="en">🎙️ English Commentary</button>
       </div>
     </div>
   </div>
 
-  <script>
-    (function () {
-      "use strict";
+  <button class="start-btn" id="btnStartMatch">⚽ MATCH START</button>
+</div>
 
-      const canvas = document.getElementById("gameCanvas");
-      const ctx = canvas.getContext("2d");
+<!-- IN-GAME HUD -->
+<div id="hud" class="hidden">
+  <div class="top-bar">
+    <div class="scoreboard">
+      <div class="team-tag" id="hudHomeTag">ARG</div>
+      <div class="score-box"><span id="homeScore">0</span> - <span id="awayScore">0</span></div>
+      <div class="team-tag" id="hudAwayTag">BRA</div>
+      <div class="time-box" id="matchClock">00:00</div>
+    </div>
 
-      // Large Stadium & Pitch Dimensions
-      const WORLD_W = 2400;
-      const WORLD_H = 1560;
-      const PITCH = {
-        x: 260,
-        y: 230,
-        w: 1880,
-        h: 1100,
-        goalW: 32,
-        goalH: 196
-      };
+    <div class="stadium-ticker" id="bigScreenText">🏟️ MLK ARENA LIVE • WELCOME TO THE FINAL MATCH!</div>
+
+    <div class="top-actions">
+      <button class="hud-icon-btn" id="btnCamToggle">🎥 Cam</button>
+      <button class="hud-icon-btn" id="btnPause">⏸ Pause</button>
+    </div>
+  </div>
+
+  <div id="eventBanner">GOOOAL! LIONEL MESSI!</div>
+  <canvas id="radar" width="140" height="90"></canvas>
+
+  <!-- MOBILE JOYSTICK -->
+  <div id="joystickZone">
+    <div class="joy-base" id="joyBase">
+      <div class="joy-stick" id="joyStick"></div>
+    </div>
+  </div>
+
+  <!-- MOBILE ACTION BUTTONS -->
+  <div class="action-cluster">
+    <button class="act-btn" id="btnLong">LONG</button>
+    <button class="act-btn" id="btnSprint">SPRINT</button>
+    <button class="act-btn" id="btnThrough">THROUGH</button>
+    <button class="act-btn" id="btnShoot">SHOOT</button>
+    <button class="act-btn" id="btnPass">PASS</button>
+    <button class="act-btn" id="btnSwitch">SWITCH</button>
+  </div>
+</div>
+
+<!-- PAUSE MENU -->
+<div id="pauseMenu" class="overlay hidden">
+  <div class="modal-box">
+    <h2>⏸ MATCH PAUSED</h2>
+    <p id="pauseSummary">MLK Football — Phase 6 Live Match</p>
+    <div class="btn-row">
+      <button class="start-btn" id="btnResume" style="font-size:15px;padding:10px 24px;">▶ Resume</button>
+      <button class="opt-btn" id="btnRestart">🔄 Restart</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULL TIME MODAL -->
+<div id="fullTimeMenu" class="overlay hidden">
+  <div class="modal-box">
+    <h2>🏁 FULL TIME</h2>
+    <p id="finalResultText" style="font-size:18px;font-weight:800;color:#fff;"></p>
+    <p id="finalStatsText"></p>
+    <button class="start-btn" id="btnPlayAgain" style="font-size:15px;padding:11px 28px;">⚽ Play Again</button>
+  </div>
+</div>
+
 <script>
-(function() {
-  var c = document.getElementById("gameCanvas");
-  if (!c) return;
-  var g = c.getContext("2d");
+(() => {
+  // ==========================================
+  // 1. AUDIO ENGINE & COMMENTARY (WEB AUDIO + SPEECH)
+  // ==========================================
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
 
-  var audioCtx = null;
-  var soundOn = true;
-  var lang = "bn";
-  var active = false;
-  var paused = false;
-  var homeScore = 0, awayScore = 0;
-  var matchSec = 0, maxSec = 120;
-  var bannerTimer = 0, celebTimer = 0;
-  var lastAnnouncedOwner = -1;
-  var lastAnnounceTime = 0;
-
-  function unlockAudio() {
-    if (!soundOn) return;
+  function playTone(freq, type, duration, vol = 0.25, slideTo = null) {
     try {
-      if (!audioCtx) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    } catch (_) {}
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
   }
 
-  function playWhistle() {
-    if (!soundOn) return;
-    unlockAudio();
-    if (!audioCtx) return;
+  function playNoise(duration, vol = 0.25) {
     try {
-      var now = audioCtx.currentTime;
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(2850, now);
-      osc.frequency.linearRampToValueAtTime(2600, now + 0.14);
-      osc.frequency.linearRampToValueAtTime(2900, now + 0.28);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.35);
-    } catch (_) {}
+      ensureAudio();
+      const bufferSize = audioCtx.sampleRate * duration;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      noise.connect(gain); gain.connect(audioCtx.destination);
+      noise.start();
+    } catch (e) {}
   }
 
-  function playKick(power) {
-    if (!soundOn) return;
-    unlockAudio();
-    if (!audioCtx) return;
-    try {
-      var now = audioCtx.currentTime;
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(155 * (power || 1), now);
-      osc.frequency.exponentialRampToValueAtTime(45, now + 0.11);
-      gain.gain.setValueAtTime(0.24, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.13);
-    } catch (_) {}
-  }
+  const SFX = {
+    kick: () => { playTone(130, 'triangle', 0.14, 0.35, 45); playNoise(0.08, 0.2); },
+    shoot: () => { playTone(170, 'sawtooth', 0.22, 0.4, 38); playNoise(0.14, 0.35); },
+    post: () => { playTone(620, 'square', 0.35, 0.35, 280); },
+    net: () => { playNoise(0.35, 0.3); playTone(95, 'sine', 0.25, 0.25, 50); },
+    save: () => { playTone(210, 'triangle', 0.18, 0.35, 80); playNoise(0.12, 0.28); },
+    whistle: (long = false) => {
+      const d = long ? 0.65 : 0.28;
+      playTone(2850, 'sine', d, 0.28);
+      playTone(2920, 'sine', d, 0.22);
+    },
+    cheer: () => { playNoise(1.4, 0.38); playTone(220, 'sawtooth', 0.9, 0.15, 330); }
+  };
 
-  function playCheer() {
-    if (!soundOn) return;
-    unlockAudio();
-    if (!audioCtx) return;
-    try {
-      var freqs = [523.25, 659.25, 783.99, 1046.5];
-      freqs.forEach(function(f, i) {
-        var t0 = audioCtx.currentTime + i * 0.07;
-        var osc = audioCtx.createOscillator();
-        var gain = audioCtx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(f, t0);
-        gain.gain.setValueAtTime(0.07, t0);
-        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(t0);
-        osc.stop(t0 + 0.36);
-      });
-    } catch (_) {}
-  }
-
-  function speakCommentary(text, force) {
-    if (!soundOn || !("speechSynthesis" in window)) return;
-    var now = Date.now();
-    if (!force && now - lastAnnounceTime < 2600) return;
-    lastAnnounceTime = now;
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = /[অ-হ]/.test(text) ? "bn-BD" : "en-US";
-      u.rate = 1.06;
-      u.pitch = 1.05;
-      window.speechSynthesis.speak(u);
-    } catch (_) {}
-  }
-
-  function showMsg(txt, sec) {
-    var el = document.getElementById("eventBanner");
-    if (!el) return;
-    el.textContent = txt;
-    el.classList.add("show");
-    bannerTimer = sec || 2.2;
-  }
-
-  var names = ["Alisson", "Saliba", "Ruben", "Hakimi", "Bellingham", "Pedri", "Saka", "Neymar", "Tamim", "Messi", "Rafiq"];
-  var hairColors = ["#1e293b", "#451a03", "#78350f", "#0f172a", "#334155"];
-
-  var P = { x: -460, y: -270, w: 920, h: 540, goalW: 32, goalH: 126 };
-  var ball = { x: 0, y: 0, vx: 0, vy: 0, owner: -1, lastTeam: null, lastPlayer: -1 };
-  var players = [];
-  var ref = { x: 60, y: -90, whistleAnim: 0 };
-  var joyDx = 0, joyDy = 0, keys = {};
-  var cam = { x: 0, y: 0 };
-
-  function buildTeam() {
-    players = [];
-    var slots = [
-      [-415, 0],
-      [-280, -175], [-280, -65], [-280, 65], [-280, 175],
-      [-115, -135], [-125, 0], [-115, 135],
-      [95, -155], [145, 0], [95, 155]
-    ];
-    for (var i = 0; i < 11; i++) {
-      var s = slots[i];
-      players.push({
-        id: i, team: "home", isGK: i === 0, num: i + 1,
-        name: (i === 0 ? "GK " : "") + names[i],
-        x: s[0], y: s[1], hx: s[0], hy: s[1],
-        vx: 0, vy: 0, stride: i, hair: hairColors[i % hairColors.length],
-        gkHoldTimer: 0, diveY: 0
-      });
-      players.push({
-        id: 11 + i, team: "away", isGK: i === 0, num: i + 1,
-        name: (i === 0 ? "GK " : "AI ") + (i + 1),
-        x: -s[0], y: s[1], hx: -s[0], hy: s[1],
-        vx: 0, vy: 0, stride: i + 2, hair: hairColors[(i + 1) % hairColors.length],
-        gkHoldTimer: 0, diveY: 0
-      });
-    }
-    ball.x = 0; ball.y = 0; ball.vx = 0; ball.vy = 0;
-    ball.owner = 19; // Messi starts with ball
-    ball.lastTeam = "home";
-    ball.lastPlayer = 19;
-    lastAnnouncedOwner = -1;
-  }
-
-  function resetAfterGoal(kickoffTeam) {
-    buildTeam();
-    ball.owner = kickoffTeam === "home" ? 19 : 21;
-  }
-
-  function passBall(fromIdx, isShot) {
-    var p = players[fromIdx];
-    if (!p || ball.owner !== fromIdx) return;
-    if (isShot) {
-      var targetX = p.team === "home" ? P.x + P.w : P.x;
-      var targetY = (Math.random() - 0.5) * (P.goalH * 0.72);
-      var dx = targetX - ball.x, dy = targetY - ball.y;
-      var d = Math.hypot(dx, dy) || 1;
-      ball.vx = (dx / d) * 14.5;
-      ball.vy = (dy / d) * 14.5;
-      ball.owner = -1;
-      ball.lastTeam = p.team;
-      ball.lastPlayer = fromIdx;
-      p.gkHoldTimer = 0;
-      playKick(1.45);
-      showMsg(lang === "bn" ? "⚡ শট! " + p.name : "⚡ SHOT by " + p.name, 1.4);
-      return;
-    }
-
-    // Find best teammate
-    var best = null, bestScore = -9999;
-    var dir = p.team === "home" ? 1 : -1;
-    for (var i = 0; i < players.length; i++) {
-      var m = players[i];
-      if (m.team !== p.team || m.id === fromIdx || m.isGK) continue;
-      var s = (m.x - p.x) * dir * 0.7 - Math.hypot(m.x - p.x, m.y - p.y) * 0.12;
-      if (s > bestScore) { bestScore = s; best = m; }
-    }
-    var tx = best ? best.x : p.x + dir * 160;
-    var ty = best ? best.y : p.y;
-    var pdx = tx - ball.x, pdy = ty - ball.y;
-    var pd = Math.hypot(pdx, pdy) || 1;
-    ball.vx = (pdx / pd) * 10.5;
-    ball.vy = (pdy / pd) * 10.5;
-    ball.owner = -1;
-    ball.lastTeam = p.team;
-    ball.lastPlayer = fromIdx;
-    p.gkHoldTimer = 0;
-    playKick(1.0);
-    if (p.team === "home" && best) {
-      // Move controlled player closer to best teammate
-      players[19].x = best.x;
-      players[19].y = best.y;
+  let commentaryLang = 'bn';
+  let lastSpeakTime = 0;
+  function speakCommentary(bnText, enText, priority = false) {
+    const now = performance.now();
+    if (!priority && now - lastSpeakTime < 4200) return;
+    lastSpeakTime = now;
+    const text = commentaryLang === 'bn' ? bnText : enText;
+    document.getElementById('bigScreenText').textContent = '🎙️ ' + text;
+    if ('speechSynthesis' in window) {
+      try {
+        if (priority) window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = commentaryLang === 'bn' ? 'bn-BD' : 'en-US';
+        u.rate = 1.08;
+        u.pitch = priority ? 1.18 : 1.0;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
     }
   }
 
-  // Controls binding
-  var playBtn = document.getElementById("startMatchBtn");
-  if (playBtn) {
-    playBtn.addEventListener("click", function() {
-      unlockAudio();
-      var durSel = document.getElementById("durationSelect");
-      if (durSel) maxSec = parseInt(durSel.value, 10) || 120;
-      homeScore = 0; awayScore = 0; matchSec = 0; celebTimer = 0; paused = false;
-      var hs = document.getElementById("hudHomeScore");
-      var as = document.getElementById("hudAwayScore");
-      if (hs) hs.textContent = "0";
-      if (as) as.textContent = "0";
-      buildTeam();
-      active = true;
-      playWhistle();
-      showMsg(lang === "bn" ? "কিক অফ! রেফারির বাঁশি!" : "KICK OFF! WHISTLE!", 2.2);
-      speakCommentary(lang === "bn" ? "কিক অফ! খেলা শুরু হলো!" : "Kick off! The match is underway!", true);
-    });
+  // ==========================================
+  // 2. TEAMS & ROSTERS (11 vs 11)
+  // ==========================================
+  const TEAMS = {
+    ARG: {
+      code: 'ARG', name: 'Argentina', primary: 0x5bc2e7, secondary: 0xffffff, shorts: 0x111827,
+      players: ['E. Martinez', 'Molina', 'Romero', 'Otamendi', 'Tagliafico', 'De Paul', 'Enzo', 'Mac Allister', 'Messi', 'Alvarez', 'Di Maria']
+    },
+    BRA: {
+      code: 'BRA', name: 'Brazil', primary: 0xfacc15, secondary: 0x16a34a, shorts: 0x1d4ed8,
+      players: ['Alisson', 'Danilo', 'Marquinhos', 'Militao', 'Arana', 'Casemiro', 'Guimaraes', 'Paqueta', 'Raphinha', 'Neymar Jr', 'Vinicius Jr']
+    },
+    BAR: {
+      code: 'BAR', name: 'FC Barcelona', primary: 0x1e3a8a, secondary: 0x991b1b, shorts: 0x1e3a8a,
+      players: ['Ter Stegen', 'Kounde', 'Araujo', 'Cubarsi', 'Balde', 'De Jong', 'Pedri', 'Gavi', 'Lamine Yamal', 'Lewandowski', 'Raphinha']
+    },
+    RMA: {
+      code: 'RMA', name: 'Real Madrid', primary: 0xf8fafc, secondary: 0xd97706, shorts: 0xf8fafc,
+      players: ['Courtois', 'Carvajal', 'Rudiger', 'Alaba', 'Mendy', 'Valverde', 'Tchouameni', 'Bellingham', 'Rodrygo', 'Mbappe', 'Vini Jr']
+    },
+    BAN: {
+      code: 'BAN', name: 'Bangladesh', primary: 0x006a4e, secondary: 0xf42a41, shorts: 0x004d38,
+      players: ['Mitul', 'Topu', 'Tariq', 'Saad', 'Isa', 'Jamal Bhuyan', 'Sohel', 'Hridoy', 'Rakib', 'Morsalin', 'Foysal']
+    },
+    FRA: {
+      code: 'FRA', name: 'France', primary: 0x1d4ed8, secondary: 0xffffff, shorts: 0xffffff,
+      players: ['Maignan', 'Kounde', 'Saliba', 'Upamecano', 'Theo', 'Kante', 'Camavinga', 'Griezmann', 'Dembele', 'Mbappe', 'Thuram']
+    }
+  };
+
+  const FORMATIONS = {
+    '4-3-3': [
+      [-48, 0], // GK
+      [-34, -20], [-36, -7], [-36, 7], [-34, 20], // DEF
+      [-16, -14], [-20, 0], [-16, 14], // MID
+      [-4, -22], [-2, 0], [-4, 22] // FWD
+    ],
+    '4-4-2': [
+      [-48, 0],
+      [-34, -20], [-36, -7], [-36, 7], [-34, 20],
+      [-16, -22], [-18, -7], [-18, 7], [-16, 22],
+      [-3, -9], [-3, 9]
+    ],
+    '3-5-2': [
+      [-48, 0],
+      [-35, -15], [-37, 0], [-35, 15],
+      [-18, -24], [-20, -10], [-16, 0], [-20, 10], [-18, 24],
+      [-3, -9], [-3, 9]
+    ]
+  };
+
+  // ==========================================
+  // 3. THREE.JS 3D SCENE, STADIUM & GOALS
+  // ==========================================
+  const canvas = document.getElementById('gameCanvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x091629);
+  scene.fog = new THREE.FogExp2(0x091629, 0.0042);
+
+  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.5, 400);
+  camera.position.set(0, 34, 46);
+
+  // Lights
+  const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x14532d, 0.85);
+  scene.add(hemiLight);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.05);
+  dirLight.position.set(35, 65, 30);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(1024, 1024);
+  dirLight.shadow.camera.near = 10;
+  dirLight.shadow.camera.far = 160;
+  const d = 62;
+  dirLight.shadow.camera.left = -d; dirLight.shadow.camera.right = d;
+  dirLight.shadow.camera.top = d; dirLight.shadow.camera.bottom = -d;
+  scene.add(dirLight);
+
+  // Pitch Dimensions: 104m x 68m (X: -52..52, Z: -34..34)
+  const PITCH_W = 104;
+  const PITCH_H = 68;
+
+  // Procedural Striped Grass Texture
+  function createPitchTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 512;
+    const ctx = c.getContext('2d');
+    const stripes = 16;
+    const sw = c.width / stripes;
+    for (let i = 0; i < stripes; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#2b8a3e' : '#329c47';
+      ctx.fillRect(i * sw, 0, sw, c.height);
+    }
+    // Pitch Lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = 4;
+    const pad = 28;
+    const w = c.width - pad * 2;
+    const h = c.height - pad * 2;
+    ctx.strokeRect(pad, pad, w, h);
+    // Halfway line & center circle
+    ctx.beginPath(); ctx.moveTo(c.width / 2, pad); ctx.lineTo(c.width / 2, c.height - pad); ctx.stroke();
+    ctx.beginPath(); ctx.arc(c.width / 2, c.height / 2, 62, 0, Math.PI * 2); ctx.stroke();
+    // Penalty boxes
+    ctx.strokeRect(pad, c.height / 2 - 115, 130, 230);
+    ctx.strokeRect(c.width - pad - 130, c.height / 2 - 115, 130, 230);
+    // 6-yard boxes
+    ctx.strokeRect(pad, c.height / 2 - 55, 46, 110);
+    ctx.strokeRect(c.width - pad - 46, c.height / 2 - 55, 46, 110);
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
   }
 
-  var langBtn = document.getElementById("langToggle");
-  if (langBtn) {
-    langBtn.addEventListener("click", function() {
-      lang = lang === "bn" ? "en" : "bn";
-      langBtn.textContent = lang === "bn" ? "বাংলা / EN" : "EN / বাংলা";
-    });
-  }
+  const pitchGeo = new THREE.PlaneGeometry(PITCH_W + 8, PITCH_H + 8);
+  const pitchMat = new THREE.MeshStandardMaterial({ map: createPitchTexture(), roughness: 0.85 });
+  const pitchMesh = new THREE.Mesh(pitchGeo, pitchMat);
+  pitchMesh.rotation.x = -Math.PI / 2;
+  pitchMesh.receiveShadow = true;
+  scene.add(pitchMesh);
 
-  var sndBtn = document.getElementById("soundToggle");
-  if (sndBtn) {
-    sndBtn.addEventListener("click", function() {
-      soundOn = !soundOn;
-      sndBtn.textContent = soundOn ? "🔊 সাউন্ড ON" : "🔇 সাউন্ড OFF";
-      if (soundOn) unlockAudio();
-    });
-  }
-
-  var jz = document.getElementById("joystickZone");
-  var jk = document.getElementById("joystickKnob");
-  if (jz) {
-    jz.addEventListener("pointermove", function(e) {
-      if (!e.buttons && e.pointerType === "mouse") return;
-      var r = jz.getBoundingClientRect();
-      var maxR = r.width * 0.4;
-      var dx = e.clientX - (r.left + r.width / 2);
-      var dy = e.clientY - (r.top + r.height / 2);
-      var len = Math.hypot(dx, dy);
-      if (len > maxR) { dx = (dx / len) * maxR; dy = (dy / len) * maxR; }
-      joyDx = dx / maxR;
-      joyDy = dy / maxR;
-      if (jk) jk.style.transform = "translate(" + dx + "px," + dy + "px)";
-    });
-    jz.addEventListener("pointerup", function() {
-      joyDx = 0; joyDy = 0;
-      if (jk) jk.style.transform = "translate(0px,0px)";
-    });
-    jz.addEventListener("pointercancel", function() {
-      joyDx = 0; joyDy = 0;
-      if (jk) jk.style.transform = "translate(0px,0px)";
-    });
-  }
-
-  var bPass = document.getElementById("btnPass");
-  var bThru = document.getElementById("btnThrough");
-  var bShoot = document.getElementById("btnShoot");
-  if (bPass) bPass.addEventListener("click", function() { passBall(ball.owner >= 0 ? ball.owner : 19, false); });
-  if (bThru) bThru.addEventListener("click", function() { passBall(ball.owner >= 0 ? ball.owner : 19, false); });
-  if (bShoot) bShoot.addEventListener("click", function() { passBall(ball.owner >= 0 ? ball.owner : 19, true); });
-
-  var bPause = document.getElementById("btnPause");
-  var bResume = document.getElementById("modalResumeBtn");
-  var bRestart = document.getElementById("modalRestartBtn");
-  var mBox = document.getElementById("modalBox");
-  if (bPause) bPause.addEventListener("click", function() {
-    paused = true;
-    if (mBox) mBox.classList.add("active");
-  });
-  if (bResume) bResume.addEventListener("click", function() {
-    paused = false;
-    if (mBox) mBox.classList.remove("active");
-  });
-  if (bRestart) bRestart.addEventListener("click", function() {
-    if (mBox) mBox.classList.remove("active");
-    if (playBtn) playBtn.click();
-  });
-
-  window.addEventListener("keydown", function(e) {
-    keys[e.code] = true;
-    if (e.code === "KeyJ" || e.code === "Space") passBall(ball.owner >= 0 ? ball.owner : 19, false);
-    if (e.code === "KeyK") passBall(ball.owner >= 0 ? ball.owner : 19, true);
-  });
-  window.addEventListener("keyup", function(e) { keys[e.code] = false; });
-
-  function updateGame(dt) {
-    if (!active || paused) return;
-
-    if (bannerTimer > 0) {
-      bannerTimer -= dt;
-      if (bannerTimer <= 0) {
-        var eb = document.getElementById("eventBanner");
-        if (eb) eb.classList.remove("show");
-      }
-    }
-
-    if (celebTimer > 0) {
-      celebTimer -= dt;
-      if (celebTimer <= 0) {
-        resetAfterGoal(ball.lastTeam === "home" ? "away" : "home");
-        playWhistle();
-      }
-      return;
-    }
-
-    matchSec += dt;
-    var rem = Math.max(0, Math.ceil(maxSec - matchSec));
-    var clk = document.getElementById("hudClock");
-    if (clk) clk.textContent = String(Math.floor(rem / 60)).padStart(2, "0") + ":" + String(rem % 60).padStart(2, "0");
-
-    // Move players
-    var ctrl = players[19];
-    for (var i = 0; i < players.length; i++) {
-      var p = players[i];
-      var vx = 0, vy = 0, spd = p.isGK ? 2.6 : 3.2;
-
-      if (p.isGK) {
-        var gx = p.team === "home" ? P.x + 28 : P.x + P.w - 28;
-        var ty = Math.max(-P.goalH * 0.45, Math.min(P.goalH * 0.45, ball.y));
-        vx = (gx - p.x) * 0.08;
-        vy = (ty - p.y) * 0.14;
-        if (ball.owner === p.id) {
-          p.gkHoldTimer += dt;
-          if (p.gkHoldTimer > 1.15) {
-            passBall(p.id, false);
-            showMsg(lang === "bn" ? "🧤 গোলকিপার পাস দিল!" : "🧤 GK DISTRIBUTED!", 1.3);
-          }
-        }
-      } else if (p.id === 19 && ball.owner === 19) {
-        var ix = joyDx, iy = joyDy;
-        if (keys["ArrowLeft"] || keys["KeyA"]) ix -= 1;
-        if (keys["ArrowRight"] || keys["KeyD"]) ix += 1;
-        if (keys["ArrowUp"] || keys["KeyW"]) iy -= 1;
-        if (keys["ArrowDown"] || keys["KeyS"]) iy += 1;
-        var m = Math.hypot(ix, iy);
-        if (m > 0.08) { vx = (ix / Math.max(1, m)) * spd; vy = (iy / Math.max(1, m)) * spd; }
-      } else {
-        var tx = p.hx + ball.x * 0.28;
-        var ty2 = p.hy + ball.y * 0.25;
-        if (p.team === "away" && ball.owner === p.id) {
-          tx = P.x + 60;
-          ty2 = Math.sin(matchSec * 2 + p.id) * 90;
-        } else if (p.team === "away" && ball.owner === -1 && Math.hypot(ball.x - p.x, ball.y - p.y) < 160) {
-          tx = ball.x; ty2 = ball.y;
-        }
-        var dx = tx - p.x, dy = ty2 - p.y, dist = Math.hypot(dx, dy);
-        if (dist > 10) { vx = (dx / dist) * (spd * 0.78); vy = (dy / dist) * (spd * 0.78); }
-      }
-
-      p.x = Math.max(P.x + 10, Math.min(P.x + P.w - 10, p.x + vx));
-      p.y = Math.max(P.y + 10, Math.min(P.y + P.h - 10, p.y + vy));
-      if (Math.hypot(vx, vy) > 0.25) p.stride += dt * 11;
-    }
-
-    // Ball movement & possession
-    if (ball.owner >= 0) {
-      var owner = players[ball.owner];
-      if (owner) {
-        ball.x = owner.x + (owner.team === "home" ? 13 : -13);
-        ball.y = owner.y + 4;
-        ball.lastTeam = owner.team;
-        ball.lastPlayer = owner.id;
-        if (lastAnnouncedOwner !== owner.id && !owner.isGK) {
-          lastAnnouncedOwner = owner.id;
-          speakCommentary(lang === "bn" ? owner.name + " বল নিয়ে এগোচ্ছেন!" : owner.name + " on the ball!", false);
-        }
-        if (owner.team === "away" && !owner.isGK && Math.random() < dt * 0.9) {
-          if (Math.abs(owner.x - P.x) < 250) passBall(owner.id, true);
-          else passBall(owner.id, false);
-        }
-      }
-    } else {
-      ball.x += ball.vx;
-      ball.y += ball.vy;
-      ball.vx *= 0.975;
-      ball.vy *= 0.975;
-
-      for (var j = 0; j < players.length; j++) {
-        var pl = players[j];
-        var rad = pl.isGK ? 24 : 18;
-        if (Math.hypot(pl.x - ball.x, pl.y - ball.y) < rad) {
-          if (pl.isGK && Math.hypot(ball.vx, ball.vy) > 6 && ball.lastTeam !== pl.team) {
-            playKick(0.8);
-            showMsg(lang === "bn" ? "🧤 গোলকিপার সেভ করল!" : "🧤 GK SAVED IT!", 1.5);
-            speakCommentary(lang === "bn" ? "দারুণ সেভ গোলকিপারের!" : "Great save by the keeper!", true);
-          }
-          ball.owner = pl.id;
-          ball.vx = 0; ball.vy = 0;
-          pl.gkHoldTimer = 0;
-          if (pl.team === "home" && !pl.isGK && ctrl) {
-            ctrl.x = pl.x; ctrl.y = pl.y;
-          }
-          break;
-        }
-      }
-    }
-
-    // Goal check
-    var inGoal = Math.abs(ball.y) <= P.goalH / 2;
-    if (ball.x > P.x + P.w && inGoal) {
-      homeScore++;
-      var hEl = document.getElementById("hudHomeScore");
-      if (hEl) hEl.textContent = String(homeScore);
-      celebTimer = 2.4;
-      playWhistle(); playCheer();
-      var scorer = players[ball.lastPlayer] ? players[ball.lastPlayer].name : "Messi";
-      showMsg("⚽ " + scorer + "! GOOOAL!", 2.4);
-      speakCommentary(lang === "bn" ? "গোল! " + scorer + "! গোল!" : scorer + "! " + scorer + "! Goooal!", true);
-    } else if (ball.x < P.x && inGoal) {
-      awayScore++;
-      var aEl = document.getElementById("hudAwayScore");
-      if (aEl) aEl.textContent = String(awayScore);
-      celebTimer = 2.4;
-      playWhistle(); playCheer();
-      showMsg("⚽ AWAY GOAL!", 2.4);
-      speakCommentary(lang === "bn" ? "প্রতিপক্ষ গোল করলো!" : "Goal for the away side!", true);
-    }
-
-    if (ball.x < P.x - 8 || ball.x > P.x + P.w + 8) { ball.vx *= -0.6; ball.x = Math.max(P.x, Math.min(P.x + P.w, ball.x)); }
-    if (ball.y < P.y + 8 || ball.y > P.y + P.h - 8) { ball.vy *= -0.6; ball.y = Math.max(P.y + 8, Math.min(P.y + P.h - 8, ball.y)); }
-
-    ref.x += ((ball.x - 75) - ref.x) * 0.06;
-    ref.y += ((ball.y - 65) - ref.y) * 0.06;
-
-    cam.x += (ball.x * 0.65 - cam.x) * 0.08;
-    cam.y += (ball.y * 0.65 - cam.y) * 0.08;
-  }
-
-  function drawRealisticHuman(p) {
-    var col = p.team === "home" ? (p.isGK ? "#22c55e" : "#2563eb") : (p.isGK ? "#f59e0b" : "#dc2626");
-    var legSwing = Math.sin(p.stride) * 6;
-    g.save();
-    g.translate(p.x, p.y);
-
-    if (p.id === 19) {
-      g.strokeStyle = "#facc15";
-      g.lineWidth = 2.5;
-      g.beginPath(); g.ellipse(0, 11, 16, 8, 0, 0, Math.PI * 2); g.stroke();
-    }
-
-    // Shadow
-    g.fillStyle = "rgba(0,0,0,0.32)";
-    g.beginPath(); g.ellipse(0, 13, 12, 5.5, 0, 0, Math.PI * 2); g.fill();
-
-    // Legs & shorts
-    g.strokeStyle = "#f1c27d";
-    g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(-4, 3); g.lineTo(-4 + legSwing, 13);
-    g.moveTo(4, 3); g.lineTo(4 - legSwing, 13);
-    g.stroke();
-
-    // Jersey torso
-    g.fillStyle = col;
-    g.beginPath(); g.roundRect(-9, -9, 18, 14, 4); g.fill();
-    g.strokeStyle = "#ffffff"; g.lineWidth = 1.2; g.stroke();
-
-    // Arms
-    g.strokeStyle = "#f1c27d"; g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(-9, -6); g.lineTo(-13, 2 - legSwing * 0.5);
-    g.moveTo(9, -6); g.lineTo(13, 2 + legSwing * 0.5);
-    g.stroke();
-
-    // Head + hair
-    g.fillStyle = "#f1c27d";
-    g.beginPath(); g.arc(0, -16, 6.8, 0, Math.PI * 2); g.fill();
-    g.fillStyle = p.hair;
-    g.beginPath(); g.arc(0, -17.5, 6.8, Math.PI, Math.PI * 2); g.fill();
-
-    // Name tag
-    g.fillStyle = "rgba(2,6,23,0.75)";
-    g.fillRect(-20, -33, 40, 10);
-    g.fillStyle = "#fff";
-    g.font = "bold 7.5px sans-serif";
-    g.textAlign = "center";
-    g.fillText(p.name, 0, -25.5);
-    g.restore();
-  }
-
-  function renderGame() {
-    c.width = window.innerWidth;
-    c.height = window.innerHeight;
-    g.fillStyle = "#09111e";
-    g.fillRect(0, 0, c.width, c.height);
-
-    if (!active) return;
-
-    g.save();
-    g.translate(c.width / 2, c.height / 2);
-    var sc = Math.min(c.width / 1020, c.height / 640);
-    g.scale(sc, sc);
-    g.translate(-cam.x, -cam.y);
-
-    // Crowd stands
-    g.fillStyle = "#1e293b";
-    g.fillRect(P.x - 90, P.y - 90, P.w + 180, P.h + 180);
-    var dotColors = ["#facc15", "#ef4444", "#38bdf8", "#22c55e", "#f97316"];
-    for (var k = 0; k < 140; k++) {
-      var cx = P.x - 70 + ((k * 73) % (P.w + 140));
-      var cy = (k % 2 === 0) ? P.y - 55 + Math.sin(matchSec * 7 + k) * (celebTimer > 0 ? 5 : 1.5) : P.y + P.h + 55 + Math.cos(matchSec * 7 + k) * (celebTimer > 0 ? 5 : 1.5);
-      g.fillStyle = dotColors[k % dotColors.length];
-      g.beginPath(); g.arc(cx, cy, 4.5, 0, Math.PI * 2); g.fill();
-    }
-
-    // Striped pitch
-    var sw = P.w / 12;
-    for (var s = 0; s < 12; s++) {
-      g.fillStyle = s % 2 === 0 ? "#16a34a" : "#15803d";
-      g.fillRect(P.x + s * sw, P.y, sw + 1, P.h);
-    }
-
-    g.strokeStyle = "rgba(255,255,255,0.9)";
-    g.lineWidth = 3;
-    g.strokeRect(P.x, P.y, P.w, P.h);
-    g.beginPath(); g.moveTo(0, P.y); g.lineTo(0, P.y + P.h); g.stroke();
-    g.beginPath(); g.arc(0, 0, 72, 0, Math.PI * 2); g.stroke();
-
-    // Goals & nets
-    g.fillStyle = "rgba(255,255,255,0.16)";
-    g.fillRect(P.x - P.goalW, -P.goalH / 2, P.goalW, P.goalH);
-    g.fillRect(P.x + P.w, -P.goalH / 2, P.goalW, P.goalH);
-    g.strokeStyle = "#ffffff"; g.lineWidth = 4;
-    g.strokeRect(P.x - P.goalW, -P.goalH / 2, P.goalW, P.goalH);
-    g.strokeRect(P.x + P.w, -P.goalH / 2, P.goalW, P.goalH);
-
-    // Referee
-    g.fillStyle = "#eab308";
-    g.beginPath(); g.arc(ref.x, ref.y, 8, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#fff";
-    g.font = "bold 7px sans-serif"; g.textAlign = "center";
-    g.fillText("REF", ref.x, ref.y - 11);
-
-    for (var i = 0; i < players.length; i++) drawRealisticHuman(players[i]);
-
-    // Ball
-    g.fillStyle = "#ffffff";
-    g.beginPath(); g.arc(ball.x, ball.y, 6.5, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = "#0f172a"; g.lineWidth = 2; g.stroke();
-
-    g.restore();
-  }
-
-  var prev = performance.now();
-  function tick(now) {
-    var dt = Math.min(0.05, (now - prev) / 1000);
-    prev = now;
-    updateGame(dt);
-    renderGame();
-    requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-})();
-</script>
+  // Stadium Bowl, LED Boards & Crowd
+  function buildStadium() {
+    // LED Ad Boards
+    const ledCanvas = document.c
