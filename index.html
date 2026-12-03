@@ -1,406 +1,56 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MLK FOOTBALL 3D</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #07111e; font-family: sans-serif; color: #fff; touch-action: none; }
-    #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
-    #hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
-    .top-bar {
-      position: absolute; top: 8px; left: 8px; right: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    }
-    .scoreboard {
-      display: flex; align-items: center; background: rgba(8, 15, 30, 0.9);
-      border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; overflow: hidden;
-      font-weight: 800; font-size: 12px;
-    }
-    .team-tag { padding: 5px 9px; }
-    .score-box { background: #f8d210; color: #091322; padding: 5px 9px; font-size: 14px; font-weight: 900; }
-    .time-box { background: #142744; color: #5ce1e6; padding: 5px 8px; }
-    .ticker {
-      background: rgba(0,0,0,0.75); border: 1px solid #ff007a; padding: 4px 10px;
-      border-radius: 16px; font-size: 11px; font-weight: 700; max-width: 38vw;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .top-btns { display: flex; gap: 5px; pointer-events: auto; }
-    .hud-btn {
-      background: rgba(10, 20, 40, 0.88); border: 1px solid rgba(255,255,255,0.3);
-      color: #fff; padding: 6px 9px; border-radius: 7px; font-size: 11px; font-weight: 700;
-    }
-    #banner {
-      position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
-      background: linear-gradient(90deg, #ff007a, #0072ff); padding: 7px 20px;
-      border-radius: 20px; font-size: 14px; font-weight: 900; opacity: 0; transition: opacity 0.25s;
-    }
-    #banner.show { opacity: 1; }
-    #radar {
-      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-      width: 130px; height: 84px; background: rgba(8, 38, 18, 0.72);
-      border: 1px solid rgba(255,255,255,0.45); border-radius: 5px;
-    }
-    #joyZone { position: absolute; bottom: 18px; left: 18px; width: 120px; height: 120px; pointer-events: auto; }
-    .joy-base {
-      width: 114px; height: 114px; border-radius: 50%;
-      background: rgba(255,255,255,0.14); border: 2px solid rgba(255,255,255,0.35);
-      position: relative; display: flex; align-items: center; justify-content: center;
-    }
-    .joy-stick {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fff, #9ad9ff); position: absolute;
-    }
-    .actions { position: absolute; bottom: 14px; right: 14px; width: 200px; height: 165px; pointer-events: auto; }
-    .act-btn {
-      position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,0.55);
-      color: #fff; font-weight: 900; font-size: 10px; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    }
-    .act-btn:active { transform: scale(0.92); }
-    #btnPass { width: 56px; height: 56px; bottom: 6px; right: 70px; background: #12b860; }
-    #btnThrough { width: 52px; height: 52px; bottom: 64px; right: 116px; background: #0096c7; }
-    #btnLong { width: 50px; height: 50px; bottom: 112px; right: 64px; background: #e86f00; }
-    #btnShoot { width: 62px; height: 62px; bottom: 48px; right: 4px; background: #e61e4d; font-size: 12px; }
-    #btnSprint { width: 48px; height: 48px; bottom: 116px; right: 6px; background: #f4b400; color: #111; }
-    #btnSwitch { width: 46px; height: 46px; bottom: 4px; right: 134px; background: #6a1b9a; }
-    .modal {
-      position: fixed; inset: 0; z-index: 40; background: rgba(5,12,24,0.92);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;
-    }
-    .hidden { display: none !important; }
-    .modal h2 { color: #5ce1e6; margin-bottom: 10px; }
-    .modal button {
-      background: #00e676; color: #051322; border: none; padding: 10px 26px;
-      border-radius: 22px; font-weight: 900; font-size: 15px; margin-top: 12px;
-    }
-  </style>
-</head>
-<body>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LIFE CITY - Open World Life Simulator 3D</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#0a1a0a;color:#fff;font-family:Arial;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+.glass{background:rgba(10,18,33,.88);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15)}
+.btn:active{transform:scale(.96)}
+#joy{position:fixed;left:14px;bottom:14px;width:128px;height:128px;z-index:30;display:none}
+#joyBase{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.5)}
+#joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#facc15;border:2px solid #fff}
+.act{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.6);font-weight:900;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<canvas id="cv"></canvas>
 
-<canvas id="gameCanvas"></canvas>
+<!-- HUD -->
+<div id="hud" class="hidden fixed inset-0 z-20 pointer-events-none">
+ <div class="absolute top-2 left-2 bg-black/70 px-3 py-1.5 rounded-xl text-xs flex gap-3"><span>💰 ₹<b id="moneyTxt">500</b></span><span>❤️ <b id="hpTxt">100</b></span><span>⚡ <b id="staminaTxt">100</b></span><span>🏠 <b id="houseTxt">Homeless</b></span></div>
+ <div class="absolute top-2 right-2 bg-black/70 px-3 py-1 rounded-xl text-xs">🕐 <b id="timeTxt">08:00 AM</b> • <span id="weatherTxt">☀️ Sunny</span> • <b id="dayTxt">Day 1</b></div>
+ <div class="absolute top-12 left-2 bg-black/60 px-2 py-1 rounded text-[11px] max-w-[220px]"><b>🎯 MISSION:</b> <span id="missionTxt">Go to Market - Talk to Shopkeeper</span><br><span class="text-amber-300" id="missionProg">0 / 1 • Reward ₹500</span></div>
+ <div class="absolute top-2 right-2 mt-10 w-[110px] h-[110px] bg-black/60 rounded-full border overflow-hidden"><canvas id="mini" width="110" height="110"></canvas></div>
+ <div class="absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/70 px-3 py-1 rounded-full text-[11px]" id="hintTxt">Walk to glowing marker • Press INTERACT</div>
+ <div id="msg" class="absolute top-1/3 left-1/2 -translate-x-1/2 bg-black/85 px-4 py-2 rounded-xl font-black text-center hidden"></div>
+</div>
+<div id="joy"><div id="joyBase"></div><div id="joyKnob"></div></div>
+<div id="actions" class="hidden fixed right-3 bottom-3 w-[190px] h-[170px] z-30">
+ <button id="bInteract" class="act right-[80px] bottom-[60px] w-[68px] h-[68px] bg-emerald-600 text-[10px]">INTERACT</button>
+ <button id="bJump" class="act right-[8px] bottom-[70px] w-[58px] h-[58px] bg-amber-400 text-black text-[10px]">JUMP</button>
+ <button id="bRun" class="act right-[10px] bottom-[4px] w-[54px] h-[54px] bg-sky-600 text-[10px]">RUN</button>
+ <button id="bVehicle" class="act right-[145px] bottom-[10px] w-[52px] h-[52px] bg-purple-600 text-[9px]">VEHICLE</button>
+</div>
 
-<div id="hud">
-  <div class="top-bar">
-    <div class="scoreboard">
-      <div class="team-tag">ARG</div>
-      <div class="score-box"><span id="hScore">0</span> - <span id="aScore">0</span></div>
-      <div class="team-tag">BRA</div>
-      <div class="time-box" id="clock">00:00</div>
-    </div>
-    <div class="ticker" id="ticker">⚽ MLK FOOTBALL LIVE • স্ক্রিনে টাচ করে সাউন্ড চালু করুন</div>
-    <div class="top-btns">
-      <button class="hud-btn" id="btnLang">🎙️ বাংলা</button>
-      <button class="hud-btn" id="btnCam">🎥 Cam</button>
-      <button class="hud-btn" id="btnPause">⏸</button>
-    </div>
+<!-- MAIN MENU -->
+<div id="menu" class="fixed inset-0 z-40 overflow-y-auto bg-gradient-to-b from-slate-950 via-emerald-950 to-slate-900 p-3">
+ <div class="max-w-2xl mx-auto text-center">
+  <div class="text-6xl">🏙️</div><h1 class="text-4xl font-black">LIFE <span class="text-amber-400">CITY</span></h1><p class="text-xs text-slate-300">Open World Life Simulator 3D • Start Poor • Build Your Life</p>
+  <div class="grid grid-cols-3 gap-2 mt-4 text-[11px]">
+   <div class="glass p-3 rounded-xl">👤 <b id="charTxt">Rahul - Poor</b><br><button onclick="cycleChar()" class="bg-amber-400 text-black px-2 py-1 rounded mt-1 font-bold">CUSTOMIZE</button></div>
+   <div class="glass p-3 rounded-xl">💰 <b id="menuMoney">₹500</b><br>Level 1 • Day 1<br><span class="text-emerald-300">Save: Auto ✓</span></div>
+   <div class="glass p-3 rounded-xl">🏠 <b id="menuHouse">Homeless</b><br>🚲 <b id="menuVehicle">On Foot</b><br><span class="text-sky-300">Job: None</span></div>
   </div>
-
-  <div id="banner">GOOOAL!</div>
-  <canvas id="radar" width="130" height="84"></canvas>
-
-  <div id="joyZone"><div class="joy-base"><div class="joy-stick" id="joyStick"></div></div></div>
-
-  <div class="actions">
-    <button class="act-btn" id="btnLong">LONG</button>
-    <button class="act-btn" id="btnSprint">SPRINT</button>
-    <button class="act-btn" id="btnThrough">THROUGH</button>
-    <button class="act-btn" id="btnShoot">SHOOT</button>
-    <button class="act-btn" id="btnPass">PASS</button>
-    <button class="act-btn" id="btnSwitch">SWITCH</button>
+  <div class="glass p-3 rounded-xl mt-3 text-left text-[11px]"><b>🎮 GAME MODES</b><div class="grid grid-cols-4 gap-2 mt-2 text-center">
+   <button onclick="setMode('Story')" class="modeBtn bg-amber-400 text-black font-bold py-2 rounded-lg">📖 STORY</button>
+   <button onclick="setMode('Free')" class="modeBtn bg-slate-800 py-2 rounded-lg">🌍 FREE ROAM</button>
+   <button onclick="setMode('Mission')" class="modeBtn bg-slate-800 py-2 rounded-lg">🎯 MISSION</button>
+   <button onclick="setMode('Daily')" class="modeBtn bg-slate-800 py-2 rounded-lg">📅 DAILY</button>
+  </div></div>
+  <div class="grid grid-cols-2 gap-2 mt-3 text-[11px]">
+   <div class="glass p-3 rounded-xl text-left"><b>💼 JOBS - Tap to Start</b><div id="jobList" class="mt-2 space-y-1"></div></div>
+   <div class="glass p-3 rounded-xl text-left"><b>🏠 PROPERTY + 🚗 VEHICLE</b><div id="shopList" class="mt-2 space-y-1"></div></div>
   </div>
+  <button onclick="startGame()" class="w-full py-4 mt-4 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-500 text-black font-black text-lg">▶ NEW GAME / CONTINUE</button>
+  <div class="flex gap-2 mt-2"><button onclick="toast('SETTINGS: Graphics High/Med/Low • Sound • Left/Right Hand')" class="flex-1 py-2 bg-slate-800 rounded-xl text-xs font-bold">⚙️ SETTINGS</button><button onclick="toast('GARAGE: Your vehicles here after you buy')" class="flex-1 py-2 bg-slate-800 rounded-xl text-xs font-bold">🚗 GARAGE</button><button onclick="saveGame();toast('Game Saved ✓')" class="flex-1 py-2 bg-emerald-700 rounded-xl text-xs font-bold">💾 SAVE</button></div>
+  <p class="text-[10px] text-slate-400 mt-2">City: New Dhaka • Residential, Market, Mall, Hospital, Police, Park, Village • 50 Missions • Day/Night + Weather</p>
+ </div>
 </div>
-
-<div id="pauseModal" class="modal hidden">
-  <h2>⏸ MATCH PAUSED</h2>
-  <p id="pauseText"></p>
-  <button id="btnResume">▶ RESUME</button>
-</div>
-
-<div id="endModal" class="modal hidden">
-  <h2>🏁 FULL TIME</h2>
-  <p id="endText" style="font-size:18px;font-weight:800;"></p>
-  <button onclick="location.reload()">⚽ PLAY AGAIN</button>
-</div>
-
-<script>
-(() => {
-  // 1. AUDIO & VOICE COMMENTARY
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  let actx = null;
-  function unlockAudio() {
-    if (!actx) actx = new AudioCtx();
-    if (actx.state === 'suspended') actx.resume();
-  }
-  window.addEventListener('touchstart', unlockAudio, { once: true });
-  window.addEventListener('mousedown', unlockAudio, { once: true });
-
-  function tone(f, t, d, v = 0.25, endF = null) {
-    try {
-      unlockAudio();
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = t; o.frequency.setValueAtTime(f, actx.currentTime);
-      if (endF) o.frequency.exponentialRampToValueAtTime(endF, actx.currentTime + d);
-      g.gain.setValueAtTime(v, actx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
-      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
-    } catch (e) {}
-  }
-  function noise(d, v = 0.25) {
-    try {
-      unlockAudio();
-      const buf = actx.createBuffer(1, actx.sampleRate * d, actx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.4));
-      const src = actx.createBufferSource(), g = actx.createGain();
-      src.buffer = buf; g.gain.setValueAtTime(v, actx.currentTime);
-      src.connect(g); g.connect(actx.destination); src.start();
-    } catch (e) {}
-  }
-
-  const SFX = {
-    kick: () => { tone(135, 'triangle', 0.13, 0.35, 45); noise(0.07, 0.2); },
-    shoot: () => { tone(175, 'sawtooth', 0.2, 0.38, 40); noise(0.12, 0.3); },
-    save: () => { tone(215, 'triangle', 0.16, 0.35, 80); noise(0.1, 0.25); },
-    net: () => { noise(0.32, 0.3); tone(95, 'sine', 0.22, 0.25, 50); },
-    whistle: (long) => { const d = long ? 0.6 : 0.26; tone(2850, 'sine', d, 0.25); tone(2920, 'sine', d, 0.2); },
-    cheer: () => { noise(1.2, 0.35); tone(220, 'sawtooth', 0.8, 0.14, 330); }
-  };
-
-  let lang = 'bn', lastSpeak = 0;
-  function speak(bn, en, force = false) {
-    const now = performance.now();
-    if (!force && now - lastSpeak < 4000) return;
-    lastSpeak = now;
-    const msg = lang === 'bn' ? bn : en;
-    document.getElementById('ticker').textContent = '🎙️ ' + msg;
-    if ('speechSynthesis' in window) {
-      try {
-        if (force) speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(msg);
-        u.lang = lang === 'bn' ? 'bn-BD' : 'en-US';
-        u.rate = 1.08;
-        speechSynthesis.speak(u);
-      } catch (e) {}
-    }
-  }
-
-  // 2. THREE.JS 3D STADIUM, FIELD & GOALS
-  const canvas = document.getElementById('gameCanvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x091629);
-  scene.fog = new THREE.FogExp2(0x091629, 0.004);
-
-  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.5, 380);
-  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x14532d, 0.95));
-  const sun = new THREE.DirectionalLight(0xffffff, 0.9);
-  sun.position.set(30, 60, 25);
-  scene.add(sun);
-
-  const PW = 104, PH = 68;
-
-  // Grass & Field Lines
-  const pCanvas = document.createElement('canvas');
-  pCanvas.width = 1024; pCanvas.height = 512;
-  const pctx = pCanvas.getContext('2d');
-  for (let i = 0; i < 16; i++) {
-    pctx.fillStyle = i % 2 === 0 ? '#2b8a3e' : '#329c47';
-    pctx.fillRect(i * 64, 0, 64, 512);
-  }
-  pctx.strokeStyle = 'rgba(255,255,255,0.92)'; pctx.lineWidth = 4;
-  pctx.strokeRect(28, 28, 968, 456);
-  pctx.beginPath(); pctx.moveTo(512, 28); pctx.lineTo(512, 484); pctx.stroke();
-  pctx.beginPath(); pctx.arc(512, 256, 62, 0, Math.PI * 2); pctx.stroke();
-  pctx.strokeRect(28, 141, 130, 230); pctx.strokeRect(866, 141, 130, 230);
-  const pitch = new THREE.Mesh(
-    new THREE.PlaneGeometry(PW + 8, PH + 8),
-    new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(pCanvas), roughness: 0.85 })
-  );
-  pitch.rotation.x = -Math.PI / 2;
-  scene.add(pitch);
-
-  // LED Boards & Stadium Crowd
-  const ledC = document.createElement('canvas'); ledC.width = 512; ledC.height = 64;
-  const lctx = ledC.getContext('2d');
-  lctx.fillStyle = '#09152b'; lctx.fillRect(0, 0, 512, 64);
-  lctx.fillStyle = '#ff007a'; lctx.fillRect(0, 0, 512, 8);
-  lctx.fillStyle = '#00d2ff'; lctx.fillRect(0, 56, 512, 8);
-  lctx.font = 'bold 26px sans-serif'; lctx.fillStyle = '#fff';
-  lctx.fillText('⚽ MLK FOOTBALL • THE PITCH IS OURS', 18, 42);
-  const ledTex = new THREE.CanvasTexture(ledC);
-  ledTex.wrapS = THREE.RepeatWrapping; ledTex.repeat.set(8, 1);
-  const ledMat = new THREE.MeshBasicMaterial({ map: ledTex });
-
-  const nLed = new THREE.Mesh(new THREE.BoxGeometry(PW + 12, 1.3, 0.4), ledMat);
-  nLed.position.set(0, 0.65, -PH / 2 - 4.2); scene.add(nLed);
-  const sLed = nLed.clone(); sLed.position.z = PH / 2 + 4.2; scene.add(sLed);
-
-  const standMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
-  const nStand = new THREE.Mesh(new THREE.BoxGeometry(130, 15, 20), standMat);
-  nStand.position.set(0, 6.5, -PH / 2 - 15); nStand.rotation.x = 0.28; scene.add(nStand);
-
-  const crowdInst = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(0.65, 1.1, 0.65),
-    new THREE.MeshLambertMaterial({ color: 0xffffff }),
-    600
-  );
-  const dummy = new THREE.Object3D(), col = new THREE.Color();
-  const cols = [0x38bdf8, 0xfacc15, 0xf43f5e, 0xffffff, 0x22c55e];
-  for (let i = 0; i < 600; i++) {
-    const row = i % 8;
-    dummy.position.set((Math.random() - 0.5) * 114, 2 + row * 1.4, -PH / 2 - 6.5 - row * 2);
-    dummy.updateMatrix();
-    crowdInst.setMatrixAt(i, dummy.matrix);
-    col.setHex(cols[i % cols.length]);
-    crowdInst.setColorAt(i, col);
-  }
-  scene.add(crowdInst);
-
-  // Goals & Nets
-  const nets = [];
-  function makeGoal(x, dir) {
-    const g = new THREE.Group(); g.position.set(x, 0, 0);
-    const pm = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.6, roughness: 0.25 });
-    const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.6, 10), pm); lp.position.set(0, 1.3, -3.8); g.add(lp);
-    const rp = lp.clone(); rp.position.z = 3.8; g.add(rp);
-    const cb = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 7.8, 10), pm); cb.rotation.x = Math.PI / 2; cb.position.set(0, 2.6, 0); g.add(cb);
-    const net = new THREE.Mesh(
-      new THREE.BoxGeometry(2.3, 2.6, 7.6, 5, 4, 7),
-      new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.55 })
-    );
-    net.position.set(dir * 1.15, 1.3, 0); g.add(net);
-    scene.add(g);
-    const obj = { mesh: net, baseX: dir * 1.15, shake: 0 };
-    nets.push(obj);
-    return obj;
-  }
-  const leftNet = makeGoal(-PW / 2 + 1.5, -1);
-  const rightNet = makeGoal(PW / 2 - 1.5, 1);
-
-  // 3. REALISTIC 3D PLAYERS, BALL & REFEREES
-  const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-  scene.add(ballMesh);
-
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.65, 0.9, 24),
-    new THREE.MeshBasicMaterial({ color: 0x00f5d4, side: THREE.DoubleSide })
-  );
-  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; scene.add(ring);
-
-  function nameSprite(txt, color) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-    const x = c.getContext('2d');
-    x.fillStyle = 'rgba(6,14,28,0.75)'; x.beginPath(); x.roundRect(24, 14, 208, 36, 12); x.fill();
-    x.font = 'bold 22px sans-serif'; x.fillStyle = color; x.textAlign = 'center'; x.fillText(txt, 128, 39);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
-    sp.scale.set(3.3, 0.82, 1); sp.position.y = 2.55;
-    return sp;
-  }
-
-  function makeHuman(jersey, shorts, skin = 0xf1c27d) {
-    const root = new THREE.Group();
-    const jm = new THREE.MeshStandardMaterial({ color: jersey });
-    const sm = new THREE.MeshStandardMaterial({ color: shorts });
-    const sk = new THREE.MeshStandardMaterial({ color: skin });
-    const hm = new THREE.MeshStandardMaterial({ color: 0x1c1917 });
-
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.78, 0.34), jm); torso.position.y = 1.25; root.add(torso);
-    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.32, 0.32), sm); pelvis.position.y = 0.74; root.add(pelvis);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), sk); head.position.y = 1.88; root.add(head);
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hm); hair.position.y = 1.92; root.add(hair);
-
-    const armG = new THREE.BoxGeometry(0.18, 0.62, 0.18);
-    const lArm = new THREE.Mesh(armG, sk); lArm.position.set(-0.43, 1.24, 0); root.add(lArm);
-    const rArm = new THREE.Mesh(armG, sk); rArm.position.set(0.43, 1.24, 0); root.add(rArm);
-
-    const legG = new THREE.BoxGeometry(0.21, 0.68, 0.22);
-    const lLeg = new THREE.Mesh(legG, sk); lLeg.position.set(-0.17, 0.34, 0); root.add(lLeg);
-    const rLeg = new THREE.Mesh(legG, sk); rLeg.position.set(0.17, 0.34, 0); root.add(rLeg);
-
-    return { root, lLeg, rLeg, lArm, rArm };
-  }
-
-  const ARG_NAMES = ['E. Martinez', 'Molina', 'Romero', 'Otamendi', 'Tagliafico', 'De Paul', 'Enzo', 'Mac Allister', 'Messi', 'Alvarez', 'Di Maria'];
-  const BRA_NAMES = ['Alisson', 'Danilo', 'Marquinhos', 'Militao', 'Arana', 'Casemiro', 'Guimaraes', 'Paqueta', 'Raphinha', 'Neymar Jr', 'Vinicius Jr'];
-  const COORDS = [[-48,0],[-34,-20],[-36,-7],[-36,7],[-34,20],[-16,-14],[-20,0],[-16,14],[-4,-22],[-2,0],[-4,22]];
-
-  const players = [];
-  COORDS.forEach((c, i) => {
-    const isGK = i === 0;
-    const hRig = makeHuman(isGK ? 0xf97316 : 0x5bc2e7, 0x111827, i % 2 ? 0xe0ac69 : 0xf1c27d);
-    hRig.root.add(nameSprite(ARG_NAMES[i], '#7ae2ff'));
-    hRig.root.position.set(c[0], 0, c[1]);
-    scene.add(hRig.root);
-    players.push({ team: 'HOME', num: i + 1, name: ARG_NAMES[i], isGK, homePos: new THREE.Vector3(c[0], 0, c[1]), pos: hRig.root.position, vel: new THREE.Vector3(), rig: hRig, phase: i, diveT: 0, diveD: 0, cards: 0 });
-
-    const aRig = makeHuman(isGK ? 0x10b981 : 0xfacc15, 0x1d4ed8, i % 3 ? 0xc68642 : 0x8d5524);
-    aRig.root.add(nameSprite(BRA_NAMES[i], '#fde047'));
-    aRig.root.position.set(-c[0], 0, -c[1]);
-    aRig.root.rotation.y = -Math.PI / 2;
-    scene.add(aRig.root);
-    players.push({ team: 'AWAY', num: i + 1, name: BRA_NAMES[i], isGK, homePos: new THREE.Vector3(-c[0], 0, -c[1]), pos: aRig.root.position, vel: new THREE.Vector3(), rig: aRig, phase: i + 2, diveT: 0, diveD: 0, cards: 0 });
-  });
-
-  // Main Referee + 2 Linesmen
-  const mainRef = makeHuman(0x111827, 0x111827); mainRef.root.position.set(0, 0, -8); scene.add(mainRef.root);
-  const line1 = makeHuman(0xfacc15, 0x111827); line1.root.position.set(-18, 0, -PH / 2 - 1.2); scene.add(line1.root);
-  const line2 = makeHuman(0xfacc15, 0x111827); line2.root.position.set(18, 0, PH / 2 + 1.2); scene.add(line2.root);
-
-  // 4. GAME STATE & AUTO-START
-  const state = { paused: false, hScore: 0, aScore: 0, sec: 0, cam: 0, celeb: 0, scorer: null };
-  const ball = { pos: new THREE.Vector3(0, 0.36, 0), vel: new THREE.Vector3(), owner: null, lastTeam: 'HOME', cd: 0 };
-  let activeP = players.find(p => p.team === 'HOME' && p.num === 9); // Messi
-
-  function resetKickoff(team = 'HOME') {
-    ball.pos.set(0, 0.36, 0); ball.vel.set(0, 0, 0); ball.owner = null; ball.cd = 0.25;
-    players.forEach(p => {
-      p.pos.copy(p.homePos);
-      if (p.team === 'HOME' && p.pos.x > -1) p.pos.x = -2;
-      if (p.team === 'AWAY' && p.pos.x < 1) p.pos.x = 2;
-      p.vel.set(0, 0, 0); p.diveT = 0; p.rig.root.rotation.z = 0;
-    });
-    const st = players.find(p => p.team === team && p.num === 9);
-    if (st) { st.pos.set(team === 'HOME' ? -0.4 : 0.4, 0, 0); ball.owner = st; ball.lastTeam = team; }
-    activeP = players.find(p => p.team === 'HOME' && p.num === 9);
-  }
-  resetKickoff('HOME');
-
-  // 5. CONTROLS (JOYSTICK & BUTTONS)
-  const input = { x: 0, z: 0, sprint: false };
-  const joyZone = document.getElementById('joyZone'), joyStick = document.getElementById('joyStick');
-  let touchId = null;
-
-  function moveJoy(cx, cy) {
-    const r = joyZone.getBoundingClientRect();
-    let dx = cx - (r.left + 57), dy = cy - (r.top + 57);
-    const d = Math.hypot(dx, dy);
-    if (d > 42) { dx = (dx / d) * 42; dy = (dy / d) * 42; }
-    joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
-    input.x = dx / 42; input.z = dy / 42;
-  }
-  joyZone.addEventListener('touchstart', e => { e.preventDefault(); touchId = e.changedTouches[0].identifier; moveJoy(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, { passive: false });
-  joyZone.addEventListener('touchmove', e => { e.preventDefault(); for (let t of e.changedTouches) if (t.identifier === touchId) moveJoy(t.clientX, t.clientY); }, { passive: false });
-  const endJoy = () => { touchId = null; joyStick.style.transform = 'translate(0,0)'; input.x = 0; input.z = 0; };
-  joyZone.addEventListener('touchend', endJoy); joyZone.addEventListener('touchcancel', endJoy);
-
-  function banner(txt, ms = 2400) {
-    const b = document.getElementById('banner'); b.textContent = txt; b.classList.add('show');
-    clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('show'), ms);
-  }
-
-  function switchP(target = null) {
-    if (target && target.team === 'HOME') { activeP = target; return; }
-    const list = players.filter(p => p.team === 'HOME' && !p.isGK && p !== activeP).sort((a, b) => a.pos.distanceTo(ball.pos) - b.pos.distanceTo(ball.pos));
-    if (list[0]) activeP = list[0];
-  }
-
-  function findMate(passer, type) {
-    const dirSign = passer.team === 'HOME' ? 1 : -1;
-    let aim = new THREE.Vector3(Math.sin(passer.rig.root.rotation.y), 0, Math.cos(passer.rig.root.rotation.y));
-    if (passer === activeP &&
+<div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-black/90 px-4 py-2 rounded-full text-xs"></div>
