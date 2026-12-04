@@ -1,56 +1,452 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LIFE CITY - Open World Life Simulator 3D</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#0a1a0a;color:#fff;font-family:Arial;overflow:hidden;touch-action:none}
-canvas{display:block;width:100vw;height:100vh}
-.glass{background:rgba(10,18,33,.88);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15)}
-.btn:active{transform:scale(.96)}
-#joy{position:fixed;left:14px;bottom:14px;width:128px;height:128px;z-index:30;display:none}
-#joyBase{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.5)}
-#joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#facc15;border:2px solid #fff}
-.act{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.6);font-weight:900;display:flex;align-items:center;justify-content:center}
-</style></head><body>
-<canvas id="cv"></canvas>
-
-<!-- HUD -->
-<div id="hud" class="hidden fixed inset-0 z-20 pointer-events-none">
- <div class="absolute top-2 left-2 bg-black/70 px-3 py-1.5 rounded-xl text-xs flex gap-3"><span>💰 ₹<b id="moneyTxt">500</b></span><span>❤️ <b id="hpTxt">100</b></span><span>⚡ <b id="staminaTxt">100</b></span><span>🏠 <b id="houseTxt">Homeless</b></span></div>
- <div class="absolute top-2 right-2 bg-black/70 px-3 py-1 rounded-xl text-xs">🕐 <b id="timeTxt">08:00 AM</b> • <span id="weatherTxt">☀️ Sunny</span> • <b id="dayTxt">Day 1</b></div>
- <div class="absolute top-12 left-2 bg-black/60 px-2 py-1 rounded text-[11px] max-w-[220px]"><b>🎯 MISSION:</b> <span id="missionTxt">Go to Market - Talk to Shopkeeper</span><br><span class="text-amber-300" id="missionProg">0 / 1 • Reward ₹500</span></div>
- <div class="absolute top-2 right-2 mt-10 w-[110px] h-[110px] bg-black/60 rounded-full border overflow-hidden"><canvas id="mini" width="110" height="110"></canvas></div>
- <div class="absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/70 px-3 py-1 rounded-full text-[11px]" id="hintTxt">Walk to glowing marker • Press INTERACT</div>
- <div id="msg" class="absolute top-1/3 left-1/2 -translate-x-1/2 bg-black/85 px-4 py-2 rounded-xl font-black text-center hidden"></div>
-</div>
-<div id="joy"><div id="joyBase"></div><div id="joyKnob"></div></div>
-<div id="actions" class="hidden fixed right-3 bottom-3 w-[190px] h-[170px] z-30">
- <button id="bInteract" class="act right-[80px] bottom-[60px] w-[68px] h-[68px] bg-emerald-600 text-[10px]">INTERACT</button>
- <button id="bJump" class="act right-[8px] bottom-[70px] w-[58px] h-[58px] bg-amber-400 text-black text-[10px]">JUMP</button>
- <button id="bRun" class="act right-[10px] bottom-[4px] w-[54px] h-[54px] bg-sky-600 text-[10px]">RUN</button>
- <button id="bVehicle" class="act right-[145px] bottom-[10px] w-[52px] h-[52px] bg-purple-600 text-[9px]">VEHICLE</button>
-</div>
-
-<!-- MAIN MENU -->
-<div id="menu" class="fixed inset-0 z-40 overflow-y-auto bg-gradient-to-b from-slate-950 via-emerald-950 to-slate-900 p-3">
- <div class="max-w-2xl mx-auto text-center">
-  <div class="text-6xl">🏙️</div><h1 class="text-4xl font-black">LIFE <span class="text-amber-400">CITY</span></h1><p class="text-xs text-slate-300">Open World Life Simulator 3D • Start Poor • Build Your Life</p>
-  <div class="grid grid-cols-3 gap-2 mt-4 text-[11px]">
-   <div class="glass p-3 rounded-xl">👤 <b id="charTxt">Rahul - Poor</b><br><button onclick="cycleChar()" class="bg-amber-400 text-black px-2 py-1 rounded mt-1 font-bold">CUSTOMIZE</button></div>
-   <div class="glass p-3 rounded-xl">💰 <b id="menuMoney">₹500</b><br>Level 1 • Day 1<br><span class="text-emerald-300">Save: Auto ✓</span></div>
-   <div class="glass p-3 rounded-xl">🏠 <b id="menuHouse">Homeless</b><br>🚲 <b id="menuVehicle">On Foot</b><br><span class="text-sky-300">Job: None</span></div>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>লুডু কিং স্টাইল গেম</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: #141824;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .top-bar {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1f2638;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .board {
+      width: min(92vw, 480px);
+      height: min(92vw, 480px);
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      background: #ffffff;
+      border: 4px solid #222;
+      border-radius: 8px;
+      position: relative;
+      user-select: none;
+    }
+    .cell {
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #334155;
+      position: relative;
+    }
+    .red { background: #ef4444; color: #fff; }
+    .green { background: #22c55e; color: #fff; }
+    .yellow { background: #eab308; color: #111; }
+    .blue { background: #3b82f6; color: #fff; }
+    .safe::after {
+      content: "★";
+      font-size: 13px;
+      opacity: 0.85;
+    }
+    .home-center {
+      grid-column: 7 / 10;
+      grid-row: 7 / 10;
+      background: conic-gradient(
+        #22c55e 0deg 90deg,
+        #eab308 90deg 180deg,
+        #3b82f6 180deg 270deg,
+        #ef4444 270deg 360deg
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+      border: 2px solid #222;
+    }
+    .token {
+      position: absolute;
+      width: 5.4%;
+      height: 5.4%;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+      transform: translate(-50%, -50%);
+      transition: left 0.14s ease, top 0.14s ease, transform 0.14s ease;
+      cursor: pointer;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: bold;
+      color: #fff;
+    }
+    .token.movable {
+      z-index: 10;
+      outline: 3px solid #fff;
+      animation: pulse 0.8s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: translate(-50%, -50%) scale(1); }
+      to { transform: translate(-50%, -50%) scale(1.18); }
+    }
+    .controls {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #1f2638;
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+    button {
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #475569;
+      cursor: not-allowed;
+    }
+    .dice-box {
+      font-size: 18px;
+      font-weight: bold;
+      background: #0f172a;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+    .status {
+      font-size: 13px;
+      color: #cbd5e1;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div><strong>লুডু কিং প্রোটোটাইপ</strong></div>
+    <div id="turnBadge">চাল: লাল (আপনি)</div>
+    <div id="scoreBadge">কয়েন: 100</div>
   </div>
-  <div class="glass p-3 rounded-xl mt-3 text-left text-[11px]"><b>🎮 GAME MODES</b><div class="grid grid-cols-4 gap-2 mt-2 text-center">
-   <button onclick="setMode('Story')" class="modeBtn bg-amber-400 text-black font-bold py-2 rounded-lg">📖 STORY</button>
-   <button onclick="setMode('Free')" class="modeBtn bg-slate-800 py-2 rounded-lg">🌍 FREE ROAM</button>
-   <button onclick="setMode('Mission')" class="modeBtn bg-slate-800 py-2 rounded-lg">🎯 MISSION</button>
-   <button onclick="setMode('Daily')" class="modeBtn bg-slate-800 py-2 rounded-lg">📅 DAILY</button>
-  </div></div>
-  <div class="grid grid-cols-2 gap-2 mt-3 text-[11px]">
-   <div class="glass p-3 rounded-xl text-left"><b>💼 JOBS - Tap to Start</b><div id="jobList" class="mt-2 space-y-1"></div></div>
-   <div class="glass p-3 rounded-xl text-left"><b>🏠 PROPERTY + 🚗 VEHICLE</b><div id="shopList" class="mt-2 space-y-1"></div></div>
+
+  <div class="board" id="board">
+    <div class="home-center">HOME</div>
   </div>
-  <button onclick="startGame()" class="w-full py-4 mt-4 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-500 text-black font-black text-lg">▶ NEW GAME / CONTINUE</button>
-  <div class="flex gap-2 mt-2"><button onclick="toast('SETTINGS: Graphics High/Med/Low • Sound • Left/Right Hand')" class="flex-1 py-2 bg-slate-800 rounded-xl text-xs font-bold">⚙️ SETTINGS</button><button onclick="toast('GARAGE: Your vehicles here after you buy')" class="flex-1 py-2 bg-slate-800 rounded-xl text-xs font-bold">🚗 GARAGE</button><button onclick="saveGame();toast('Game Saved ✓')" class="flex-1 py-2 bg-emerald-700 rounded-xl text-xs font-bold">💾 SAVE</button></div>
-  <p class="text-[10px] text-slate-400 mt-2">City: New Dhaka • Residential, Market, Mall, Hospital, Police, Park, Village • 50 Missions • Day/Night + Weather</p>
- </div>
-</div>
-<div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-black/90 px-4 py-2 rounded-full text-xs"></div>
+
+  <div class="controls">
+    <button id="rollBtn">ছক্কা দিন</button>
+    <div class="dice-box" id="diceValue">ছক্কা: -</div>
+    <button id="modeBtn">মোড: ১ বনাম বট</button>
+    <div class="status" id="statusText">শুরু করতে "ছক্কা দিন" বাটনে চাপুন।</div>
+  </div>
+
+  <script>
+    const COLORS = ["red", "green", "yellow", "blue"];
+    const COLOR_NAMES = { red: "লাল", green: "সবুজ", yellow: "হলুদ", blue: "নীল" };
+
+    // ৫২টি বাইরের ঘরের স্থানাঙ্ক [row, col] (০ থেকে ১৪)
+    const MAIN_PATH = [
+      [6,1],[6,2],[6,3],[6,4],[6,5],
+      [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+      [0,7],[0,8],
+      [1,8],[2,8],[3,8],[4,8],[5,8],
+      [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+      [7,14],[8,14],
+      [8,13],[8,12],[8,11],[8,10],[8,9],
+      [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+      [14,7],[14,6],
+      [13,6],[12,6],[11,6],[10,6],[9,6],
+      [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+      [7,0],[6,0]
+    ];
+
+    const START_INDEX = { red: 1, green: 14, yellow: 27, blue: 40 };
+    const SAFE_INDICES = new Set([1, 9, 14, 22, 27, 35, 40, 48]);
+
+    const HOME_STRETCH = {
+      red:    [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+      green:  [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+      yellow: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+      blue:   [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
+    };
+
+    const BASE_SLOTS = {
+      red:    [[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]],
+      green:  [[1.5,10.5],[1.5,12.5],[3.5,10.5],[3.5,12.5]],
+      yellow: [[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]],
+      blue:   [[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]]
+    };
+
+    let state = {
+      turnIndex: 0,
+      dice: null,
+      rolled: false,
+      sixStreak: 0,
+      coins: 100,
+      botEnabled: true,
+      tokens: []
+    };
+
+    function initTokens() {
+      state.tokens = [];
+      for (const color of COLORS) {
+        for (let i = 0; i < 4; i++) {
+          // progress: -1 মানে বেসে আছে, 0..50 মূল লুপ, 51..55 হোম স্ট্রেচ, 56 মানে ফিনিশ
+          state.tokens.push({
+            id: `${color}-${i}`,
+            color,
+            index: i,
+            progress: -1
+          });
+        }
+      }
+    }
+
+    function buildBoard() {
+      const board = document.getElementById("board");
+      board.querySelectorAll(".cell").forEach(el => el.remove());
+
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.style.gridRow = r + 1;
+          cell.style.gridColumn = c + 1;
+
+          if (r < 6 && c < 6) cell.classList.add("red");
+          else if (r < 6 && c > 8) cell.classList.add("green");
+          else if (r > 8 && c > 8) cell.classList.add("yellow");
+          else if (r > 8 && c < 6) cell.classList.add("blue");
+
+          const mainIdx = MAIN_PATH.findIndex(([pr, pc]) => pr === r && pc === c);
+          if (mainIdx !== -1 && SAFE_INDICES.has(mainIdx)) {
+            cell.classList.add("safe");
+          }
+
+          if (r === 7 && c >= 1 && c <= 5) cell.classList.add("red");
+          if (c === 7 && r >= 1 && r <= 5) cell.classList.add("green");
+          if (r === 7 && c >= 9 && c <= 13) cell.classList.add("yellow");
+          if (c === 7 && r >= 9 && r <= 13) cell.classList.add("blue");
+
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    function getTokenCoords(token) {
+      if (token.progress === -1) {
+        const [r, c] = BASE_SLOTS[token.color][token.index];
+        return { row: r, col: c };
+      }
+      if (token.progress <= 50) {
+        const boardIdx = (START_INDEX[token.color] + token.progress) % 52;
+        const [r, c] = MAIN_PATH[boardIdx];
+        return { row: r + 0.5, col: c + 0.5 };
+      }
+      if (token.progress <= 55) {
+        const idx = token.progress - 51;
+        const [r, c] = HOME_STRETCH[token.color][idx];
+        return { row: r + 0.5, col: c + 0.5 };
+      }
+      return { row: 7.5, col: 7.5 };
+    }
+
+    function canMove(token, dice) {
+      if (!dice) return false;
+      if (token.progress === -1) return dice === 6;
+      if (token.progress === 56) return false;
+      return token.progress + dice <= 56;
+    }
+
+    function renderTokens() {
+      const board = document.getElementById("board");
+      board.querySelectorAll(".token").forEach(el => el.remove());
+
+      const currentColor = COLORS[state.turnIndex];
+      const isHumanTurn = !(state.botEnabled && currentColor !== "red");
+
+      state.tokens.forEach(token => {
+        const el = document.createElement("div");
+        el.className = `token ${token.color}`;
+        el.textContent = token.index + 1;
+
+        const { row, col } = getTokenCoords(token);
+        el.style.top = `${(row / 15) * 100}%`;
+        el.style.left = `${(col / 15) * 100}%`;
+
+        const movable = state.rolled && token.color === currentColor && canMove(token, state.dice) && isHumanTurn;
+        if (movable) {
+          el.classList.add("movable");
+          el.onclick = () => moveToken(token);
+        }
+
+        board.appendChild(el);
+      });
+    }
+
+    function updateUI(msg) {
+      const currentColor = COLORS[state.turnIndex];
+      document.getElementById("turnBadge").textContent =
+        `চাল: ${COLOR_NAMES[currentColor]}${state.botEnabled && currentColor !== "red" ? " (বট)" : ""}`;
+      document.getElementById("scoreBadge").textContent = `কয়েন: ${state.coins}`;
+      document.getElementById("diceValue").textContent = `ছক্কা: ${state.dice ?? "-"}`;
+      if (msg) document.getElementById("statusText").textContent = msg;
+
+      const isHumanTurn = !(state.botEnabled && currentColor !== "red");
+      document.getElementById("rollBtn").disabled = state.rolled || !isHumanTurn;
+      renderTokens();
+    }
+
+    function nextTurn(bonusTurn = false) {
+      state.rolled = false;
+      state.dice = null;
+      if (!bonusTurn) {
+        state.sixStreak = 0;
+        state.turnIndex = (state.turnIndex + 1) % COLORS.length;
+      }
+      updateUI();
+
+      const nextColor = COLORS[state.turnIndex];
+      if (state.botEnabled && nextColor !== "red") {
+        setTimeout(botPlay, 700);
+      }
+    }
+
+    function checkCut(movedToken) {
+      if (movedToken.progress < 0 || movedToken.progress > 50) return false;
+      const myBoardIdx = (START_INDEX[movedToken.color] + movedToken.progress) % 52;
+      if (SAFE_INDICES.has(myBoardIdx)) return false;
+
+      let cutAny = false;
+      state.tokens.forEach(other => {
+        if (other.color !== movedToken.color && other.progress >= 0 && other.progress <= 50) {
+          const otherBoardIdx = (START_INDEX[other.color] + other.progress) % 52;
+          if (otherBoardIdx === myBoardIdx) {
+            other.progress = -1;
+            cutAny = true;
+          }
+        }
+      });
+      return cutAny;
+    }
+
+    function moveToken(token) {
+      if (!state.rolled || !canMove(token, state.dice)) return;
+
+      if (token.progress === -1 && state.dice === 6) {
+        token.progress = 0;
+      } else {
+        token.progress += state.dice;
+      }
+
+      const cutHappened = checkCut(token);
+      const reachedHome = token.progress === 56;
+
+      if (token.color === "red" && cutHappened) state.coins += 10;
+      if (token.color === "red" && reachedHome) state.coins += 25;
+
+      const finishedCount = state.tokens.filter(t => t.color === token.color && t.progress === 56).length;
+      if (finishedCount === 4) {
+        updateUI(`${COLOR_NAMES[token.color]} জিতে গেছে! নতুন গেম শুরু হচ্ছে...`);
+        setTimeout(() => {
+          initTokens();
+          state.turnIndex = 0;
+          state.rolled = false;
+          state.dice = null;
+          updateUI("নতুন গেম শুরু হয়েছে!");
+        }, 1800);
+        return;
+      }
+
+      const bonus = state.dice === 6 || cutHappened || reachedHome;
+      const note = cutHappened
+        ? "প্রতিপক্ষের ঘুঁটি কাটা হয়েছে! বোনাস চাল।"
+        : reachedHome
+        ? "ঘুঁটি হোমে পৌঁছেছে! বোনাস চাল।"
+        : bonus
+        ? "বোনাস চাল!"
+        : "চাল সম্পন্ন।";
+
+      nextTurn(bonus);
+      document.getElementById("statusText").textContent = note;
+    }
+
+    function rollDice() {
+      if (state.rolled) return;
+      const val = Math.floor(Math.random() * 6) + 1;
+      state.dice = val;
+      state.rolled = true;
+
+      if (val === 6) {
+        state.sixStreak += 1;
+        if (state.sixStreak === 3) {
+          updateUI("টানা তিনবার ৬ পড়েছে! চাল বাতিল।");
+          setTimeout(() => nextTurn(false), 800);
+          return;
+        }
+      } else {
+        state.sixStreak = 0;
+      }
+
+      const currentColor = COLORS[state.turnIndex];
+      const validTokens = state.tokens.filter(t => t.color === currentColor && canMove(t, val));
+
+      if (validTokens.length === 0) {
+        updateUI(`${COLOR_NAMES[currentColor]} এর ছক্কায় ${val} এসেছে, কোনো চাল নেই।`);
+        setTimeout(() => nextTurn(false), 800);
+        return;
+      }
+
+      updateUI(`${COLOR_NAMES[currentColor]} এর ছক্কায় ${val} এসেছে।`);
+    }
+
+    function botPlay() {
+      const currentColor = COLORS[state.turnIndex];
+      if (!state.botEnabled || currentColor === "red") return;
+
+      rollDice();
+      setTimeout(() => {
+        if (!state.rolled || state.dice === null) return;
+        const validTokens = state.tokens.filter(t => t.color === currentColor && canMove(t, state.dice));
+        if (validTokens.length > 0) {
+          const chosen = validTokens.find(t => t.progress === -1) || validTokens[0];
+          moveToken(chosen);
+        }
+      }, 650);
+    }
+
+    document.getElementById("rollBtn").addEventListener("click", rollDice);
+    document.getElementById("modeBtn").addEventListener("click", () => {
+      state.botEnabled = !state.botEnabled;
+      document.getElementById("modeBtn").textContent = state.botEnabled ? "মোড: ১ বনাম বট" : "মোড: ৪ জন লোকাল";
+      state.rolled = false;
+      state.dice = null;
+      updateUI("মোড পরিবর্তন হয়েছে।");
+    });
+
+    buildBoard();
+    initTokens();
+    updateUI();
+  </script>
+</body>
+</html>
