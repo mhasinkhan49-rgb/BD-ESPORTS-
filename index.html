@@ -1,606 +1,403 @@
+```html
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>অ্যাকশন ফাইটিং গেম</title>
+  <title>MLK Football — Phase 6 Final Integration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Teko:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: #0f172a;
-      font-family: Arial, sans-serif;
-      color: #fff;
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       touch-action: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #060b14;
+      font-family: 'Inter', sans-serif;
+    }
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
     }
     canvas {
       display: block;
-      width: 100vw;
-      height: 100vh;
-    }
-    /* উপরের স্ট্যাটাস বার */
-    .hud {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      z-index: 10;
-    }
-    .stats-box {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #334155;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: bold;
-    }
-    .hp-bar-wrap {
-      width: 130px;
-      height: 12px;
-      background: #334155;
-      border-radius: 6px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    .hp-bar {
       width: 100%;
       height: 100%;
-      background: #22c55e;
-      transition: width 0.15s;
     }
-    /* মোবাইল কন্ট্রোল (জয়স্টিক ও অ্যাকশন বাটন) */
-    .joystick-zone {
-      position: fixed;
-      bottom: 25px;
-      left: 25px;
-      width: 120px;
-      height: 120px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      border-radius: 50%;
-      z-index: 15;
+    .font-sport {
+      font-family: 'Teko', sans-serif;
+      letter-spacing: 0.04em;
     }
-    .joystick-knob {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 48px;
-      height: 48px;
-      background: rgba(56, 189, 248, 0.8);
-      border: 2px solid #fff;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
+    /* Broadcast Scoreboard Inspired by Reference */
+    .broadcast-bar {
+      background: linear-gradient(90deg, #0b132b 0%, #14213d 100%);
+      border-bottom: 3px solid #facc15;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
     }
-    .action-buttons {
-      position: fixed;
-      bottom: 25px;
-      right: 25px;
-      display: flex;
-      gap: 16px;
-      z-index: 15;
+    .event-banner {
+      background: linear-gradient(90deg, #facc15 0%, #eab308 100%);
+      color: #090d16;
+      animation: slideInEvent 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .btn {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      border: 3px solid #fff;
-      color: #fff;
-      font-weight: bold;
-      font-size: 13px;
+    @keyframes slideInEvent {
+      from { transform: translateY(-14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    /* Ergonomic Mobile Action Buttons */
+    .action-btn {
+      border-radius: 9999px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      color: #fff;
+      font-weight: 800;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.65);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -4px 8px rgba(0,0,0,0.35);
+      transition: transform 0.08s ease, filter 0.08s ease;
       cursor: pointer;
     }
-    .btn:active { transform: scale(0.92); }
-    .btn-gun { background: rgba(239, 68, 68, 0.85); }
-    .btn-knife { background: rgba(245, 158, 11, 0.85); }
-
-    /* গেম ওভার স্ক্রিন */
-    .overlay {
+    .action-btn:active, .action-btn.pressed {
+      transform: scale(0.91);
+      filter: brightness(1.18);
+    }
+    .btn-pass {
+      background: radial-gradient(circle at 30% 30%, #4ade80, #15803d);
+      border: 2px solid #86efac;
+    }
+    .btn-through {
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0369a1);
+      border: 2px solid #7dd3fc;
+    }
+    .btn-shoot {
+      background: radial-gradient(circle at 30% 30%, #f87171, #b91c1c);
+      border: 2px solid #fca5a5;
+    }
+    .btn-sprint {
+      background: radial-gradient(circle at 30% 30%, #fbbf24, #b45309);
+      border: 2px solid #fde68a;
+    }
+    /* Floating Player Name Tags */
+    #labels-layer {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.9);
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .player-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,0.95);
+      white-space: nowrap;
       display: flex;
       flex-direction: column;
       align-items: center;
+      pointer-events: none;
+    }
+    .cursor-tri {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      margin-top: 1px;
+    }
+    /* Virtual Joystick */
+    #joystick-zone {
+      position: fixed;
+      bottom: 20px;
+      left: 22px;
+      width: 132px;
+      height: 132px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.18) 100%);
+      border: 2px solid rgba(255,255,255,0.32);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      z-index: 20;
+      display: flex;
+      align-items: center;
       justify-content: center;
-      z-index: 30;
-      text-align: center;
-      padding: 20px;
     }
-    .hidden { display: none; }
-    .start-btn {
-      margin-top: 16px;
-      padding: 12px 28px;
-      font-size: 18px;
-      font-weight: bold;
-      background: #10b981;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
+    #joystick-knob {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+      transform: translate(0px, 0px);
+      pointer-events: none;
     }
+    /* Custom scrollbar for menus */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(15,23,42,0.5); }
+    ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 9999px; }
   </style>
 </head>
 <body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="game-container"></div>
 
-  <div class="hud">
-    <div class="stats-box">
-      <div>হেলথ (HP): <span id="hpText">100</span></div>
-      <div class="hp-bar-wrap"><div class="hp-bar" id="hpBar"></div></div>
+  <!-- Floating 2D Projected Player Nameplates -->
+  <div id="labels-layer"></div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud-layer" class="hidden fixed inset-0 pointer-events-none z-20">
+    <!-- Top-Left Broadcast Scoreboard & Event Banner -->
+    <div class="absolute top-3 left-3 flex flex-col gap-1.5 max-w-[330px]">
+      <div class="broadcast-bar rounded-lg overflow-hidden flex items-center text-white">
+        <!-- Home Team -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900/90">
+          <span id="hud-home-badge" class="w-4 h-3 rounded-xs inline-block border border-white/30"></span>
+          <span id="hud-home-abbr" class="font-sport text-xl font-bold tracking-wider">ARG</span>
+        </div>
+        <!-- Score -->
+        <div class="flex items-center gap-1.5 px-3 py-1 bg-yellow-400 text-slate-950 font-sport text-2xl font-bold">
+          <span id="hud-home-score">0</span>
+          <span class="text-slate-700">-</span>
+          <span id="hud-away-score">0</span>
+        </div>
+        <!-- Away Team -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900/90">
+          <span id="hud-away-abbr" class="font-sport text-xl font-bold tracking-wider">BRA</span>
+          <span id="hud-away-badge" class="w-4 h-3 rounded-xs inline-block border border-white/30"></span>
+        </div>
+        <!-- Match Clock -->
+        <div class="px-2.5 py-1.5 bg-blue-950 text-yellow-300 font-sport text-xl font-bold border-l border-white/15">
+          <span id="hud-clock">00:00</span>
+        </div>
+        <!-- MLK Emblem -->
+        <div class="px-2 py-1.5 bg-gradient-to-br from-blue-600 to-indigo-800 font-sport text-sm font-bold text-white">
+          MLK
+        </div>
+      </div>
+
+      <!-- Dynamic Event Banner (Goals, Bookings, Offside, Throw-in, Set Pieces) -->
+      <div id="hud-event-banner" class="hidden event-banner rounded-md px-3 py-1 shadow-lg flex items-center justify-between gap-3">
+        <div>
+          <div id="hud-event-title" class="text-[11px] font-black uppercase tracking-wider text-slate-900">GOAL!</div>
+          <div id="hud-event-sub" class="text-xs font-bold text-slate-950">Lionel Messi 14'</div>
+        </div>
+        <span id="hud-event-icon" class="text-lg">⚽</span>
+      </div>
     </div>
-    <div class="stats-box">
-      <div>ওয়েভ: <span id="waveText">1</span></div>
-      <div>কিল: <span id="scoreText">0</span></div>
+
+    <!-- Top-Right Controls: Camera, Audio, Pause -->
+    <div class="absolute top-3 right-3 flex items-center gap-2 pointer-events-auto">
+      <button id="btn-cam-toggle" class="px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold border border-white/20 backdrop-blur-md shadow-lg active:scale-95 transition">
+        🎥 <span id="cam-mode-label">Broadcast</span>
+      </button>
+      <button id="btn-sound-toggle" class="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-white text-sm font-bold border border-white/20 backdrop-blur-md shadow-lg active:scale-95 transition" title="Toggle Sound & Commentary">
+        🔊
+      </button>
+      <button id="btn-pause" class="w-10 h-10 rounded-xl bg-slate-900/85 hover:bg-slate-800 text-white font-black border border-white/25 backdrop-blur-md shadow-lg flex items-center justify-center active:scale-95 transition">
+        ❚❚
+      </button>
+    </div>
+
+    <!-- Live Commentary Subtitle Bar -->
+    <div id="commentary-bar" class="absolute top-16 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-slate-950/75 border border-white/15 text-white text-xs font-semibold tracking-wide shadow-md backdrop-blur-sm max-w-[85vw] truncate">
+      🎙️ <span id="commentary-text">Welcome to MLK Football! Kick-off is underway.</span>
+    </div>
+
+    <!-- Stamina & Shot Power Gauge (Center Bottom above Radar) -->
+    <div class="absolute bottom-[112px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 w-40">
+      <div id="power-bar-wrap" class="hidden w-full h-2.5 bg-slate-950/85 rounded-full overflow-hidden border border-white/30 p-0.5">
+        <div id="power-bar-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-red-500"></div>
+      </div>
+      <div class="w-28 h-1.5 bg-slate-950/70 rounded-full overflow-hidden border border-white/15">
+        <div id="stamina-bar-fill" class="h-full w-full bg-cyan-400 transition-all duration-100"></div>
+      </div>
+    </div>
+
+    <!-- Bottom-Center Tactical Radar / Minimap -->
+    <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded-lg overflow-hidden border border-white/35 bg-emerald-950/75 shadow-xl backdrop-blur-xs">
+      <canvas id="radar-canvas" width="144" height="92"></canvas>
+    </div>
+
+    <!-- Bottom-Left Virtual Analog Joystick -->
+    <div id="joystick-zone" class="pointer-events-auto">
+      <div class="absolute top-2 text-[9px] text-white/40 font-bold">▲</div>
+      <div class="absolute bottom-2 text-[9px] text-white/40 font-bold">▼</div>
+      <div class="absolute left-2 text-[9px] text-white/40 font-bold">◀</div>
+      <div class="absolute right-2 text-[9px] text-white/40 font-bold">▶</div>
+      <div id="joystick-knob"></div>
+    </div>
+
+    <!-- Bottom-Right Mobile Action Buttons -->
+    <div class="absolute bottom-4 right-4 w-[196px] h-[175px] pointer-events-auto">
+      <!-- SHOOT / CLEAR -->
+      <button id="btn-shoot" class="action-btn btn-shoot absolute right-0 top-1 w-[74px] h-[74px]">
+        <span class="text-lg leading-none">⚽</span>
+        <span id="lbl-shoot" class="text-[11px] uppercase tracking-wider mt-0.5">Shoot</span>
+      </button>
+      <!-- THROUGH PASS / GK RUSH -->
+      <button id="btn-through" class="action-btn btn-through absolute left-6 top-0 w-[62px] h-[62px]">
+        <span class="text-sm leading-none">↗</span>
+        <span id="lbl-through" class="text-[10px] uppercase tracking-wider mt-0.5">Through</span>
+      </button>
+      <!-- PASS / SWITCH -->
+      <button id="btn-pass" class="action-btn btn-pass absolute left-0 bottom-1 w-[72px] h-[72px]">
+        <span class="text-base leading-none">⚡</span>
+        <span id="lbl-pass" class="text-[11px] uppercase tracking-wider mt-0.5">Pass</span>
+      </button>
+      <!-- SPRINT / TACKLE -->
+      <button id="btn-sprint" class="action-btn btn-sprint absolute right-2 bottom-0 w-[62px] h-[62px]">
+        <span class="text-sm leading-none">💨</span>
+        <span id="lbl-sprint" class="text-[10px] uppercase tracking-wider mt-0.5">Sprint</span>
+      </button>
+    </div>
+
+    <!-- Goal Celebration / Set Piece Overlay Banner -->
+    <div id="big-overlay-banner" class="hidden fixed inset-0 flex items-center justify-center pointer-events-none z-30">
+      <div class="px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-950/90 via-indigo-900/95 to-blue-950/90 border-2 border-yellow-400 shadow-2xl text-center transform scale-100">
+        <div id="big-overlay-title" class="font-sport text-5xl sm:text-6xl font-bold text-yellow-400 tracking-widest drop-shadow">GOOOAL!</div>
+        <div id="big-overlay-sub" class="text-white text-sm sm:text-base font-bold mt-1">Lionel Messi • Argentina</div>
+      </div>
     </div>
   </div>
 
-  <canvas id="gameCanvas"></canvas>
+  <!-- MAIN MENU SCREEN -->
+  <div id="main-menu" class="fixed inset-0 z-40 flex items-center justify-center bg-gradient-to-br from-slate-950/90 via-blue-950/85 to-slate-950/95 backdrop-blur-md p-3 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-slate-900/90 border border-white/15 rounded-2xl shadow-2xl p-5 sm:p-6 text-white">
+      <!-- Brand Header -->
+      <div class="flex flex-col sm:flex-row items-center justify-between border-b border-white/10 pb-4 mb-4 gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-yellow-400 via-amber-500 to-orange-600 flex items-center justify-center text-slate-950 font-sport text-3xl font-black shadow-lg">
+            MLK
+          </div>
+          <div>
+            <h1 class="font-sport text-4xl font-bold tracking-wide leading-none text-white">MLK FOOTBALL <span class="text-yellow-400">26</span></h1>
+            <p class="text-xs text-cyan-300 font-semibold tracking-wider uppercase">Phase 6 • Complete 3D Stadium Edition</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">● 3D WebGL Ready</span>
+        </div>
+      </div>
 
-  <!-- বাম পাশে মুভমেন্ট জয়স্টিক -->
-  <div class="joystick-zone" id="joyZone">
-    <div class="joystick-knob" id="joyKnob"></div>
+      <!-- Team Selection Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        <!-- Home Team -->
+        <div class="bg-slate-800/75 p-3.5 rounded-xl border border-white/10">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1.5">Your Club / Nation (Home)</label>
+          <select id="select-home-team" class="w-full bg-slate-950 border border-white/20 rounded-lg px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
+            <option value="ARG" selected>🇦🇷 Argentina (Messi, Di María)</option>
+            <option value="BAR">🔵🔴 FC Barcelona (Yamal, Pedri)</option>
+            <option value="RMA">⚪ Real Madrid (Mbappé, Bellingham)</option>
+            <option value="BAN">🇧🇩 Bangladesh (Jamal, Hamza)</option>
+          </select>
+        </div>
+
+        <!-- Away Team -->
+        <div class="bg-slate-800/75 p-3.5 rounded-xl border border-white/10">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-rose-300 mb-1.5">Opponent AI Team (Away)</label>
+          <select id="select-away-team" class="w-full bg-slate-950 border border-white/20 rounded-lg px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
+            <option value="BRA" selected>🇧🇷 Brazil (Neymar Jr, Raphinha)</option>
+            <option value="MCI">🩵 Manchester City (Haaland, De Bruyne)</option>
+            <option value="ELC">🟢⚪ Elche CF (Fer Niño, Dituro)</option>
+            <option value="IND">🇮🇳 India (Chhetri, Sandesh)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tactical & Match Options -->
+      <div class="grid grid-cols-3 gap-2.5 mb-5">
+        <div class="bg-slate-800/75 p-2.5 rounded-xl border border-white/10">
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Formation</label>
+          <select id="select-formation" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-xs font-bold text-white">
+            <option value="4-3-3" selected>4-3-3 Attack</option>
+            <option value="4-4-2">4-4-2 Classic</option>
+            <option value="4-2-3-1">4-2-3-1 Control</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-800/75 p-2.5 rounded-xl border border-white/10">
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Half Length</label>
+          <select id="select-duration" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-xs font-bold text-white">
+            <option value="90">3 Min (Fast)</option>
+            <option value="150" selected>5 Min (Standard)</option>
+            <option value="240">8 Min (Full)</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-800/75 p-2.5 rounded-xl border border-white/10">
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Commentary</label>
+          <select id="select-lang" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-xs font-bold text-white">
+            <option value="en" selected>English Live</option>
+            <option value="bn">বাংলা ধারাভাষ্য</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Controls Info Pill -->
+      <div class="bg-slate-950/70 border border-white/10 rounded-xl p-3 mb-5 text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
+        <span>🕹️ <b>Mobile:</b> Left Joystick + Action Buttons</span>
+        <span>⌨️ <b>Desktop:</b> WASD/Arrows + [S] Pass, [W] Through, [D] Shoot, [Shift] Sprint</span>
+      </div>
+
+      <!-- Kick Off CTA -->
+      <button id="btn-kickoff" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:brightness-110 text-slate-950 font-sport text-3xl font-bold tracking-wider shadow-xl active:scale-[0.99] transition cursor-pointer">
+        ⚽ KICK OFF MATCH
+      </button>
+    </div>
   </div>
 
-  <!-- ডান পাশে বন্দুক ও ছুরি বাটন -->
-  <div class="action-buttons">
-    <button class="btn btn-knife" id="knifeBtn">🔪<br>ছুরি</button>
-    <button class="btn btn-gun" id="gunBtn">🔫<br>বন্দুক</button>
+  <!-- PAUSE MENU MODAL -->
+  <div id="pause-menu" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-white/20 rounded-2xl p-6 text-white shadow-2xl text-center">
+      <h2 class="font-sport text-4xl font-bold text-yellow-400 mb-1">MATCH PAUSED</h2>
+      <p id="pause-score-summary" class="text-sm text-slate-300 font-semibold mb-5">ARG 0 - 0 BRA</p>
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-resume" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg cursor-pointer">▶ Resume Match</button>
+        <button id="btn-pause-cam" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-white/15 cursor-pointer">🎥 Switch Camera View</button>
+        <button id="btn-restart" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm cursor-pointer">🔄 Restart Match</button>
+        <button id="btn-quit" class="w-full py-2.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-sm cursor-pointer">🏠 Quit to Main Menu</button>
+      </div>
+    </div>
   </div>
 
-  <!-- শুরু / গেম ওভার পর্দা -->
-  <div class="overlay" id="overlay">
-    <h1 id="overlayTitle">সারভাইভাল ফাইটার</h1>
-    <p id="overlayDesc">সামনে থেকে আসা এনিমিদের বন্দুক ও ছুরি দিয়ে শেষ করো!</p>
-    <button class="start-btn" id="startBtn">গেম শুরু করুন</button>
-  </div>
+  <!-- FULL TIME SUMMARY MODAL -->
+  <div id="fulltime-menu" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="w-full max-w-md bg-slate-900 border-2 border-yellow-400/70 rounded-2xl p-6 text-white shadow-2xl text-center">
+      <div class="inline-block px-3 py-0.5 rounded-full bg-yellow-400 text-slate-950 text-xs font-black uppercase tracking-widest mb-2">Full Time</div>
+      <h2 id="ft-result-headline" class="font-sport text-4xl font-bold text-white mb-3">ARGENTINA WIN!</h2>
+      <div class="flex items-center justify-center gap-5 bg-slate-950/80 py-3 px-5 rounded-xl border border-white/10 mb-4">
+        <div class="text-center">
+          <div id="ft-home-name" class="font-sport text-2xl font-bold text-cyan-300">ARG</div>
+        </div>
+        <div class="font-sport text-5xl font-bold text-yellow-400">
+          <span id="ft-home-score">0</span> - <span id="ft-away-score">0</span>
+        </div>
+        <div class="text-center">
+          <div id="ft-away-name" class="font-sport text-2xl font-bold text-rose-300">BRA</div>
+        </div>
+      </div>
 
-  <script>
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resize);
-    resize();
-
-    // সহজ ওয়েব অডিও সাউন্ড ইফেক্ট (কোনো এক্সটার্নাল ফাইল লাগবে না)
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playSound(type) {
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      const now = audioCtx.currentTime;
-      if (type === "gun") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-        osc.start(now);
-        osc.stop(now + 0.12);
-      } else if (type === "knife") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(750, now);
-        osc.frequency.exponentialRampToValueAtTime(180, now + 0.09);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
-        osc.start(now);
-        osc.stop(now + 0.09);
-      } else if (type === "hit") {
-        osc.type = "square";
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(55, now + 0.1);
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-        osc.start(now);
-        osc.stop(now + 0.1);
-      }
-    }
-
-    // গেম স্টেট
-    let running = false;
-    let score = 0;
-    let wave = 1;
-    let spawnTimer = 0;
-
-    const player = {
-      x: canvas.width / 2,
-      y: canvas.height / 2,
-      r: 20,
-      speed: 4.2,
-      hp: 100,
-      maxHp: 100,
-      angle: 0,
-      knifeSlashTimer: 0,
-      gunCooldown: 0
-    };
-
-    let bullets = [];
-    let enemies = [];
-    let particles = [];
-    let medkits = [];
-
-    // কীবোর্ড ও জয়স্টিক ইনপুট
-    const keys = {};
-    window.addEventListener("keydown", e => {
-      keys[e.key.toLowerCase()] = true;
-      if (e.key === " " || e.key.toLowerCase() === "j") fireGun();
-      if (e.key.toLowerCase() === "k") slashKnife();
-    });
-    window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
-
-    // টাচ জয়স্টিক লজিক
-    const joyZone = document.getElementById("joyZone");
-    const joyKnob = document.getElementById("joyKnob");
-    let joyInput = { x: 0, y: 0 };
-    let joyTouchId = null;
-
-    joyZone.addEventListener("touchstart", e => {
-      e.preventDefault();
-      const t = e.changedTouches[0];
-      joyTouchId = t.identifier;
-      updateJoystick(t.clientX, t.clientY);
-    });
-
-    joyZone.addEventListener("touchmove", e => {
-      e.preventDefault();
-      for (const t of e.changedTouches) {
-        if (t.identifier === joyTouchId) {
-          updateJoystick(t.clientX, t.clientY);
-        }
-      }
-    });
-
-    function resetJoystick() {
-      joyTouchId = null;
-      joyInput = { x: 0, y: 0 };
-      joyKnob.style.transform = `translate(-50%, -50%)`;
-    }
-    joyZone.addEventListener("touchend", e => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === joyTouchId) resetJoystick();
-      }
-    });
-    joyZone.addEventListener("touchcancel", resetJoystick);
-
-    function updateJoystick(clientX, clientY) {
-      const rect = joyZone.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      let dx = clientX - cx;
-      let dy = clientY - cy;
-      const maxDist = rect.width / 2 - 15;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxDist) {
-        dx = (dx / dist) * maxDist;
-        dy = (dy / dist) * maxDist;
-      }
-      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-      joyInput.x = dx / maxDist;
-      joyInput.y = dy / maxDist;
-    }
-
-    // অটো-এইম: সবসময় সবচেয়ে কাছের এনিমির দিকে তাক করবে (মোবাইলে খেলতে সুবিধা হবে)
-    function aimNearestEnemy() {
-      if (enemies.length === 0) return;
-      let nearest = enemies[0];
-      let minDist = Infinity;
-      for (const en of enemies) {
-        const d = Math.hypot(en.x - player.x, en.y - player.y);
-        if (d < minDist) {
-          minDist = d;
-          nearest = en;
-        }
-      }
-      player.angle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
-    }
-
-    // বন্দুক ফায়ার
-    function fireGun() {
-      if (!running || player.gunCooldown > 0) return;
-      aimNearestEnemy();
-      playSound("gun");
-      player.gunCooldown = 12;
-      bullets.push({
-        x: player.x + Math.cos(player.angle) * 24,
-        y: player.y + Math.sin(player.angle) * 24,
-        vx: Math.cos(player.angle) * 11,
-        vy: Math.sin(player.angle) * 11,
-        damage: 25
-      });
-    }
-
-    // ছুরি দিয়ে কাছের এনিমিকে আঘাত (একসাথে একাধিক এনিমি কাটবে)
-    function slashKnife() {
-      if (!running || player.knifeSlashTimer > 0) return;
-      aimNearestEnemy();
-      playSound("knife");
-      player.knifeSlashTimer = 14;
-      const knifeRange = 78;
-
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        const en = enemies[i];
-        const d = Math.hypot(en.x - player.x, en.y - player.y);
-        if (d <= knifeRange + en.r) {
-          en.hp -= 55; // ছুরির ড্যামেজ বন্দুকের চেয়ে বেশি
-          // ধাক্কা দিয়ে পেছনে পাঠানো (Knockback)
-          const pushAngle = Math.atan2(en.y - player.y, en.x - player.x);
-          en.x += Math.cos(pushAngle) * 28;
-          en.y += Math.sin(pushAngle) * 28;
-          spawnParticles(en.x, en.y, "#f59e0b", 8);
-          if (en.hp <= 0) killEnemy(i);
-        }
-      }
-    }
-
-    document.getElementById("gunBtn").addEventListener("touchstart", e => { e.preventDefault(); fireGun(); });
-    document.getElementById("gunBtn").addEventListener("click", fireGun);
-
-    document.getElementById("knifeBtn").addEventListener("touchstart", e => { e.preventDefault(); slashKnife(); });
-    document.getElementById("knifeBtn").addEventListener("click", slashKnife);
-
-    function spawnParticles(x, y, color, count) {
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 1 + Math.random() * 4;
-        particles.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          life: 20,
-          color
-        });
-      }
-    }
-
-    function spawnEnemy() {
-      // স্ক্রিনের চারপাশের যেকোনো দিক থেকে এনিমি আসবে
-      const side = Math.floor(Math.random() * 4);
-      let x, y;
-      if (side === 0) { x = Math.random() * canvas.width; y = -30; }
-      else if (side === 1) { x = canvas.width + 30; y = Math.random() * canvas.height; }
-      else if (side === 2) { x = Math.random() * canvas.width; y = canvas.height + 30; }
-      else { x = -30; y = Math.random() * canvas.height; }
-
-      const isBoss = Math.random() < 0.15 && wave >= 2;
-      enemies.push({
-        x, y,
-        r: isBoss ? 26 : 17,
-        speed: isBoss ? 1.4 + wave * 0.08 : 1.9 + wave * 0.12,
-        hp: isBoss ? 110 + wave * 20 : 45 + wave * 8,
-        maxHp: isBoss ? 110 + wave * 20 : 45 + wave * 8,
-        color: isBoss ? "#a855f7" : "#ef4444"
-      });
-    }
-
-    function killEnemy(index) {
-      const en = enemies[index];
-      spawnParticles(en.x, en.y, en.color, 14);
-      // ২০% সম্ভাবনায় হেলথ কিট ড্রপ করবে
-      if (Math.random() < 0.2) {
-        medkits.push({ x: en.x, y: en.y, r: 12 });
-      }
-      enemies.splice(index, 1);
-      score += 1;
-      wave = Math.floor(score / 8) + 1;
-      updateHUD();
-    }
-
-    function updateHUD() {
-      document.getElementById("hpText").textContent = Math.max(0, Math.ceil(player.hp));
-      document.getElementById("hpBar").style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
-      document.getElementById("scoreText").textContent = score;
-      document.getElementById("waveText").textContent = wave;
-    }
-
-    function resetGame() {
-      player.x = canvas.width / 2;
-      player.y = canvas.height / 2;
-      player.hp = 100;
-      score = 0;
-      wave = 1;
-      bullets = [];
-      enemies = [];
-      particles = [];
-      medkits = [];
-      running = true;
-      document.getElementById("overlay").classList.add("hidden");
-      updateHUD();
-      requestAnimationFrame(loop);
-    }
-
-    document.getElementById("startBtn").addEventListener("click", resetGame);
-
-    function loop() {
-      if (!running) return;
-
-      // ব্যাকগ্রাউন্ড গ্রিড আঁকা
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 1;
-      for (let x = 0; x < canvas.width; x += 40) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-      }
-      for (let y = 0; y < canvas.height; y += 40) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
-
-      // প্লেয়ার মুভমেন্ট (জয়স্টিক + কীবোর্ড)
-      let vx = joyInput.x;
-      let vy = joyInput.y;
-      if (keys["w"] || keys["arrowup"]) vy -= 1;
-      if (keys["s"] || keys["arrowdown"]) vy += 1;
-      if (keys["a"] || keys["arrowleft"]) vx -= 1;
-      if (keys["d"] || keys["arrowright"]) vx += 1;
-
-      const mag = Math.hypot(vx, vy);
-      if (mag > 1) { vx /= mag; vy /= mag; }
-
-      player.x = Math.max(player.r, Math.min(canvas.width - player.r, player.x + vx * player.speed));
-      player.y = Math.max(player.r, Math.min(canvas.height - player.r, player.y + vy * player.speed));
-
-      if (mag > 0.1 && enemies.length === 0) {
-        player.angle = Math.atan2(vy, vx);
-      } else {
-        aimNearestEnemy();
-      }
-
-      if (player.gunCooldown > 0) player.gunCooldown--;
-      if (player.knifeSlashTimer > 0) player.knifeSlashTimer--;
-
-      // এনিমি স্পন
-      spawnTimer++;
-      const spawnRate = Math.max(28, 85 - wave * 6);
-      if (spawnTimer >= spawnRate) {
-        spawnEnemy();
-        spawnTimer = 0;
-      }
-
-      // মেডকিট সংগ্রহ
-      for (let i = medkits.length - 1; i >= 0; i--) {
-        const m = medkits[i];
-        ctx.fillStyle = "#22c55e";
-        ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(m.x - 6, m.y - 2, 12, 4);
-        ctx.fillRect(m.x - 2, m.y - 6, 4, 12);
-
-        if (Math.hypot(player.x - m.x, player.y - m.y) < player.r + m.r) {
-          player.hp = Math.min(player.maxHp, player.hp + 25);
-          medkits.splice(i, 1);
-          updateHUD();
-        }
-      }
-
-      // বুলেট আপডেট ও আঁকা
-      for (let i = bullets.length - 1; i >= 0; i--) {
-        const b = bullets[i];
-        b.x += b.vx;
-        b.y += b.vy;
-
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) {
-          bullets.splice(i, 1);
-          continue;
-        }
-
-        for (let j = enemies.length - 1; j >= 0; j--) {
-          const en = enemies[j];
-          if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + 5) {
-            en.hp -= b.damage;
-            playSound("hit");
-            spawnParticles(b.x, b.y, "#fde047", 5);
-            bullets.splice(i, 1);
-            if (en.hp <= 0) killEnemy(j);
-            break;
-          }
-        }
-      }
-
-      // এনিমি মুভমেন্ট ও প্লেয়ারকে আক্রমণ
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        const en = enemies[i];
-        const ang = Math.atan2(player.y - en.y, player.x - en.x);
-        en.x += Math.cos(ang) * en.speed;
-        en.y += Math.sin(ang) * en.speed;
-
-        // প্লেয়ারের গায়ে লাগলে হেলথ কমবে
-        if (Math.hypot(player.x - en.x, player.y - en.y) < player.r + en.r) {
-          player.hp -= 0.45;
-          updateHUD();
-          if (player.hp <= 0) {
-            running = false;
-            document.getElementById("overlayTitle").textContent = "গেম ওভার!";
-            document.getElementById("overlayDesc").textContent = `তুমি ওয়েভ ${wave} পর্যন্ত গিয়েছ এবং মোট ${score} জন এনিমি মেরেছ!`;
-            document.getElementById("startBtn").textContent = "আবার খেলুন";
-            document.getElementById("overlay").classList.remove("hidden");
-            return;
-          }
-        }
-
-        // এনিমি আঁকা
-        ctx.fillStyle = en.color;
-        ctx.beginPath();
-        ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // এনিমির মাথার ওপর হেলথ বার
-        const hpRatio = Math.max(0, en.hp / en.maxHp);
-        ctx.fillStyle = "#334155";
-        ctx.fillRect(en.x - 16, en.y - en.r - 10, 32, 5);
-        ctx.fillStyle = "#ef4444";
-        ctx.fillRect(en.x - 16, en.y - en.r - 10, 32 * hpRatio, 5);
-      }
-
-      // ছুরির স্ল্যাশ অ্যানিমেশন আঁকা
-      if (player.knifeSlashTimer > 0) {
-        ctx.save();
-        ctx.translate(player.x, player.y);
-        ctx.rotate(player.angle);
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.85)";
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.arc(0, 0, 58, -0.9, 0.9);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // প্লেয়ার ও হাতে বন্দুক আঁকা
-      ctx.save();
-      ctx.translate(player.x, player.y);
-      ctx.rotate(player.angle);
-
-      // প্লেয়ার বডি
-      ctx.fillStyle = "#38bdf8";
-      ctx.beginPath();
-      ctx.arc(0, 0, player.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // হাতে বন্দুক
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillRect(10, -4, 18, 8);
-      ctx.restore();
-
-      // পার্টিকেল ইফেক্ট
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life--;
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x, p.y, 4, 4);
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-
-      requestAnimationFrame(loop);
-    }
-  </script>
-</body>
-</html>
-
+      <!-- Match Stats -->
+      <div class="bg-slate-800/60 rounded-xl p-3.5 text-xs space-y-2 mb-5 border border-white/10">
+        <div class="flex justify-between font-bold">
+          <span id="stat-poss-h">50%</span>
+          <span class="text-slate-400 uppercase">Possession</span>
+          <span id="stat-poss-a">50%</span>
+        </div>
+        <div class="flex justify-between font-bold">
+          <span id="stat-shots-h">0</span>
+          <span class="text-slate-400 uppercase">Shots</span>
+          <span id="stat-shots-a">0</span>
+        </d
