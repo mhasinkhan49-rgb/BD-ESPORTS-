@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MLK Football — Phase 6 Final Integration</title>
+  <title>MLK Football — Phase 6</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Teko:wght@600;700&display=swap" rel="stylesheet">
@@ -14,7 +14,6 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      touch-action: none;
     }
     html, body {
       margin: 0;
@@ -24,6 +23,7 @@
       overflow: hidden;
       background-color: #060b14;
       font-family: 'Inter', sans-serif;
+      touch-action: none;
     }
     #game-container {
       position: fixed;
@@ -41,7 +41,6 @@
       font-family: 'Teko', sans-serif;
       letter-spacing: 0.04em;
     }
-    /* Broadcast Scoreboard Inspired by Reference */
     .broadcast-bar {
       background: linear-gradient(90deg, #0b132b 0%, #14213d 100%);
       border-bottom: 3px solid #facc15;
@@ -50,13 +49,12 @@
     .event-banner {
       background: linear-gradient(90deg, #facc15 0%, #eab308 100%);
       color: #090d16;
-      animation: slideInEvent 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: slideInEvent 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
     @keyframes slideInEvent {
-      from { transform: translateY(-14px); opacity: 0; }
+      from { transform: translateY(-12px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-    /* Ergonomic Mobile Action Buttons */
     .action-btn {
       border-radius: 9999px;
       display: flex;
@@ -65,10 +63,11 @@
       justify-content: center;
       color: #fff;
       font-weight: 800;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.65);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.7);
       box-shadow: 0 8px 18px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -4px 8px rgba(0,0,0,0.35);
       transition: transform 0.08s ease, filter 0.08s ease;
       cursor: pointer;
+      touch-action: none;
     }
     .action-btn:active, .action-btn.pressed {
       transform: scale(0.91);
@@ -90,7 +89,6 @@
       background: radial-gradient(circle at 30% 30%, #fbbf24, #b45309);
       border: 2px solid #fde68a;
     }
-    /* Floating Player Name Tags */
     #labels-layer {
       position: fixed;
       inset: 0;
@@ -118,7 +116,6 @@
       border-right: 5px solid transparent;
       margin-top: 1px;
     }
-    /* Virtual Joystick */
     #joystick-zone {
       position: fixed;
       bottom: 20px;
@@ -133,6 +130,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      touch-action: none;
     }
     #joystick-knob {
       width: 54px;
@@ -143,51 +141,62 @@
       transform: translate(0px, 0px);
       pointer-events: none;
     }
-    /* Custom scrollbar for menus */
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: rgba(15,23,42,0.5); }
-    ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 9999px; }
+    #error-banner {
+      display: none;
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      max-width: 92vw;
+      background: rgba(127, 29, 29, 0.95);
+      color: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
   </style>
 </head>
 <body>
+  <!-- Diagnostic Banner if any runtime error occurs -->
+  <div id="error-banner"></div>
+
   <!-- 3D WebGL Canvas Container -->
   <div id="game-container"></div>
 
   <!-- Floating 2D Projected Player Nameplates -->
   <div id="labels-layer"></div>
 
-  <!-- IN-GAME HUD -->
-  <div id="hud-layer" class="hidden fixed inset-0 pointer-events-none z-20">
+  <!-- LIVE MATCH HUD (Visible immediately on load) -->
+  <div id="hud-layer" class="fixed inset-0 pointer-events-none z-20">
     <!-- Top-Left Broadcast Scoreboard & Event Banner -->
-    <div class="absolute top-3 left-3 flex flex-col gap-1.5 max-w-[330px]">
+    <div class="absolute top-3 left-3 flex flex-col gap-1.5 max-w-[340px]">
       <div class="broadcast-bar rounded-lg overflow-hidden flex items-center text-white">
-        <!-- Home Team -->
         <div class="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900/90">
           <span id="hud-home-badge" class="w-4 h-3 rounded-xs inline-block border border-white/30"></span>
           <span id="hud-home-abbr" class="font-sport text-xl font-bold tracking-wider">ARG</span>
         </div>
-        <!-- Score -->
         <div class="flex items-center gap-1.5 px-3 py-1 bg-yellow-400 text-slate-950 font-sport text-2xl font-bold">
           <span id="hud-home-score">0</span>
           <span class="text-slate-700">-</span>
           <span id="hud-away-score">0</span>
         </div>
-        <!-- Away Team -->
         <div class="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900/90">
           <span id="hud-away-abbr" class="font-sport text-xl font-bold tracking-wider">BRA</span>
           <span id="hud-away-badge" class="w-4 h-3 rounded-xs inline-block border border-white/30"></span>
         </div>
-        <!-- Match Clock -->
         <div class="px-2.5 py-1.5 bg-blue-950 text-yellow-300 font-sport text-xl font-bold border-l border-white/15">
           <span id="hud-clock">00:00</span>
         </div>
-        <!-- MLK Emblem -->
         <div class="px-2 py-1.5 bg-gradient-to-br from-blue-600 to-indigo-800 font-sport text-sm font-bold text-white">
           MLK
         </div>
       </div>
 
-      <!-- Dynamic Event Banner (Goals, Bookings, Offside, Throw-in, Set Pieces) -->
+      <!-- Dynamic Event Banner -->
       <div id="hud-event-banner" class="hidden event-banner rounded-md px-3 py-1 shadow-lg flex items-center justify-between gap-3">
         <div>
           <div id="hud-event-title" class="text-[11px] font-black uppercase tracking-wider text-slate-900">GOAL!</div>
@@ -197,10 +206,13 @@
       </div>
     </div>
 
-    <!-- Top-Right Controls: Camera, Audio, Pause -->
-    <div class="absolute top-3 right-3 flex items-center gap-2 pointer-events-auto">
-      <button id="btn-cam-toggle" class="px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold border border-white/20 backdrop-blur-md shadow-lg active:scale-95 transition">
+    <!-- Top-Right Controls: Camera, Language, Audio, Pause -->
+    <div class="absolute top-3 right-3 flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+      <button id="btn-cam-toggle" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold border border-white/20 backdrop-blur-md shadow-lg active:scale-95 transition">
         🎥 <span id="cam-mode-label">Broadcast</span>
+      </button>
+      <button id="btn-lang-toggle" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-yellow-300 text-xs font-extrabold border border-white/20 backdrop-blur-md shadow-lg active:scale-95 transition" title="Switch Commentary Language">
+        <span id="lang-mode-label">EN</span>
       </button>
       <button id="btn-sound-toggle" class="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-white text-sm font-bold border border-white/20 backdrop-blur-md shadow-lg active:scale-95 transition" title="Toggle Sound & Commentary">
         🔊
@@ -212,10 +224,10 @@
 
     <!-- Live Commentary Subtitle Bar -->
     <div id="commentary-bar" class="absolute top-16 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-slate-950/75 border border-white/15 text-white text-xs font-semibold tracking-wide shadow-md backdrop-blur-sm max-w-[85vw] truncate">
-      🎙️ <span id="commentary-text">Welcome to MLK Football! Kick-off is underway.</span>
+      🎙️ <span id="commentary-text">Kick off! MLK Stadium is alive!</span>
     </div>
 
-    <!-- Stamina & Shot Power Gauge (Center Bottom above Radar) -->
+    <!-- Stamina & Shot Power Gauge -->
     <div class="absolute bottom-[112px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 w-40">
       <div id="power-bar-wrap" class="hidden w-full h-2.5 bg-slate-950/85 rounded-full overflow-hidden border border-white/30 p-0.5">
         <div id="power-bar-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-red-500"></div>
@@ -241,22 +253,18 @@
 
     <!-- Bottom-Right Mobile Action Buttons -->
     <div class="absolute bottom-4 right-4 w-[196px] h-[175px] pointer-events-auto">
-      <!-- SHOOT / CLEAR -->
       <button id="btn-shoot" class="action-btn btn-shoot absolute right-0 top-1 w-[74px] h-[74px]">
         <span class="text-lg leading-none">⚽</span>
         <span id="lbl-shoot" class="text-[11px] uppercase tracking-wider mt-0.5">Shoot</span>
       </button>
-      <!-- THROUGH PASS / GK RUSH -->
       <button id="btn-through" class="action-btn btn-through absolute left-6 top-0 w-[62px] h-[62px]">
         <span class="text-sm leading-none">↗</span>
         <span id="lbl-through" class="text-[10px] uppercase tracking-wider mt-0.5">Through</span>
       </button>
-      <!-- PASS / SWITCH -->
       <button id="btn-pass" class="action-btn btn-pass absolute left-0 bottom-1 w-[72px] h-[72px]">
         <span class="text-base leading-none">⚡</span>
         <span id="lbl-pass" class="text-[11px] uppercase tracking-wider mt-0.5">Pass</span>
       </button>
-      <!-- SPRINT / TACKLE -->
       <button id="btn-sprint" class="action-btn btn-sprint absolute right-2 bottom-0 w-[62px] h-[62px]">
         <span class="text-sm leading-none">💨</span>
         <span id="lbl-sprint" class="text-[10px] uppercase tracking-wider mt-0.5">Sprint</span>
@@ -265,109 +273,62 @@
 
     <!-- Goal Celebration / Set Piece Overlay Banner -->
     <div id="big-overlay-banner" class="hidden fixed inset-0 flex items-center justify-center pointer-events-none z-30">
-      <div class="px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-950/90 via-indigo-900/95 to-blue-950/90 border-2 border-yellow-400 shadow-2xl text-center transform scale-100">
+      <div class="px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-950/90 via-indigo-900/95 to-blue-950/90 border-2 border-yellow-400 shadow-2xl text-center">
         <div id="big-overlay-title" class="font-sport text-5xl sm:text-6xl font-bold text-yellow-400 tracking-widest drop-shadow">GOOOAL!</div>
         <div id="big-overlay-sub" class="text-white text-sm sm:text-base font-bold mt-1">Lionel Messi • Argentina</div>
       </div>
     </div>
   </div>
 
-  <!-- MAIN MENU SCREEN -->
-  <div id="main-menu" class="fixed inset-0 z-40 flex items-center justify-center bg-gradient-to-br from-slate-950/90 via-blue-950/85 to-slate-950/95 backdrop-blur-md p-3 overflow-y-auto">
-    <div class="w-full max-w-2xl bg-slate-900/90 border border-white/15 rounded-2xl shadow-2xl p-5 sm:p-6 text-white">
-      <!-- Brand Header -->
-      <div class="flex flex-col sm:flex-row items-center justify-between border-b border-white/10 pb-4 mb-4 gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-yellow-400 via-amber-500 to-orange-600 flex items-center justify-center text-slate-950 font-sport text-3xl font-black shadow-lg">
-            MLK
-          </div>
-          <div>
-            <h1 class="font-sport text-4xl font-bold tracking-wide leading-none text-white">MLK FOOTBALL <span class="text-yellow-400">26</span></h1>
-            <p class="text-xs text-cyan-300 font-semibold tracking-wider uppercase">Phase 6 • Complete 3D Stadium Edition</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 text-xs">
-          <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">● 3D WebGL Ready</span>
-        </div>
+  <!-- PAUSE MENU MODAL (With Team / Formation / Duration / Commentary settings) -->
+  <div id="pause-menu" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 overflow-y-auto">
+    <div class="w-full max-w-md bg-slate-900 border border-white/20 rounded-2xl p-5 text-white shadow-2xl">
+      <div class="text-center mb-3">
+        <h2 class="font-sport text-4xl font-bold text-yellow-400 leading-none">MATCH PAUSED</h2>
+        <p id="pause-score-summary" class="text-xs text-slate-300 font-semibold mt-1">ARG 0 - 0 BRA</p>
       </div>
 
-      <!-- Team Selection Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-        <!-- Home Team -->
-        <div class="bg-slate-800/75 p-3.5 rounded-xl border border-white/10">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1.5">Your Club / Nation (Home)</label>
-          <select id="select-home-team" class="w-full bg-slate-950 border border-white/20 rounded-lg px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
-            <option value="ARG" selected>🇦🇷 Argentina (Messi, Di María)</option>
-            <option value="BAR">🔵🔴 FC Barcelona (Yamal, Pedri)</option>
-            <option value="RMA">⚪ Real Madrid (Mbappé, Bellingham)</option>
-            <option value="BAN">🇧🇩 Bangladesh (Jamal, Hamza)</option>
+      <div class="grid grid-cols-2 gap-2.5 mb-3 text-xs">
+        <div class="bg-slate-800/80 p-2 rounded-xl border border-white/10">
+          <label class="block text-[10px] uppercase text-cyan-300 font-bold mb-1">Home Team</label>
+          <select id="select-home-team" class="w-full bg-slate-950 border border-white/20 rounded-lg px-2 py-1.5 font-bold text-white">
+            <option value="ARG" selected>🇦🇷 Argentina</option>
+            <option value="BAR">🔵🔴 Barcelona</option>
+            <option value="RMA">⚪ Real Madrid</option>
+            <option value="BAN">🇧🇩 Bangladesh</option>
           </select>
         </div>
-
-        <!-- Away Team -->
-        <div class="bg-slate-800/75 p-3.5 rounded-xl border border-white/10">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-rose-300 mb-1.5">Opponent AI Team (Away)</label>
-          <select id="select-away-team" class="w-full bg-slate-950 border border-white/20 rounded-lg px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-yellow-400">
-            <option value="BRA" selected>🇧🇷 Brazil (Neymar Jr, Raphinha)</option>
-            <option value="MCI">🩵 Manchester City (Haaland, De Bruyne)</option>
-            <option value="ELC">🟢⚪ Elche CF (Fer Niño, Dituro)</option>
-            <option value="IND">🇮🇳 India (Chhetri, Sandesh)</option>
+        <div class="bg-slate-800/80 p-2 rounded-xl border border-white/10">
+          <label class="block text-[10px] uppercase text-rose-300 font-bold mb-1">Away Team</label>
+          <select id="select-away-team" class="w-full bg-slate-950 border border-white/20 rounded-lg px-2 py-1.5 font-bold text-white">
+            <option value="BRA" selected>🇧🇷 Brazil</option>
+            <option value="MCI">🩵 Man City</option>
+            <option value="ELC">🟢⚪ Elche CF</option>
+            <option value="IND">🇮🇳 India</option>
           </select>
         </div>
-      </div>
-
-      <!-- Tactical & Match Options -->
-      <div class="grid grid-cols-3 gap-2.5 mb-5">
-        <div class="bg-slate-800/75 p-2.5 rounded-xl border border-white/10">
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Formation</label>
-          <select id="select-formation" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-xs font-bold text-white">
+        <div class="bg-slate-800/80 p-2 rounded-xl border border-white/10">
+          <label class="block text-[10px] uppercase text-slate-400 font-bold mb-1">Formation</label>
+          <select id="select-formation" class="w-full bg-slate-950 border border-white/20 rounded-lg px-2 py-1.5 font-bold text-white">
             <option value="4-3-3" selected>4-3-3 Attack</option>
             <option value="4-4-2">4-4-2 Classic</option>
             <option value="4-2-3-1">4-2-3-1 Control</option>
           </select>
         </div>
-
-        <div class="bg-slate-800/75 p-2.5 rounded-xl border border-white/10">
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Half Length</label>
-          <select id="select-duration" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-xs font-bold text-white">
+        <div class="bg-slate-800/80 p-2 rounded-xl border border-white/10">
+          <label class="block text-[10px] uppercase text-slate-400 font-bold mb-1">Half Length</label>
+          <select id="select-duration" class="w-full bg-slate-950 border border-white/20 rounded-lg px-2 py-1.5 font-bold text-white">
             <option value="90">3 Min (Fast)</option>
             <option value="150" selected>5 Min (Standard)</option>
             <option value="240">8 Min (Full)</option>
           </select>
         </div>
-
-        <div class="bg-slate-800/75 p-2.5 rounded-xl border border-white/10">
-          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Commentary</label>
-          <select id="select-lang" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-xs font-bold text-white">
-            <option value="en" selected>English Live</option>
-            <option value="bn">বাংলা ধারাভাষ্য</option>
-          </select>
-        </div>
       </div>
 
-      <!-- Controls Info Pill -->
-      <div class="bg-slate-950/70 border border-white/10 rounded-xl p-3 mb-5 text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
-        <span>🕹️ <b>Mobile:</b> Left Joystick + Action Buttons</span>
-        <span>⌨️ <b>Desktop:</b> WASD/Arrows + [S] Pass, [W] Through, [D] Shoot, [Shift] Sprint</span>
-      </div>
-
-      <!-- Kick Off CTA -->
-      <button id="btn-kickoff" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:brightness-110 text-slate-950 font-sport text-3xl font-bold tracking-wider shadow-xl active:scale-[0.99] transition cursor-pointer">
-        ⚽ KICK OFF MATCH
-      </button>
-    </div>
-  </div>
-
-  <!-- PAUSE MENU MODAL -->
-  <div id="pause-menu" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-    <div class="w-full max-w-sm bg-slate-900 border border-white/20 rounded-2xl p-6 text-white shadow-2xl text-center">
-      <h2 class="font-sport text-4xl font-bold text-yellow-400 mb-1">MATCH PAUSED</h2>
-      <p id="pause-score-summary" class="text-sm text-slate-300 font-semibold mb-5">ARG 0 - 0 BRA</p>
-      <div class="flex flex-col gap-2.5">
+      <div class="flex flex-col gap-2">
         <button id="btn-resume" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg cursor-pointer">▶ Resume Match</button>
-        <button id="btn-pause-cam" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-white/15 cursor-pointer">🎥 Switch Camera View</button>
-        <button id="btn-restart" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm cursor-pointer">🔄 Restart Match</button>
-        <button id="btn-quit" class="w-full py-2.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-sm cursor-pointer">🏠 Quit to Main Menu</button>
+        <button id="btn-pause-cam" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-white/15 cursor-pointer">🎥 Switch Camera View</button>
+        <button id="btn-restart" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm cursor-pointer">🔄 Apply & Restart Match</button>
       </div>
     </div>
   </div>
@@ -389,7 +350,6 @@
         </div>
       </div>
 
-      <!-- Match Stats -->
       <div class="bg-slate-800/60 rounded-xl p-3.5 text-xs space-y-2 mb-5 border border-white/10">
         <div class="flex justify-between font-bold">
           <span id="stat-poss-h">50%</span>
@@ -400,4 +360,77 @@
           <span id="stat-shots-h">0</span>
           <span class="text-slate-400 uppercase">Shots</span>
           <span id="stat-shots-a">0</span>
-        </d
+        </div>
+        <div class="flex justify-between font-bold">
+          <span id="stat-passes-h">0</span>
+          <span class="text-slate-400 uppercase">Passes</span>
+          <span id="stat-passes-a">0</span>
+        </div>
+        <div class="flex justify-between font-bold">
+          <span id="stat-fouls-h">0</span>
+          <span class="text-slate-400 uppercase">Fouls / Cards</span>
+          <span id="stat-fouls-a">0</span>
+        </div>
+      </div>
+
+      <button id="btn-ft-rematch" class="w-full py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-sport text-2xl font-bold cursor-pointer">🔄 PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * MLK FOOTBALL — PHASE 6 (SELF-CONTAINED 3D GAME ENGINE)
+     * Includes:
+     * - Error-safe initialization & Three.js WebGL fallback so it never hangs on a black screen
+     * - Direct live match entry on page load (no home/start screen)
+     * - 3D Stadium, stands, LED boards, jumbo scoreboard, striped pitch, goalposts with reactive nets
+     * - 22 articulated players with kits/numbers/names, active goalkeepers, referee + 2 linesmen
+     * - Smart AI + dynamic auto-connect player switching toward teammates in ball path / ahead
+     * - Mobile joystick + Pass/Through/Shoot/Sprint buttons, minimap radar, camera modes
+     * - Web Audio SFX + English/Bangla speech commentary unlocked safely on first user gesture
+     */
+
+    function showRuntimeError(msg) {
+      try {
+        const banner = document.getElementById("error-banner");
+        if (banner) {
+          banner.textContent = "MLK Football Notice: " + msg;
+          banner.style.display = "block";
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener("error", function (e) {
+      if (e && e.message) showRuntimeError(e.message);
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      if (e && e.reason) showRuntimeError(String(e.reason));
+    });
+
+    // =========================================================================
+    // 1. PITCH & STADIUM DIMENSIONS
+    // =========================================================================
+    const PITCH = {
+      length: 105,
+      width: 68,
+      halfL: 52.5,
+      halfW: 34,
+      goalWidth: 7.32,
+      goalHeight: 2.44,
+      goalDepth: 2.2,
+      postRadius: 0.085,
+      ballRadius: 0.22
+    };
+
+    // =========================================================================
+    // 2. TEAMS & SQUADS DATABASE
+    // =========================================================================
+    const TEAMS_DB = {
+      ARG: {
+        name: "Argentina", abbr: "ARG",
+        primary: 0x75aadb, secondary: 0xffffff, shorts: 0x1e293b, gk: 0x22c55e,
+        badgeCss: "linear-gradient(180deg, #75aadb 33%, #ffffff 33%, #ffffff 66%, #75aadb 66%)",
+        players: [
+          { name: "E. Martínez", num: 23, role: "GK" },
+          { name: "N. Molina", num: 26, role: "DEF" },
+          { name: "C
