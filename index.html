@@ -1,436 +1,449 @@
 ```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MLK Football — Phase 6</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLAMETE | Free Fire Diamond Top Up Bangladesh (BDT ৳)</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Hind Siliguri (Bangla) + Orbitron + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#1E63D5',
+              blueDark: '#1246A6',
+              blueLight: '#EBF3FF',
+              sky: '#0EA5E9',
+              gold: '#F59E0B',
+              surface: '#F4F7FB'
+            }
+          },
+          fontFamily: {
+            display: ['Orbitron', 'Hind Siliguri', 'sans-serif'],
+            bangla: ['Hind Siliguri', 'Inter', 'sans-serif'],
+            sans: ['Hind Siliguri', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
+    body {
+      background-color: #F2F5FA;
+      color: #1E293B;
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      padding-bottom: 84px; /* Space for fixed bottom nav */
     }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #060b14;
-      font-family: 'Inter', sans-serif;
-      touch-action: none;
-    }
-    #game-container {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    .font-sport {
-      font-family: 'Teko', sans-serif;
-      letter-spacing: 0.04em;
-    }
-    .broadcast-bar {
-      background: linear-gradient(90deg, #0b132b 0%, #14213d 100%);
-      border-bottom: 3px solid #facc15;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
-    }
-    .event-banner {
-      background: linear-gradient(90deg, #facc15 0%, #eab308 100%);
-      color: #090d16;
-      animation: slideInEvent 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    @keyframes slideInEvent {
-      from { transform: translateY(-12px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .action-btn {
-      border-radius: 9999px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-weight: 800;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.7);
-      box-shadow: 0 8px 18px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -4px 8px rgba(0,0,0,0.35);
-      transition: transform 0.08s ease, filter 0.08s ease;
-      cursor: pointer;
-      touch-action: none;
-    }
-    .action-btn:active, .action-btn.pressed {
-      transform: scale(0.91);
-      filter: brightness(1.18);
-    }
-    .btn-pass {
-      background: radial-gradient(circle at 30% 30%, #4ade80, #15803d);
-      border: 2px solid #86efac;
-    }
-    .btn-through {
-      background: radial-gradient(circle at 30% 30%, #38bdf8, #0369a1);
-      border: 2px solid #7dd3fc;
-    }
-    .btn-shoot {
-      background: radial-gradient(circle at 30% 30%, #f87171, #b91c1c);
-      border: 2px solid #fca5a5;
-    }
-    .btn-sprint {
-      background: radial-gradient(circle at 30% 30%, #fbbf24, #b45309);
-      border: 2px solid #fde68a;
-    }
-    #labels-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 5;
+
+    /* Custom Gaming Card Artwork Gradients (Matching Reference Screenshot) */
+    .card-art-blue {
+      background: radial-gradient(circle at 50% 30%, #2589F5 0%, #0D3C91 65%, #071F52 100%);
+      position: relative;
       overflow: hidden;
     }
-    .player-tag {
+    .card-art-blue::before {
+      content: '';
       position: absolute;
-      transform: translate(-50%, -100%);
-      font-size: 11px;
-      font-weight: 700;
-      color: #ffffff;
-      text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,0.95);
-      white-space: nowrap;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      pointer-events: none;
+      inset: 0;
+      background-image: 
+        linear-gradient(135deg, rgba(255,255,255,0.14) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(255,255,255,0.1) 25%, transparent 25%);
+      background-size: 28px 28px;
+      opacity: 0.55;
     }
-    .cursor-tri {
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      margin-top: 1px;
+
+    .card-art-royal {
+      background: radial-gradient(circle at 50% 25%, #3B82F6 0%, #1D4ED8 55%, #1E1B4B 100%);
+      position: relative;
+      overflow: hidden;
     }
-    #joystick-zone {
-      position: fixed;
-      bottom: 20px;
-      left: 22px;
-      width: 132px;
-      height: 132px;
+
+    .gaming-text-stroke {
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.9);
+    }
+
+    .app-shadow {
+      box-shadow: 0 4px 16px rgba(15, 45, 105, 0.08);
+    }
+
+    .bottom-nav-shadow {
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.09);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #93C5FD;
       border-radius: 9999px;
-      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.18) 100%);
-      border: 2px solid rgba(255,255,255,0.32);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
     }
-    #joystick-knob {
-      width: 54px;
-      height: 54px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.55);
-      transform: translate(0px, 0px);
-      pointer-events: none;
-    }
-    #error-banner {
-      display: none;
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 100;
-      max-width: 92vw;
-      background: rgba(127, 29, 29, 0.95);
-      color: #fef2f2;
-      border: 1px solid #fca5a5;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 12px;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-invoice, #printable-invoice * { visibility: visible; }
+      #printable-invoice {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        padding: 20px;
+      }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
-<body>
-  <!-- Diagnostic Banner if any runtime error occurs -->
-  <div id="error-banner"></div>
+<body class="min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
 
-  <!-- 3D WebGL Canvas Container -->
-  <div id="game-container"></div>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Floating 2D Projected Player Nameplates -->
-  <div id="labels-layer"></div>
-
-  <!-- LIVE MATCH HUD (Visible immediately on load) -->
-  <div id="hud-layer" class="fixed inset-0 pointer-events-none z-20">
-    <!-- Top-Left Broadcast Scoreboard & Event Banner -->
-    <div class="absolute top-3 left-3 flex flex-col gap-1.5 max-w-[340px]">
-      <div class="broadcast-bar rounded-lg overflow-hidden flex items-center text-white">
-        <div class="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900/90">
-          <span id="hud-home-badge" class="w-4 h-3 rounded-xs inline-block border border-white/30"></span>
-          <span id="hud-home-abbr" class="font-sport text-xl font-bold tracking-wider">ARG</span>
+  <!-- Top Clean White App Header (Matching Screenshot Layout) -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-sm no-print">
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Left: SOLAMETE Gaming Brand Logo -->
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left focus:outline-none group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E63D5] to-[#0EA5E9] flex items-center justify-center text-white shadow-md shadow-blue-500/25 group-hover:scale-105 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+            <path d="M5 4H15C18.3137 4 21 6.68629 21 10C21 13.3137 18.3137 16 15 16H10V20H5V4Z" fill="white"/>
+            <path d="M10 8H14.5C15.8807 8 17 9.11929 17 10.5C17 11.8807 15.8807 13 14.5 13H10V8Z" fill="#1E63D5"/>
+          </svg>
         </div>
-        <div class="flex items-center gap-1.5 px-3 py-1 bg-yellow-400 text-slate-950 font-sport text-2xl font-bold">
-          <span id="hud-home-score">0</span>
-          <span class="text-slate-700">-</span>
-          <span id="hud-away-score">0</span>
-        </div>
-        <div class="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900/90">
-          <span id="hud-away-abbr" class="font-sport text-xl font-bold tracking-wider">BRA</span>
-          <span id="hud-away-badge" class="w-4 h-3 rounded-xs inline-block border border-white/30"></span>
-        </div>
-        <div class="px-2.5 py-1.5 bg-blue-950 text-yellow-300 font-sport text-xl font-bold border-l border-white/15">
-          <span id="hud-clock">00:00</span>
-        </div>
-        <div class="px-2 py-1.5 bg-gradient-to-br from-blue-600 to-indigo-800 font-sport text-sm font-bold text-white">
-          MLK
-        </div>
-      </div>
-
-      <!-- Dynamic Event Banner -->
-      <div id="hud-event-banner" class="hidden event-banner rounded-md px-3 py-1 shadow-lg flex items-center justify-between gap-3">
         <div>
-          <div id="hud-event-title" class="text-[11px] font-black uppercase tracking-wider text-slate-900">GOAL!</div>
-          <div id="hud-event-sub" class="text-xs font-bold text-slate-950">Lionel Messi 14'</div>
+          <div class="flex items-center gap-1">
+            <span class="font-display font-black text-lg sm:text-xl tracking-tight text-slate-900">SOLA</span>
+            <span class="font-display font-black text-lg sm:text-xl tracking-tight text-[#1E63D5]">METE</span>
+          </div>
+          <p class="text-[9px] font-bold tracking-[0.2em] uppercase text-slate-400 -mt-1">TOP UP YOUR GAME</p>
         </div>
-        <span id="hud-event-icon" class="text-lg">⚽</span>
+      </button>
+
+      <!-- Right: Language Switcher, Wallet Balance Pill (৳0), Profile / Admin Avatar -->
+      <div class="flex items-center gap-2">
+        <!-- Language Toggle -->
+        <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-xs font-bold border border-slate-200 transition">
+          <span id="lang-label">EN</span>
+        </button>
+
+        <!-- Blue Wallet Balance Pill (Exact Screenshot Style) -->
+        <button onclick="navigate('add-money')" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1E63D5] hover:bg-[#1246A6] text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/25 transition active:scale-95">
+          <i class="fa-solid fa-wallet text-blue-200 text-xs"></i>
+          <span id="header-wallet-amount">0৳</span>
+        </button>
+
+        <!-- Circular Profile / Admin Avatar Button -->
+        <div id="header-profile-slot"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area (Mobile App Container Max-Width 3xl for crisp centered layout on Desktop & Full Width on Mobile) -->
+  <main id="app-root" class="flex-1 max-w-3xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-6"></main>
+
+  <!-- Global Modals Container -->
+  <div id="modal-root"></div>
+
+  <!-- Floating Blue Headphone / Support Widget (Bottom-Right Matching Screenshot) -->
+  <div class="fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2.5 no-print">
+    <!-- Expandable Quick Support Menu -->
+    <div id="support-popup" class="hidden w-72 bg-white rounded-2xl border border-blue-100 shadow-2xl overflow-hidden animate-fadeIn">
+      <div class="bg-gradient-to-r from-[#1E63D5] to-[#0EA5E9] px-4 py-3 text-white flex items-center justify-between">
+        <div>
+          <h4 class="font-bold text-sm">SOLAMETE সাপোর্ট সেন্টার</h4>
+          <p class="text-[11px] text-blue-100">সকাল ৯টা – রাত ১২টা (০১৭৫৬৫৯৬৪৮৪)</p>
+        </div>
+        <button onclick="toggleSupportPopup()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-3.5 space-y-2.5 bg-slate-50">
+        <!-- WhatsApp Direct -->
+        <a id="support-wa-link" href="https://wa.me/8801756596484?text=আসসালামু%20আলাইকুম%20SOLAMETE%20সাপোর্ট,%20আমার%20টপ-আপ%20নিয়ে%20সাহায্য%20প্রয়োজন।" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-2.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition">
+          <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center text-lg shrink-0">
+            <i class="fa-brands fa-whatsapp"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-slate-800">WhatsApp সাপোর্ট</p>
+            <p class="text-[11px] font-mono text-emerald-700 font-semibold" id="support-wa-num">01756596484</p>
+          </div>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+        </a>
+
+        <!-- Messenger Direct -->
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 transition">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-purple-500 text-white flex items-center justify-center text-lg shrink-0">
+            <i class="fa-brands fa-facebook-messenger"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-slate-800">Messenger সাপোর্ট</p>
+            <p class="text-[11px] font-mono text-blue-700 font-semibold" id="support-msg-num">01756596484</p>
+          </div>
+          <button onclick="copyText(DB.settings.messengerNumber, 'Messenger নাম্বার কপি হয়েছে!')" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 text-[11px] font-bold hover:bg-blue-200">
+            কপি
+          </button>
+        </div>
+
+        <!-- Call / Copy Helpline -->
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-blue-50/80 border border-blue-200/70 text-[11px] text-slate-700">
+          <span>হেল্পলাইন: <strong class="font-mono text-blue-800" id="support-phone-display">01756596484</strong></span>
+          <button onclick="copyText(DB.settings.whatsappNumber, 'নাম্বার কপি হয়েছে!')" class="text-blue-700 font-bold underline">Copy</button>
+        </div>
       </div>
     </div>
 
-    <!-- Top-Right Controls: Camera, Language, Audio, Pause -->
-    <div class="absolute top-3 right-3 flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
-      <button id="btn-cam-toggle" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-white text-xs font-bold border border-white/20 backdrop-blur-md shadow-lg active:scale-95 transition">
-        🎥 <span id="cam-mode-label">Broadcast</span>
-      </button>
-      <button id="btn-lang-toggle" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-yellow-300 text-xs font-extrabold border border-white/20 backdrop-blur-md shadow-lg active:scale-95 transition" title="Switch Commentary Language">
-        <span id="lang-mode-label">EN</span>
-      </button>
-      <button id="btn-sound-toggle" class="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-white text-sm font-bold border border-white/20 backdrop-blur-md shadow-lg active:scale-95 transition" title="Toggle Sound & Commentary">
-        🔊
-      </button>
-      <button id="btn-pause" class="w-10 h-10 rounded-xl bg-slate-900/85 hover:bg-slate-800 text-white font-black border border-white/25 backdrop-blur-md shadow-lg flex items-center justify-center active:scale-95 transition">
-        ❚❚
-      </button>
-    </div>
-
-    <!-- Live Commentary Subtitle Bar -->
-    <div id="commentary-bar" class="absolute top-16 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-slate-950/75 border border-white/15 text-white text-xs font-semibold tracking-wide shadow-md backdrop-blur-sm max-w-[85vw] truncate">
-      🎙️ <span id="commentary-text">Kick off! MLK Stadium is alive!</span>
-    </div>
-
-    <!-- Stamina & Shot Power Gauge -->
-    <div class="absolute bottom-[112px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 w-40">
-      <div id="power-bar-wrap" class="hidden w-full h-2.5 bg-slate-950/85 rounded-full overflow-hidden border border-white/30 p-0.5">
-        <div id="power-bar-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-red-500"></div>
-      </div>
-      <div class="w-28 h-1.5 bg-slate-950/70 rounded-full overflow-hidden border border-white/15">
-        <div id="stamina-bar-fill" class="h-full w-full bg-cyan-400 transition-all duration-100"></div>
-      </div>
-    </div>
-
-    <!-- Bottom-Center Tactical Radar / Minimap -->
-    <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded-lg overflow-hidden border border-white/35 bg-emerald-950/75 shadow-xl backdrop-blur-xs">
-      <canvas id="radar-canvas" width="144" height="92"></canvas>
-    </div>
-
-    <!-- Bottom-Left Virtual Analog Joystick -->
-    <div id="joystick-zone" class="pointer-events-auto">
-      <div class="absolute top-2 text-[9px] text-white/40 font-bold">▲</div>
-      <div class="absolute bottom-2 text-[9px] text-white/40 font-bold">▼</div>
-      <div class="absolute left-2 text-[9px] text-white/40 font-bold">◀</div>
-      <div class="absolute right-2 text-[9px] text-white/40 font-bold">▶</div>
-      <div id="joystick-knob"></div>
-    </div>
-
-    <!-- Bottom-Right Mobile Action Buttons -->
-    <div class="absolute bottom-4 right-4 w-[196px] h-[175px] pointer-events-auto">
-      <button id="btn-shoot" class="action-btn btn-shoot absolute right-0 top-1 w-[74px] h-[74px]">
-        <span class="text-lg leading-none">⚽</span>
-        <span id="lbl-shoot" class="text-[11px] uppercase tracking-wider mt-0.5">Shoot</span>
-      </button>
-      <button id="btn-through" class="action-btn btn-through absolute left-6 top-0 w-[62px] h-[62px]">
-        <span class="text-sm leading-none">↗</span>
-        <span id="lbl-through" class="text-[10px] uppercase tracking-wider mt-0.5">Through</span>
-      </button>
-      <button id="btn-pass" class="action-btn btn-pass absolute left-0 bottom-1 w-[72px] h-[72px]">
-        <span class="text-base leading-none">⚡</span>
-        <span id="lbl-pass" class="text-[11px] uppercase tracking-wider mt-0.5">Pass</span>
-      </button>
-      <button id="btn-sprint" class="action-btn btn-sprint absolute right-2 bottom-0 w-[62px] h-[62px]">
-        <span class="text-sm leading-none">💨</span>
-        <span id="lbl-sprint" class="text-[10px] uppercase tracking-wider mt-0.5">Sprint</span>
-      </button>
-    </div>
-
-    <!-- Goal Celebration / Set Piece Overlay Banner -->
-    <div id="big-overlay-banner" class="hidden fixed inset-0 flex items-center justify-center pointer-events-none z-30">
-      <div class="px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-950/90 via-indigo-900/95 to-blue-950/90 border-2 border-yellow-400 shadow-2xl text-center">
-        <div id="big-overlay-title" class="font-sport text-5xl sm:text-6xl font-bold text-yellow-400 tracking-widest drop-shadow">GOOOAL!</div>
-        <div id="big-overlay-sub" class="text-white text-sm sm:text-base font-bold mt-1">Lionel Messi • Argentina</div>
-      </div>
-    </div>
+    <!-- Floating Blue Headphone Button -->
+    <button onclick="toggleSupportPopup()" class="w-13 h-13 w-12 h-12 rounded-full bg-[#1E63D5] hover:bg-[#1246A6] text-white border-4 border-white shadow-xl shadow-blue-700/35 flex items-center justify-center transition transform hover:scale-105 active:scale-95" title="WhatsApp & Messenger Support">
+      <i class="fa-solid fa-headset text-xl"></i>
+    </button>
   </div>
 
-  <!-- PAUSE MENU MODAL (With Team / Formation / Duration / Commentary settings) -->
-  <div id="pause-menu" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 overflow-y-auto">
-    <div class="w-full max-w-md bg-slate-900 border border-white/20 rounded-2xl p-5 text-white shadow-2xl">
-      <div class="text-center mb-3">
-        <h2 class="font-sport text-4xl font-bold text-yellow-400 leading-none">MATCH PAUSED</h2>
-        <p id="pause-score-summary" class="text-xs text-slate-300 font-semibold mt-1">ARG 0 - 0 BRA</p>
+  <!-- Fixed Bottom Navigation Bar (Exact 5-Tab Layout from Screenshot) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 bottom-nav-shadow no-print">
+    <div class="max-w-3xl mx-auto px-2 h-16 grid grid-cols-5 items-center relative">
+      <!-- 1. Home -->
+      <button onclick="navigate('home')" data-tab="home" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#1E63D5] transition">
+        <i class="fa-solid fa-house text-lg"></i>
+        <span class="text-[11px] font-bold" data-i18n="nav_home">Home</span>
+      </button>
+
+      <!-- 2. My Orders -->
+      <button onclick="navigate('orders')" data-tab="orders" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#1E63D5] transition">
+        <i class="fa-solid fa-bag-shopping text-lg"></i>
+        <span class="text-[11px] font-bold" data-i18n="nav_orders">My Orders</span>
+      </button>
+
+      <!-- 3. Center Floating '+' Add Money Button -->
+      <div class="flex flex-col items-center justify-center relative -top-3">
+        <button onclick="navigate('add-money')" class="w-13 h-13 w-12 h-12 rounded-full bg-[#1E63D5] hover:bg-[#1246A6] text-white border-4 border-white shadow-lg shadow-blue-600/35 flex items-center justify-center transition transform hover:scale-105 active:scale-95">
+          <i class="fa-solid fa-plus text-xl"></i>
+        </button>
+        <span class="text-[11px] font-bold text-slate-600 mt-0.5" data-i18n="nav_add_money">Add Money</span>
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5 mb-3 text-xs">
-        <div class="bg-slate-800/80 p-2 rounded-xl border border-white/10">
-          <label class="block text-[10px] uppercase text-cyan-300 font-bold mb-1">Home Team</label>
-          <select id="select-home-team" class="w-full bg-slate-950 border border-white/20 rounded-lg px-2 py-1.5 font-bold text-white">
-            <option value="ARG" selected>🇦🇷 Argentina</option>
-            <option value="BAR">🔵🔴 Barcelona</option>
-            <option value="RMA">⚪ Real Madrid</option>
-            <option value="BAN">🇧🇩 Bangladesh</option>
-          </select>
-        </div>
-        <div class="bg-slate-800/80 p-2 rounded-xl border border-white/10">
-          <label class="block text-[10px] uppercase text-rose-300 font-bold mb-1">Away Team</label>
-          <select id="select-away-team" class="w-full bg-slate-950 border border-white/20 rounded-lg px-2 py-1.5 font-bold text-white">
-            <option value="BRA" selected>🇧🇷 Brazil</option>
-            <option value="MCI">🩵 Man City</option>
-            <option value="ELC">🟢⚪ Elche CF</option>
-            <option value="IND">🇮🇳 India</option>
-          </select>
-        </div>
-        <div class="bg-slate-800/80 p-2 rounded-xl border border-white/10">
-          <label class="block text-[10px] uppercase text-slate-400 font-bold mb-1">Formation</label>
-          <select id="select-formation" class="w-full bg-slate-950 border border-white/20 rounded-lg px-2 py-1.5 font-bold text-white">
-            <option value="4-3-3" selected>4-3-3 Attack</option>
-            <option value="4-4-2">4-4-2 Classic</option>
-            <option value="4-2-3-1">4-2-3-1 Control</option>
-          </select>
-        </div>
-        <div class="bg-slate-800/80 p-2 rounded-xl border border-white/10">
-          <label class="block text-[10px] uppercase text-slate-400 font-bold mb-1">Half Length</label>
-          <select id="select-duration" class="w-full bg-slate-950 border border-white/20 rounded-lg px-2 py-1.5 font-bold text-white">
-            <option value="90">3 Min (Fast)</option>
-            <option value="150" selected>5 Min (Standard)</option>
-            <option value="240">8 Min (Full)</option>
-          </select>
-        </div>
-      </div>
+      <!-- 4. My Codes (Promo & Vouchers) -->
+      <button onclick="navigate('codes')" data-tab="codes" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#1E63D5] transition">
+        <i class="fa-solid fa-ticket text-lg"></i>
+        <span class="text-[11px] font-bold" data-i18n="nav_codes">My Codes</span>
+      </button>
 
-      <div class="flex flex-col gap-2">
-        <button id="btn-resume" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg cursor-pointer">▶ Resume Match</button>
-        <button id="btn-pause-cam" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-white/15 cursor-pointer">🎥 Switch Camera View</button>
-        <button id="btn-restart" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm cursor-pointer">🔄 Apply & Restart Match</button>
-      </div>
+      <!-- 5. My Account (Customer / Admin Panel) -->
+      <button onclick="navigate('account')" data-tab="account" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#1E63D5] transition">
+        <i class="fa-regular fa-user text-lg"></i>
+        <span class="text-[11px] font-bold" data-i18n="nav_account">My Account</span>
+      </button>
     </div>
-  </div>
+  </nav>
 
-  <!-- FULL TIME SUMMARY MODAL -->
-  <div id="fulltime-menu" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
-    <div class="w-full max-w-md bg-slate-900 border-2 border-yellow-400/70 rounded-2xl p-6 text-white shadow-2xl text-center">
-      <div class="inline-block px-3 py-0.5 rounded-full bg-yellow-400 text-slate-950 text-xs font-black uppercase tracking-widest mb-2">Full Time</div>
-      <h2 id="ft-result-headline" class="font-sport text-4xl font-bold text-white mb-3">ARGENTINA WIN!</h2>
-      <div class="flex items-center justify-center gap-5 bg-slate-950/80 py-3 px-5 rounded-xl border border-white/10 mb-4">
-        <div class="text-center">
-          <div id="ft-home-name" class="font-sport text-2xl font-bold text-cyan-300">ARG</div>
-        </div>
-        <div class="font-sport text-5xl font-bold text-yellow-400">
-          <span id="ft-home-score">0</span> - <span id="ft-away-score">0</span>
-        </div>
-        <div class="text-center">
-          <div id="ft-away-name" class="font-sport text-2xl font-bold text-rose-300">BRA</div>
-        </div>
-      </div>
-
-      <div class="bg-slate-800/60 rounded-xl p-3.5 text-xs space-y-2 mb-5 border border-white/10">
-        <div class="flex justify-between font-bold">
-          <span id="stat-poss-h">50%</span>
-          <span class="text-slate-400 uppercase">Possession</span>
-          <span id="stat-poss-a">50%</span>
-        </div>
-        <div class="flex justify-between font-bold">
-          <span id="stat-shots-h">0</span>
-          <span class="text-slate-400 uppercase">Shots</span>
-          <span id="stat-shots-a">0</span>
-        </div>
-        <div class="flex justify-between font-bold">
-          <span id="stat-passes-h">0</span>
-          <span class="text-slate-400 uppercase">Passes</span>
-          <span id="stat-passes-a">0</span>
-        </div>
-        <div class="flex justify-between font-bold">
-          <span id="stat-fouls-h">0</span>
-          <span class="text-slate-400 uppercase">Fouls / Cards</span>
-          <span id="stat-fouls-a">0</span>
-        </div>
-      </div>
-
-      <button id="btn-ft-rematch" class="w-full py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-sport text-2xl font-bold cursor-pointer">🔄 PLAY AGAIN</button>
-    </div>
-  </div>
-
+  <!-- Full Application JavaScript -->
   <script>
-    /**
-     * MLK FOOTBALL — PHASE 6 (SELF-CONTAINED 3D GAME ENGINE)
-     * Includes:
-     * - Error-safe initialization & Three.js WebGL fallback so it never hangs on a black screen
-     * - Direct live match entry on page load (no home/start screen)
-     * - 3D Stadium, stands, LED boards, jumbo scoreboard, striped pitch, goalposts with reactive nets
-     * - 22 articulated players with kits/numbers/names, active goalkeepers, referee + 2 linesmen
-     * - Smart AI + dynamic auto-connect player switching toward teammates in ball path / ahead
-     * - Mobile joystick + Pass/Through/Shoot/Sprint buttons, minimap radar, camera modes
-     * - Web Audio SFX + English/Bangla speech commentary unlocked safely on first user gesture
-     */
-
-    function showRuntimeError(msg) {
-      try {
-        const banner = document.getElementById("error-banner");
-        if (banner) {
-          banner.textContent = "MLK Football Notice: " + msg;
-          banner.style.display = "block";
-        }
-      } catch (_) {}
-    }
-
-    window.addEventListener("error", function (e) {
-      if (e && e.message) showRuntimeError(e.message);
-    });
-    window.addEventListener("unhandledrejection", function (e) {
-      if (e && e.reason) showRuntimeError(String(e.reason));
-    });
-
     // =========================================================================
-    // 1. PITCH & STADIUM DIMENSIONS
+    // 1. BILINGUAL DICTIONARY (BANGLA DEFAULT + ENGLISH)
     // =========================================================================
-    const PITCH = {
-      length: 105,
-      width: 68,
-      halfL: 52.5,
-      halfW: 34,
-      goalWidth: 7.32,
-      goalHeight: 2.44,
-      goalDepth: 2.2,
-      postRadius: 0.085,
-      ballRadius: 0.22
+    const I18N = {
+      bn: {
+        nav_home: 'Home',
+        nav_orders: 'My Orders',
+        nav_add_money: 'Add Money',
+        nav_codes: 'My Codes',
+        nav_account: 'My Account',
+        special_events: 'SPECIAL EVENTS & OFFERS',
+        games_topup: 'GAMES TOPUP',
+        notice_bar: 'নোটিশ: বিকাশ ও নগদ নাম্বার 01756596484 • শুধুমাত্র Player UID দিয়ে টপ-আপ করুন, কখনো পাসওয়ার্ড দিবেন না!',
+        select_package: 'প্যাকেজ সিলেক্ট করুন',
+        enter_uid: 'আপনার Free Fire Player UID লিখুন',
+        order_now: 'অর্ডার কনফার্ম করুন'
+      },
+      en: {
+        nav_home: 'Home',
+        nav_orders: 'My Orders',
+        nav_add_money: 'Add Money',
+        nav_codes: 'My Codes',
+        nav_account: 'My Account',
+        special_events: 'SPECIAL EVENTS & OFFERS',
+        games_topup: 'GAMES TOPUP',
+        notice_bar: 'Notice: Official bKash & Nagad 01756596484 • UID Top-Up Only, Never Share Password!',
+        select_package: 'Select Package',
+        enter_uid: 'Enter Free Fire Player UID',
+        order_now: 'Confirm Order'
+      }
     };
 
     // =========================================================================
-    // 2. TEAMS & SQUADS DATABASE
+    // 2. DATABASE SEED (WITH USER'S EXACT NUMBER 01756596484 & SCREENSHOT CARDS)
     // =========================================================================
-    const TEAMS_DB = {
-      ARG: {
-        name: "Argentina", abbr: "ARG",
-        primary: 0x75aadb, secondary: 0xffffff, shorts: 0x1e293b, gk: 0x22c55e,
-        badgeCss: "linear-gradient(180deg, #75aadb 33%, #ffffff 33%, #ffffff 66%, #75aadb 66%)",
-        players: [
-          { name: "E. Martínez", num: 23, role: "GK" },
-          { name: "N. Molina", num: 26, role: "DEF" },
-          { name: "C
+    const DB_KEY = 'SOLAMETE_TOPUP_BD_V2';
+
+    const INITIAL_DB = {
+      settings: {
+        siteName: 'SOLAMETE',
+        bkashNumber: '01756596484',
+        nagadNumber: '01756596484',
+        whatsappNumber: '01756596484',
+        messengerNumber: '01756596484',
+        noticeText: 'আসসালামু আলাইকুম! বিকাশ ও নগদ পার্সোনাল নাম্বার: 01756596484 । যেকোনো সমস্যায় WhatsApp বা Messenger-এ মেসেজ দিন (01756596484)।'
+      },
+      // Top Special Events Row (Matching "প্রিমিয়াম ইউজার" & "শুক্রবার অফার" in screenshot + Admin editable)
+      events: [
+        {
+          id: 'EVT-1',
+          bnTitleLine1: 'প্রিমিয়াম',
+          bnTitleLine2: 'ইউজার',
+          enLabel: 'PREMIUM USER',
+          badge: 'VIP BONUS',
+          icon: 'fa-crown',
+          discountText: 'প্রতি টপ-আপে এক্সট্রা বোনাস',
+          targetCategory: 'Uid TopUp (BD)',
+          active: true
+        },
+        {
+          id: 'EVT-2',
+          bnTitleLine1: 'শুক্রবার',
+          bnTitleLine2: 'অফার',
+          enLabel: 'FRIDAY OFFER',
+          badge: 'HOT DEAL',
+          icon: 'fa-bolt',
+          discountText: 'শুক্রবার স্পেশাল ডিসকাউন্ট চলছে!',
+          targetCategory: 'Weekly/Monthly Offer',
+          active: true
+        }
+      ],
+      // 6 Game TopUp Categories (Exact Match to Screenshot Grid)
+      categories: [
+        {
+          id: 'CAT-1',
+          name: 'FF LIKE',
+          bnLine1: 'ফ্রি ফায়ার',
+          bnLine2: 'লাইক',
+          badge: '২০০ লাইক প্রতিদিন',
+          icon: 'fa-thumbs-up',
+          server: 'Bangladesh'
+        },
+        {
+          id: 'CAT-2',
+          name: 'Uid TopUp (BD)',
+          bnLine1: 'আইডি কোড',
+          bnLine2: 'টপআপ',
+          badge: 'BD SERVER',
+          icon: 'fa-gem',
+          server: 'Bangladesh'
+        },
+        {
+          id: 'CAT-3',
+          name: 'Weekly Lite (BD Server)',
+          bnLine1: 'উইকলি',
+          bnLine2: 'লাইট',
+          badge: 'BUDGET',
+          icon: 'fa-shield-halved',
+          server: 'Bangladesh'
+        },
+        {
+          id: 'CAT-4',
+          name: 'Weekly/Monthly Offer',
+          bnLine1: 'উইকলি',
+          bnLine2: 'মান্থলি',
+          badge: 'POPULAR',
+          icon: 'fa-crown',
+          server: 'Bangladesh'
+        },
+        {
+          id: 'CAT-5',
+          name: 'New Level Up Pass',
+          bnLine1: 'লেভেল আপ',
+          bnLine2: 'PASS',
+          badge: '800 DM',
+          icon: 'fa-angles-up',
+          server: 'Bangladesh'
+        },
+        {
+          id: 'CAT-6',
+          name: 'Indonesia Server (UID)',
+          bnLine1: 'ইন্দোনেশিয়া',
+          bnLine2: 'টপআপ',
+          badge: 'INDO UID',
+          icon: 'fa-globe',
+          server: 'Indonesia'
+        }
+      ],
+      // Admin-Controllable Packages & Prices (BDT ৳)
+      products: [
+        // Uid TopUp (BD)
+        { id: 'P-101', category: 'Uid TopUp (BD)', name: '25 Diamond (BD)', price: 30, discountPrice: 25, stock: true },
+        { id: 'P-102', category: 'Uid TopUp (BD)', name: '115 Diamond (BD)', price: 95, discountPrice: 82, stock: true },
+        { id: 'P-103', category: 'Uid TopUp (BD)', name: '240 Diamond (BD)', price: 190, discountPrice: 165, stock: true },
+        { id: 'P-104', category: 'Uid TopUp (BD)', name: '610 Diamond (BD)', price: 460, discountPrice: 410, stock: true },
+        { id: 'P-105', category: 'Uid TopUp (BD)', name: '1240 Diamond (BD)', price: 920, discountPrice: 815, stock: true },
+        { id: 'P-106', category: 'Uid TopUp (BD)', name: '2530 Diamond (BD)', price: 1850, discountPrice: 1620, stock: true },
+        // Weekly/Monthly Offer
+        { id: 'P-201', category: 'Weekly/Monthly Offer', name: 'Weekly Membership (450 DM)', price: 180, discountPrice: 158, stock: true },
+        { id: 'P-202', category: 'Weekly/Monthly Offer', name: 'Monthly Membership (2600 DM)', price: 880, discountPrice: 775, stock: true },
+        // Weekly Lite
+        { id: 'P-301', category: 'Weekly Lite (BD Server)', name: 'Weekly Lite (100 DM)', price: 55, discountPrice: 45, stock: true },
+        { id: 'P-302', category: 'Weekly Lite (BD Server)', name: '2x Weekly Lite Pack', price: 105, discountPrice: 88, stock: true },
+        // New Level Up Pass
+        { id: 'P-401', category: 'New Level Up Pass', name: 'Full Level Up Pass (800 DM)', price: 210, discountPrice: 185, stock: true },
+        // FF LIKE
+        { id: 'P-501', category: 'FF LIKE', name: '100 Profile Likes (UID)', price: 20, discountPrice: 15, stock: true },
+        { id: 'P-502', category: 'FF LIKE', name: '200 Profile Likes (Daily Max)', price: 35, discountPrice: 28, stock: true },
+        // Indonesia Server (UID)
+        { id: 'P-601', category: 'Indonesia Server (UID)', name: '70 Diamond (Indo Server)', price: 90, discountPrice: 78, stock: true },
+        { id: 'P-602', category: 'Indonesia Server (UID)', name: '355 Diamond (Indo Server)', price: 420, discountPrice: 375, stock: true }
+      ],
+      coupons: [
+        { code: 'SOLA10', discountPercent: 10, minOrder: 80, active: true, desc: 'যেকোনো অর্ডারে ১০% ছাড় (সর্বনিম্ন ৮০৳)' },
+        { code: 'FRIDAY20', discountPercent: 15, minOrder: 300, active: true, desc: 'শুক্রবার স্পেশাল ১৫% ডিসকাউন্ট (৩০০৳+)' }
+      ],
+      users: [
+        {
+          id: 'USR-ADMIN',
+          name: 'Admin Owner',
+          email: 'admin@solamete.com',
+          phone: '01756596484',
+          password: 'admin123',
+          role: 'admin',
+          walletBalance: 5000
+        },
+        {
+          id: 'USR-101',
+          name: 'Mehedi Hasan',
+          email: 'mehedi@gmail.com',
+          phone: '01712345678',
+          password: 'user123',
+          role: 'customer',
+          walletBalance: 0
+        }
+      ],
+      orders: [
+        {
+          orderId: 'SLM-8491',
+          userId: 'USR-101',
+          category: 'Uid TopUp (BD)',
+          productName: '115 Diamond (BD)',
+          playerUid: '2489104521',
+          amount: 82,
+          paymentMethod: 'bKash',
+          trxId: 'BKS98A71KL2',
+          phone: '01712345678',
+          status: 'Completed',
+          createdAt: '2026-12-05 11:30'
+        }
+      ],
+      walletDeposits: [
+        {
+          id: 'DEP-501',
+          userId: 'USR-101',
+          userName: 'Mehedi Hasan',
+          amount: 200,
+          method: 'bKash',
+          trxId: 'BKS7741290A',
+          status: 'Pending',
+          date: '2026-12-05 
