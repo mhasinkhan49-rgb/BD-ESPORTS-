@@ -1,449 +1,473 @@
-```html
+
+
+html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SOLAMETE | Free Fire Diamond Top Up Bangladesh (BDT ৳)</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Hind Siliguri (Bangla) + Orbitron + Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
-  <!-- Font Awesome 6 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MLK Football — Official 2D Edition</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #0a192f; color: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; touch-action: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              blue: '#1E63D5',
-              blueDark: '#1246A6',
-              blueLight: '#EBF3FF',
-              sky: '#0EA5E9',
-              gold: '#F59E0B',
-              surface: '#F4F7FB'
-            }
-          },
-          fontFamily: {
-            display: ['Orbitron', 'Hind Siliguri', 'sans-serif'],
-            bangla: ['Hind Siliguri', 'Inter', 'sans-serif'],
-            sans: ['Hind Siliguri', 'Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  /* UI Overlay & Menus */
+  #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  .menu-screen {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, rgba(10,25,47,0.96), rgba(17,34,64,0.96));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: auto; z-index: 20; padding: 20px; text-align: center;
+  }
+  .hidden { display: none !important; }
+  h1 { font-size: 2.4rem; color: #00e676; text-shadow: 0 0 15px rgba(0,230,118,0.5); margin-bottom: 8px; letter-spacing: 2px; }
+  .subtitle { color: #8892b0; margin-bottom: 20px; font-size: 0.95rem; }
+  .setup-box { background: rgba(255,255,255,0.06); padding: 18px; border-radius: 12px; width: 100%; max-width: 400px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.12); }
+  .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; font-size: 0.95rem; }
+  select, button {
+    padding: 9px 14px; border-radius: 8px; border: none; font-size: 0.95rem; font-weight: bold; cursor: pointer;
+  }
+  select { background: #1d2d50; color: #fff; border: 1px solid #00e676; }
+  .btn-primary {
+    background: #00e676; color: #0a192f; font-size: 1.15rem; padding: 13px 34px;
+    box-shadow: 0 4px 15px rgba(0,230,118,0.4); transition: transform 0.1s;
+  }
+  .btn-primary:active { transform: scale(0.95); }
 
-  <style>
-    body {
-      background-color: #F2F5FA;
-      color: #1E293B;
-      font-family: 'Hind Siliguri', 'Inter', sans-serif;
-      padding-bottom: 84px; /* Space for fixed bottom nav */
-    }
+  /* Top Scoreboard */
+  #scoreboard {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.82); border: 2px solid #00e676; border-radius: 8px;
+    display: flex; align-items: center; padding: 5px 14px; gap: 12px; font-weight: bold; z-index: 10;
+  }
+  .team-badge { padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; }
+  #score-text { font-size: 1.25rem; color: #ffeb3b; }
+  #timer-text { font-size: 0.9rem; color: #00e676; }
+  #pause-btn {
+    position: absolute; top: 10px; right: 15px; pointer-events: auto;
+    background: rgba(0,0,0,0.75); color: #fff; border: 1px solid #fff; padding: 6px 12px; font-size: 0.8rem; z-index: 10;
+  }
 
-    /* Custom Gaming Card Artwork Gradients (Matching Reference Screenshot) */
-    .card-art-blue {
-      background: radial-gradient(circle at 50% 30%, #2589F5 0%, #0D3C91 65%, #071F52 100%);
-      position: relative;
-      overflow: hidden;
-    }
-    .card-art-blue::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: 
-        linear-gradient(135deg, rgba(255,255,255,0.14) 25%, transparent 25%),
-        linear-gradient(225deg, rgba(255,255,255,0.1) 25%, transparent 25%);
-      background-size: 28px 28px;
-      opacity: 0.55;
-    }
+  /* Event Banner (Goal, Foul, Offside) */
+  #event-banner {
+    position: absolute; top: 24%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(0, 230, 118, 0.92); color: #0a192f; padding: 10px 26px;
+    border-radius: 30px; font-size: 1.6rem; font-weight: 900; letter-spacing: 1.5px;
+    box-shadow: 0 0 25px rgba(0,230,118,0.8); z-index: 15;
+  }
 
-    .card-art-royal {
-      background: radial-gradient(circle at 50% 25%, #3B82F6 0%, #1D4ED8 55%, #1E1B4B 100%);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .gaming-text-stroke {
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.9);
-    }
-
-    .app-shadow {
-      box-shadow: 0 4px 16px rgba(15, 45, 105, 0.08);
-    }
-
-    .bottom-nav-shadow {
-      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.09);
-    }
-
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #93C5FD;
-      border-radius: 9999px;
-    }
-
-    @media print {
-      body * { visibility: hidden; }
-      #printable-invoice, #printable-invoice * { visibility: visible; }
-      #printable-invoice {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #ffffff !important;
-        padding: 20px;
-      }
-      .no-print { display: none !important; }
-    }
-  </style>
+  /* Mobile Touch Controls */
+  #controls { position: absolute; bottom: 0; left: 0; width: 100%; height: 180px; pointer-events: none; z-index: 10; }
+  #joystick-zone {
+    position: absolute; bottom: 25px; left: 25px; width: 125px; height: 125px;
+    background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%; pointer-events: auto;
+  }
+  #joystick-knob {
+    position: absolute; top: 37.5px; left: 37.5px; width: 50px; height: 50px;
+    background: rgba(0,230,118,0.85); border-radius: 50%; box-shadow: 0 0 10px #000;
+  }
+  #action-buttons {
+    position: absolute; bottom: 20px; right: 20px; width: 205px; height: 140px; pointer-events: auto;
+  }
+  .act-btn {
+    position: absolute; width: 58px; height: 58px; border-radius: 50%;
+    border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 0.72rem;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .act-btn:active { transform: scale(0.9); opacity: 0.85; }
+  #btn-pass { bottom: 5px; left: 10px; background: rgba(33, 150, 243, 0.88); }
+  #btn-through { top: 5px; left: 55px; background: rgba(255, 193, 7, 0.9); color: #000; }
+  #btn-shoot { top: 25px; right: 5px; background: rgba(244, 67, 54, 0.9); width: 65px; height: 65px; }
+  #btn-switch { bottom: 5px; right: 75px; background: rgba(156, 39, 176, 0.88); }
+</style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+<body>
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+<canvas id="gameCanvas"></canvas>
 
-  <!-- Top Clean White App Header (Matching Screenshot Layout) -->
-  <header class="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-sm no-print">
-    <div class="max-w-3xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <!-- Left: SOLAMETE Gaming Brand Logo -->
-      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left focus:outline-none group">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E63D5] to-[#0EA5E9] flex items-center justify-center text-white shadow-md shadow-blue-500/25 group-hover:scale-105 transition">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-            <path d="M5 4H15C18.3137 4 21 6.68629 21 10C21 13.3137 18.3137 16 15 16H10V20H5V4Z" fill="white"/>
-            <path d="M10 8H14.5C15.8807 8 17 9.11929 17 10.5C17 11.8807 15.8807 13 14.5 13H10V8Z" fill="#1E63D5"/>
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-1">
-            <span class="font-display font-black text-lg sm:text-xl tracking-tight text-slate-900">SOLA</span>
-            <span class="font-display font-black text-lg sm:text-xl tracking-tight text-[#1E63D5]">METE</span>
-          </div>
-          <p class="text-[9px] font-bold tracking-[0.2em] uppercase text-slate-400 -mt-1">TOP UP YOUR GAME</p>
-        </div>
-      </button>
-
-      <!-- Right: Language Switcher, Wallet Balance Pill (৳0), Profile / Admin Avatar -->
-      <div class="flex items-center gap-2">
-        <!-- Language Toggle -->
-        <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-xs font-bold border border-slate-200 transition">
-          <span id="lang-label">EN</span>
-        </button>
-
-        <!-- Blue Wallet Balance Pill (Exact Screenshot Style) -->
-        <button onclick="navigate('add-money')" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1E63D5] hover:bg-[#1246A6] text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/25 transition active:scale-95">
-          <i class="fa-solid fa-wallet text-blue-200 text-xs"></i>
-          <span id="header-wallet-amount">0৳</span>
-        </button>
-
-        <!-- Circular Profile / Admin Avatar Button -->
-        <div id="header-profile-slot"></div>
+<div id="ui-layer">
+  <!-- Start Menu -->
+  <div id="start-menu" class="menu-screen">
+    <h1>MLK FOOTBALL</h1>
+    <p class="subtitle">OFFICIAL 2D STADIUM EDITION</p>
+    <div class="setup-box">
+      <div class="row">
+        <label>আপনার দল (Home):</label>
+        <select id="home-team">
+          <option value="ARG">Argentina (ARG)</option>
+          <option value="BAN">Bangladesh (BAN)</option>
+          <option value="BRA">Brazil (BRA)</option>
+          <option value="FRA">France (FRA)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>প্রতিপক্ষ (Away):</label>
+        <select id="away-team">
+          <option value="BRA">Brazil (BRA)</option>
+          <option value="ARG">Argentina (ARG)</option>
+          <option value="ESP">Spain (ESP)</option>
+          <option value="GER">Germany (GER)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>ফর্মেশন (Formation):</label>
+        <select id="formation-select">
+          <option value="4-3-3">4-3-3 Attack</option>
+          <option value="4-4-2">4-4-2 Classic</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>ধারাভাষ্য (Commentary):</label>
+        <select id="lang-select">
+          <option value="en-US">English (Messi! Goooal!)</option>
+          <option value="bn-BD">বাংলা (গোল! দারুণ শট!)</option>
+        </select>
       </div>
     </div>
-  </header>
-
-  <!-- Main Content Area (Mobile App Container Max-Width 3xl for crisp centered layout on Desktop & Full Width on Mobile) -->
-  <main id="app-root" class="flex-1 max-w-3xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-6"></main>
-
-  <!-- Global Modals Container -->
-  <div id="modal-root"></div>
-
-  <!-- Floating Blue Headphone / Support Widget (Bottom-Right Matching Screenshot) -->
-  <div class="fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2.5 no-print">
-    <!-- Expandable Quick Support Menu -->
-    <div id="support-popup" class="hidden w-72 bg-white rounded-2xl border border-blue-100 shadow-2xl overflow-hidden animate-fadeIn">
-      <div class="bg-gradient-to-r from-[#1E63D5] to-[#0EA5E9] px-4 py-3 text-white flex items-center justify-between">
-        <div>
-          <h4 class="font-bold text-sm">SOLAMETE সাপোর্ট সেন্টার</h4>
-          <p class="text-[11px] text-blue-100">সকাল ৯টা – রাত ১২টা (০১৭৫৬৫৯৬৪৮৪)</p>
-        </div>
-        <button onclick="toggleSupportPopup()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="p-3.5 space-y-2.5 bg-slate-50">
-        <!-- WhatsApp Direct -->
-        <a id="support-wa-link" href="https://wa.me/8801756596484?text=আসসালামু%20আলাইকুম%20SOLAMETE%20সাপোর্ট,%20আমার%20টপ-আপ%20নিয়ে%20সাহায্য%20প্রয়োজন।" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-2.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition">
-          <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center text-lg shrink-0">
-            <i class="fa-brands fa-whatsapp"></i>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-slate-800">WhatsApp সাপোর্ট</p>
-            <p class="text-[11px] font-mono text-emerald-700 font-semibold" id="support-wa-num">01756596484</p>
-          </div>
-          <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
-        </a>
-
-        <!-- Messenger Direct -->
-        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 transition">
-          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-purple-500 text-white flex items-center justify-center text-lg shrink-0">
-            <i class="fa-brands fa-facebook-messenger"></i>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-slate-800">Messenger সাপোর্ট</p>
-            <p class="text-[11px] font-mono text-blue-700 font-semibold" id="support-msg-num">01756596484</p>
-          </div>
-          <button onclick="copyText(DB.settings.messengerNumber, 'Messenger নাম্বার কপি হয়েছে!')" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 text-[11px] font-bold hover:bg-blue-200">
-            কপি
-          </button>
-        </div>
-
-        <!-- Call / Copy Helpline -->
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-blue-50/80 border border-blue-200/70 text-[11px] text-slate-700">
-          <span>হেল্পলাইন: <strong class="font-mono text-blue-800" id="support-phone-display">01756596484</strong></span>
-          <button onclick="copyText(DB.settings.whatsappNumber, 'নাম্বার কপি হয়েছে!')" class="text-blue-700 font-bold underline">Copy</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Floating Blue Headphone Button -->
-    <button onclick="toggleSupportPopup()" class="w-13 h-13 w-12 h-12 rounded-full bg-[#1E63D5] hover:bg-[#1246A6] text-white border-4 border-white shadow-xl shadow-blue-700/35 flex items-center justify-center transition transform hover:scale-105 active:scale-95" title="WhatsApp & Messenger Support">
-      <i class="fa-solid fa-headset text-xl"></i>
-    </button>
+    <button class="btn-primary" onclick="startMatch()">MATCH START</button>
   </div>
 
-  <!-- Fixed Bottom Navigation Bar (Exact 5-Tab Layout from Screenshot) -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 bottom-nav-shadow no-print">
-    <div class="max-w-3xl mx-auto px-2 h-16 grid grid-cols-5 items-center relative">
-      <!-- 1. Home -->
-      <button onclick="navigate('home')" data-tab="home" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#1E63D5] transition">
-        <i class="fa-solid fa-house text-lg"></i>
-        <span class="text-[11px] font-bold" data-i18n="nav_home">Home</span>
-      </button>
+  <!-- Pause Menu -->
+  <div id="pause-menu" class="menu-screen hidden">
+    <h1>GAME PAUSED</h1>
+    <button class="btn-primary" onclick="togglePause()" style="margin-bottom:15px;">RESUME MATCH</button>
+    <button onclick="location.reload()" style="background:#f44336; color:#fff;">EXIT TO MENU</button>
+  </div>
 
-      <!-- 2. My Orders -->
-      <button onclick="navigate('orders')" data-tab="orders" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#1E63D5] transition">
-        <i class="fa-solid fa-bag-shopping text-lg"></i>
-        <span class="text-[11px] font-bold" data-i18n="nav_orders">My Orders</span>
-      </button>
+  <!-- Full Time Menu -->
+  <div id="fulltime-menu" class="menu-screen hidden">
+    <h1>FULL TIME</h1>
+    <h2 id="final-score-display" style="font-size:2.1rem; margin:15px 0; color:#ffeb3b;">ARG 0 - 0 BRA</h2>
+    <p id="match-summary" class="subtitle"></p>
+    <button class="btn-primary" onclick="location.reload()">PLAY AGAIN</button>
+  </div>
 
-      <!-- 3. Center Floating '+' Add Money Button -->
-      <div class="flex flex-col items-center justify-center relative -top-3">
-        <button onclick="navigate('add-money')" class="w-13 h-13 w-12 h-12 rounded-full bg-[#1E63D5] hover:bg-[#1246A6] text-white border-4 border-white shadow-lg shadow-blue-600/35 flex items-center justify-center transition transform hover:scale-105 active:scale-95">
-          <i class="fa-solid fa-plus text-xl"></i>
-        </button>
-        <span class="text-[11px] font-bold text-slate-600 mt-0.5" data-i18n="nav_add_money">Add Money</span>
-      </div>
-
-      <!-- 4. My Codes (Promo & Vouchers) -->
-      <button onclick="navigate('codes')" data-tab="codes" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#1E63D5] transition">
-        <i class="fa-solid fa-ticket text-lg"></i>
-        <span class="text-[11px] font-bold" data-i18n="nav_codes">My Codes</span>
-      </button>
-
-      <!-- 5. My Account (Customer / Admin Panel) -->
-      <button onclick="navigate('account')" data-tab="account" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-[#1E63D5] transition">
-        <i class="fa-regular fa-user text-lg"></i>
-        <span class="text-[11px] font-bold" data-i18n="nav_account">My Account</span>
-      </button>
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="scoreboard">
+      <span id="home-badge" class="team-badge" style="background:#2196f3;">ARG</span>
+      <span id="score-text">0 - 0</span>
+      <span id="away-badge" class="team-badge" style="background:#ffeb3b; color:#000;">BRA</span>
+      <span id="timer-text">00:00</span>
     </div>
-  </nav>
+    <button id="pause-btn" onclick="togglePause()">PAUSE</button>
+    <div id="event-banner" class="hidden">GOOOAL!</div>
 
-  <!-- Full Application JavaScript -->
-  <script>
-    // =========================================================================
-    // 1. BILINGUAL DICTIONARY (BANGLA DEFAULT + ENGLISH)
-    // =========================================================================
-    const I18N = {
-      bn: {
-        nav_home: 'Home',
-        nav_orders: 'My Orders',
-        nav_add_money: 'Add Money',
-        nav_codes: 'My Codes',
-        nav_account: 'My Account',
-        special_events: 'SPECIAL EVENTS & OFFERS',
-        games_topup: 'GAMES TOPUP',
-        notice_bar: 'নোটিশ: বিকাশ ও নগদ নাম্বার 01756596484 • শুধুমাত্র Player UID দিয়ে টপ-আপ করুন, কখনো পাসওয়ার্ড দিবেন না!',
-        select_package: 'প্যাকেজ সিলেক্ট করুন',
-        enter_uid: 'আপনার Free Fire Player UID লিখুন',
-        order_now: 'অর্ডার কনফার্ম করুন'
-      },
-      en: {
-        nav_home: 'Home',
-        nav_orders: 'My Orders',
-        nav_add_money: 'Add Money',
-        nav_codes: 'My Codes',
-        nav_account: 'My Account',
-        special_events: 'SPECIAL EVENTS & OFFERS',
-        games_topup: 'GAMES TOPUP',
-        notice_bar: 'Notice: Official bKash & Nagad 01756596484 • UID Top-Up Only, Never Share Password!',
-        select_package: 'Select Package',
-        enter_uid: 'Enter Free Fire Player UID',
-        order_now: 'Confirm Order'
-      }
-    };
+    <!-- Mobile Controls -->
+    <div id="controls">
+      <div id="joystick-zone"><div id="joystick-knob"></div></div>
+      <div id="action-buttons">
+        <div id="btn-through" class="act-btn">THROUGH</div>
+        <div id="btn-shoot" class="act-btn">SHOOT</div>
+        <div id="btn-switch" class="act-btn">SWITCH<br>/SPRINT</div>
+        <div id="btn-pass" class="act-btn">PASS</div>
+      </div>
+    </div>
+  </div>
+</div>
 
-    // =========================================================================
-    // 2. DATABASE SEED (WITH USER'S EXACT NUMBER 01756596484 & SCREENSHOT CARDS)
-    // =========================================================================
-    const DB_KEY = 'SOLAMETE_TOPUP_BD_V2';
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
 
-    const INITIAL_DB = {
-      settings: {
-        siteName: 'SOLAMETE',
-        bkashNumber: '01756596484',
-        nagadNumber: '01756596484',
-        whatsappNumber: '01756596484',
-        messengerNumber: '01756596484',
-        noticeText: 'আসসালামু আলাইকুম! বিকাশ ও নগদ পার্সোনাল নাম্বার: 01756596484 । যেকোনো সমস্যায় WhatsApp বা Messenger-এ মেসেজ দিন (01756596484)।'
-      },
-      // Top Special Events Row (Matching "প্রিমিয়াম ইউজার" & "শুক্রবার অফার" in screenshot + Admin editable)
-      events: [
-        {
-          id: 'EVT-1',
-          bnTitleLine1: 'প্রিমিয়াম',
-          bnTitleLine2: 'ইউজার',
-          enLabel: 'PREMIUM USER',
-          badge: 'VIP BONUS',
-          icon: 'fa-crown',
-          discountText: 'প্রতি টপ-আপে এক্সট্রা বোনাস',
-          targetCategory: 'Uid TopUp (BD)',
-          active: true
-        },
-        {
-          id: 'EVT-2',
-          bnTitleLine1: 'শুক্রবার',
-          bnTitleLine2: 'অফার',
-          enLabel: 'FRIDAY OFFER',
-          badge: 'HOT DEAL',
-          icon: 'fa-bolt',
-          discountText: 'শুক্রবার স্পেশাল ডিসকাউন্ট চলছে!',
-          targetCategory: 'Weekly/Monthly Offer',
-          active: true
-        }
-      ],
-      // 6 Game TopUp Categories (Exact Match to Screenshot Grid)
-      categories: [
-        {
-          id: 'CAT-1',
-          name: 'FF LIKE',
-          bnLine1: 'ফ্রি ফায়ার',
-          bnLine2: 'লাইক',
-          badge: '২০০ লাইক প্রতিদিন',
-          icon: 'fa-thumbs-up',
-          server: 'Bangladesh'
-        },
-        {
-          id: 'CAT-2',
-          name: 'Uid TopUp (BD)',
-          bnLine1: 'আইডি কোড',
-          bnLine2: 'টপআপ',
-          badge: 'BD SERVER',
-          icon: 'fa-gem',
-          server: 'Bangladesh'
-        },
-        {
-          id: 'CAT-3',
-          name: 'Weekly Lite (BD Server)',
-          bnLine1: 'উইকলি',
-          bnLine2: 'লাইট',
-          badge: 'BUDGET',
-          icon: 'fa-shield-halved',
-          server: 'Bangladesh'
-        },
-        {
-          id: 'CAT-4',
-          name: 'Weekly/Monthly Offer',
-          bnLine1: 'উইকলি',
-          bnLine2: 'মান্থলি',
-          badge: 'POPULAR',
-          icon: 'fa-crown',
-          server: 'Bangladesh'
-        },
-        {
-          id: 'CAT-5',
-          name: 'New Level Up Pass',
-          bnLine1: 'লেভেল আপ',
-          bnLine2: 'PASS',
-          badge: '800 DM',
-          icon: 'fa-angles-up',
-          server: 'Bangladesh'
-        },
-        {
-          id: 'CAT-6',
-          name: 'Indonesia Server (UID)',
-          bnLine1: 'ইন্দোনেশিয়া',
-          bnLine2: 'টপআপ',
-          badge: 'INDO UID',
-          icon: 'fa-globe',
-          server: 'Indonesia'
-        }
-      ],
-      // Admin-Controllable Packages & Prices (BDT ৳)
-      products: [
-        // Uid TopUp (BD)
-        { id: 'P-101', category: 'Uid TopUp (BD)', name: '25 Diamond (BD)', price: 30, discountPrice: 25, stock: true },
-        { id: 'P-102', category: 'Uid TopUp (BD)', name: '115 Diamond (BD)', price: 95, discountPrice: 82, stock: true },
-        { id: 'P-103', category: 'Uid TopUp (BD)', name: '240 Diamond (BD)', price: 190, discountPrice: 165, stock: true },
-        { id: 'P-104', category: 'Uid TopUp (BD)', name: '610 Diamond (BD)', price: 460, discountPrice: 410, stock: true },
-        { id: 'P-105', category: 'Uid TopUp (BD)', name: '1240 Diamond (BD)', price: 920, discountPrice: 815, stock: true },
-        { id: 'P-106', category: 'Uid TopUp (BD)', name: '2530 Diamond (BD)', price: 1850, discountPrice: 1620, stock: true },
-        // Weekly/Monthly Offer
-        { id: 'P-201', category: 'Weekly/Monthly Offer', name: 'Weekly Membership (450 DM)', price: 180, discountPrice: 158, stock: true },
-        { id: 'P-202', category: 'Weekly/Monthly Offer', name: 'Monthly Membership (2600 DM)', price: 880, discountPrice: 775, stock: true },
-        // Weekly Lite
-        { id: 'P-301', category: 'Weekly Lite (BD Server)', name: 'Weekly Lite (100 DM)', price: 55, discountPrice: 45, stock: true },
-        { id: 'P-302', category: 'Weekly Lite (BD Server)', name: '2x Weekly Lite Pack', price: 105, discountPrice: 88, stock: true },
-        // New Level Up Pass
-        { id: 'P-401', category: 'New Level Up Pass', name: 'Full Level Up Pass (800 DM)', price: 210, discountPrice: 185, stock: true },
-        // FF LIKE
-        { id: 'P-501', category: 'FF LIKE', name: '100 Profile Likes (UID)', price: 20, discountPrice: 15, stock: true },
-        { id: 'P-502', category: 'FF LIKE', name: '200 Profile Likes (Daily Max)', price: 35, discountPrice: 28, stock: true },
-        // Indonesia Server (UID)
-        { id: 'P-601', category: 'Indonesia Server (UID)', name: '70 Diamond (Indo Server)', price: 90, discountPrice: 78, stock: true },
-        { id: 'P-602', category: 'Indonesia Server (UID)', name: '355 Diamond (Indo Server)', price: 420, discountPrice: 375, stock: true }
-      ],
-      coupons: [
-        { code: 'SOLA10', discountPercent: 10, minOrder: 80, active: true, desc: 'যেকোনো অর্ডারে ১০% ছাড় (সর্বনিম্ন ৮০৳)' },
-        { code: 'FRIDAY20', discountPercent: 15, minOrder: 300, active: true, desc: 'শুক্রবার স্পেশাল ১৫% ডিসকাউন্ট (৩০০৳+)' }
-      ],
-      users: [
-        {
-          id: 'USR-ADMIN',
-          name: 'Admin Owner',
-          email: 'admin@solamete.com',
-          phone: '01756596484',
-          password: 'admin123',
-          role: 'admin',
-          walletBalance: 5000
-        },
-        {
-          id: 'USR-101',
-          name: 'Mehedi Hasan',
-          email: 'mehedi@gmail.com',
-          phone: '01712345678',
-          password: 'user123',
-          role: 'customer',
-          walletBalance: 0
-        }
-      ],
-      orders: [
-        {
-          orderId: 'SLM-8491',
-          userId: 'USR-101',
-          category: 'Uid TopUp (BD)',
-          productName: '115 Diamond (BD)',
-          playerUid: '2489104521',
-          amount: 82,
-          paymentMethod: 'bKash',
-          trxId: 'BKS98A71KL2',
-          phone: '01712345678',
-          status: 'Completed',
-          createdAt: '2026-12-05 11:30'
-        }
-      ],
-      walletDeposits: [
-        {
-          id: 'DEP-501',
-          userId: 'USR-101',
-          userName: 'Mehedi Hasan',
-          amount: 200,
-          method: 'bKash',
-          trxId: 'BKS7741290A',
-          status: 'Pending',
-          date: '2026-12-05 
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const PITCH = { width: 2200, height: 1400 };
+const GOAL = { width: 35, height: 220 };
+
+const TEAMS = {
+  ARG: { name: 'ARG', color: '#4fc3f7', stripe: '#ffffff', names: ['Martinez', 'Molina', 'Romero', 'Otamendi', 'Tagliafico', 'De Paul', 'Enzo', 'Mac Allister', 'Messi', 'Alvarez', 'Di Maria'] },
+  BRA: { name: 'BRA', color: '#ffeb3b', stripe: '#1b5e20', names: ['Alisson', 'Danilo', 'Marquinhos', 'Gabriel', 'Arana', 'Casemiro', 'Guimaraes', 'Paqueta', 'Rodrygo', 'Vinicius', 'Raphinha'] },
+  BAN: { name: 'BAN', color: '#006a4e', stripe: '#f42a41', names: ['Mitul', 'Topu', 'Tariq', 'Saad', 'Isa', 'Jamal', 'Sohel', 'Hridoy', 'Rakib', 'Morsalin', 'Foysal'] },
+  FRA: { name: 'FRA', color: '#1a237e', stripe: '#d50000', names: ['Maignan', 'Kounde', 'Saliba', 'Upamecano', 'Theo', 'Tchouameni', 'Camavinga', 'Griezmann', 'Dembele', 'Mbappe', 'Thuram'] },
+  ESP: { name: 'ESP', color: '#d50000', stripe: '#ffeb3b', names: ['Simon', 'Carvajal', 'Le Normand', 'Laporte', 'Cucurella', 'Rodri', 'Ruiz', 'Olmo', 'Yamal', 'Morata', 'Williams'] },
+  GER: { name: 'GER', color: '#ffffff', stripe: '#000000', names: ['Neuer', 'Kimmich', 'Rudiger', 'Tah', 'Mittelstadt', 'Andrich', 'Kroos', 'Musiala', 'Wirtz', 'Havertz', 'Sane'] }
+};
+
+const AudioSys = {
+  ctx: null,
+  lang: 'en-US',
+  init() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.lang = document.getElementById('lang-select').value;
+  },
+  playTone(freq, type, duration, vol = 0.2) {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + duration);
+  },
+  kick() { this.playTone(120, 'triangle', 0.12, 0.3); },
+  whistle() {
+    this.playTone(2800, 'sine', 0.15, 0.2);
+    setTimeout(() => this.playTone(2900, 'sine', 0.25, 0.2), 180);
+Use code with caution.
+},
+cheer() {
+if (!this.ctx) return;
+const bufferSize = this.ctx.sampleRate * 1.5;
+const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+const data = buffer.getChannelData(0);
+for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+const noise = this.ctx.createBufferSource();
+noise.buffer = buffer;
+const filter = this.ctx.createBiquadFilter();
+filter.type = 'bandpass';
+filter.frequency.value = 800;
+const gain = this.ctx.createGain();
+gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 1.5);
+noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+noise.start();
+},
+speak(textEn, textBn) {
+if (!('speechSynthesis' in window)) return;
+window.speechSynthesis.cancel();
+const msg = new SpeechSynthesisUtterance(this.lang === 'bn-BD' ? textBn : textEn);
+msg.lang = this.lang;
+msg.rate = 1.1;
+window.speechSynthesis.speak(msg);
+}
+};
+let gameState = 'MENU';
+let matchTime = 0;
+let score = { home: 0, away: 0 };
+let lastScorer = '';
+let jumbotronText = 'WELCOME TO MLK STADIUM';
+let netShake = { left: 0, right: 0 };
+let camera = { x: PITCH.width / 2, y: PITCH.height / 2, zoom: 0.72 };
+const ball = {
+x: PITCH.width / 2, y: PITCH.height / 2,
+vx: 0, vy: 0, z: 0, vz: 0,
+radius: 9, owner: null, lastTouchTeam: 'home',
+reset() {
+this.x = PITCH.width / 2; this.y = PITCH.height / 2;
+this.vx = 0; this.vy = 0; this.z = 0; this.vz = 0;
+this.owner = null;
+}
+};
+let players = [];
+let activePlayer = null;
+let referees = [];
+let crowdDots = [];
+const input = { dx: 0, dy: 0, sprint: false };
+function initStadium() {
+crowdDots = [];
+const colors = ['#ff5252', '#ffeb3b', '#40c4ff', '#69f0ae', '#ffffff', '#e040fb'];
+for (let i = 0; i < 600; i++) {
+let side = Math.floor(Math.random() * 4);
+let cx, cy;
+if (side === 0) { cx = Math.random() * (PITCH.width + 400) - 200; cy = -60 - Math.random() * 150; }
+else if (side === 1) { cx = Math.random() * (PITCH.width + 400) - 200; cy = PITCH.height + 60 + Math.random() * 150; }
+else if (side === 2) { cx = -60 - Math.random() * 150; cy = Math.random() * PITCH.height; }
+else { cx = PITCH.width + 60 + Math.random() * 150; cy = Math.random() * PITCH.height; }
+crowdDots.push({ x: cx, y: cy, color: colors[Math.floor(Math.random() * colors.length)], offset: Math.random() * 10 });
+}
+}
+const FORMATIONS = {
+'4-3-3': [
+[0.03, 0.50],
+[0.16, 0.15], [0.15, 0.38], [0.15, 0.62], [0.16, 0.85],
+[0.32, 0.25], [0.30, 0.50], [0.32, 0.75],
+[0.45, 0.20], [0.47, 0.50], [0.45, 0.80]
+],
+'4-4-2': [
+[0.03, 0.50],
+[0.16, 0.15], [0.15, 0.38], [0.15, 0.62], [0.16, 0.85],
+[0.32, 0.15], [0.31, 0.38], [0.31, 0.62], [0.32, 0.85],
+[0.46, 0.35], [0.46, 0.65]
+]
+};
+function createTeams() {
+players = [];
+const homeCode = document.getElementById('home-team').value;
+const awayCode = document.getElementById('away-team').value;
+const form = document.getElementById('formation-select').value;
+const coords = FORMATIONS[form];
+document.getElementById('home-badge').innerText = homeCode;
+document.getElementById('home-badge').style.background = TEAMS[homeCode].color;
+document.getElementById('home-badge').style.color = homeCode === 'GER' ? '#000' : '#fff';
+document.getElementById('away-badge').innerText = awayCode;
+document.getElementById('away-badge').style.background = TEAMS[awayCode].color;
+document.getElementById('away-badge').style.color = (awayCode === 'BRA' || awayCode === 'GER') ? '#000' : '#fff';
+coords.forEach((pos, idx) => {
+players.push({
+id: 'H' + idx, team: 'home', number: idx + 1, name: TEAMS[homeCode].names[idx],
+isGK: idx === 0, color: TEAMS[homeCode].color, stripe: TEAMS[homeCode].stripe,
+homeX: pos[0] * PITCH.width, homeY: pos[1] * PITCH.height,
+x: pos[0] * PITCH.width, y: pos[1] * PITCH.height,
+vx: 0, vy: 0, dir: 0, animFrame: 0, diveTimer: 0, cooldown: 0
+});
+});
+coords.forEach((pos, idx) => {
+players.push({
+id: 'A' + idx, team: 'away', number: idx + 1, name: TEAMS[awayCode].names[idx],
+isGK: idx === 0, color: TEAMS[awayCode].color, stripe: TEAMS[awayCode].stripe,
+homeX: (1 - pos[0]) * PITCH.width, homeY: (1 - pos[1]) * PITCH.height,
+x: (1 - pos[0]) * PITCH.width, y: (1 - pos[1]) * PITCH.height,
+vx: 0, vy: 0, dir: Math.PI, animFrame: 0, diveTimer: 0, cooldown: 0
+});
+});
+activePlayer = players[9];
+referees = [
+{ role: 'MAIN', x: PITCH.width / 2, y: PITCH.height / 2 - 120, flag: false },
+{ role: 'LINE1', x: PITCH.width * 0.25, y: -15, flag: false },
+{ role: 'LINE2', x: PITCH.width * 0.75, y: PITCH.height + 15, flag: false }
+];
+}
+function resetPositions(kickoffTeam) {
+ball.reset();
+players.forEach(p => {
+p.x = p.homeX; p.y = p.homeY; p.vx = 0; p.vy = 0; p.diveTimer = 0;
+});
+const striker = players.find(p => p.team === kickoffTeam && p.number === 10);
+if (striker) {
+striker.x = PITCH.width / 2; striker.y = PITCH.height / 2;
+ball.owner = striker;
+if (kickoffTeam === 'home') activePlayer = striker;
+}
+}
+function startMatch() {
+AudioSys.init();
+initStadium();
+createTeams();
+resetPositions('home');
+score = { home: 0, away: 0 };
+matchTime = 0;
+updateScoreUI();
+document.getElementById('start-menu').classList.add('hidden');
+document.getElementById('hud').classList.remove('hidden');
+gameState = 'PLAYING';
+AudioSys.whistle();
+AudioSys.speak('Kick off! Welcome to MLK Football.', 'খেলা শুরু হলো! এম এল কে ফুটবলে স্বাগতম।');
+}
+function togglePause() {
+if (gameState === 'PLAYING') {
+gameState = 'PAUSED';
+document.getElementById('pause-menu').classList.remove('hidden');
+} else if (gameState === 'PAUSED') {
+gameState = 'PLAYING';
+document.getElementById('pause-menu').classList.add('hidden');
+}
+}
+function showBanner(text, duration = 2000) {
+const b = document.getElementById('event-banner');
+b.innerText = text;
+jumbotronText = text;
+b.classList.remove('hidden');
+setTimeout(() => b.classList.add('hidden'), duration);
+}
+function updateScoreUI() {
+document.getElementById('score-text').innerText = ${score.home} - ${score.away};
+}
+function executeAction(type) {
+if (gameState !== 'PLAYING') return;
+if (type === 'SWITCH') {
+if (ball.owner && ball.owner.team === 'home') {
+input.sprint = true;
+setTimeout(() => input.sprint = false, 800);
+return;
+}
+let nearest = null, minDist = Infinity;
+players.forEach(p => {
+if (p.team === 'home' && !p.isGK) {
+let d = Math.hypot(p.x - ball.x, p.y - ball.y);
+if (d < minDist) { minDist = d; nearest = p; }
+}
+});
+if (nearest) activePlayer = nearest;
+return;
+}
+if (ball.owner !== activePlayer) return;
+const p = activePlayer;
+let targetAngle = p.dir;
+if (type === 'SHOOT') {
+const goalX = PITCH.width;
+const goalY = PITCH.height / 2 + (Math.random() * 140 - 70);
+targetAngle = Math.atan2(goalY - p.y, goalX - p.x);
+kickBall(p, targetAngle, 16, 4);
+AudioSys.speak(${p.name} shoots!, ${p.name} শট নিয়েছেন!);
+} else if (type === 'PASS' || type === 'THROUGH') {
+let bestMate = null, bestScore = -Infinity;
+players.forEach(mate => {
+if (mate.team === 'home' && mate !== p) {
+let dx = mate.x - p.x, dy = mate.y - p.y;
+let dist = Math.hypot(dx, dy);
+if (dist > 50 && dist < 800) {
+let angleDiff = Math.abs(Math.atan2(dy, dx) - p.dir);
+if (angleDiff > Math.PI) angleDiff = 2 * Math.PI - angleDiff;
+let sc = (Math.PI - angleDiff) * 200 - dist * 0.3;
+if (sc > bestScore) { bestScore = sc; bestMate = mate; }
+}
+}
+});
+if (bestMate) {
+let leadX = type === 'THROUGH' ? bestMate.x + 110 : bestMate.x;
+targetAngle = Math.atan2(bestMate.y - p.y, leadX - p.x);
+if (type === 'THROUGH') activePlayer = bestMate;
+}
+kickBall(p, targetAngle, type === 'THROUGH' ? 13 : 11, 1);
+}
+}
+function kickBall(player, angle, speed, loft) {
+ball.owner = null;
+ball.lastTouchTeam = player.team;
+player.cooldown = 20;
+ball.vx = Math.cos(angle) * speed;
+ball.vy = Math.sin(angle) * speed;
+ball.vz = loft;
+AudioSys.kick();
+}
+const joyZone = document.getElementById('joystick-zone');
+const joyKnob = document.getElementById('joystick-knob');
+let joyActive = false;
+joyZone.addEventListener('touchstart', e => { e.preventDefault(); joyActive = true; handleJoy(e.touches[0]); });
+joyZone.addEventListener('touchmove', e => { e.preventDefault(); if (joyActive) handleJoy(e.touches[0]); });
+joyZone.addEventListener('touchend', () => {
+joyActive = false; input.dx = 0; input.dy = 0;
+joyKnob.style.transform = translate(0px, 0px);
+});
+function handleJoy(touch) {
+const rect = joyZone.getBoundingClientRect();
+const centerX = rect.left + rect.width / 2;
+const centerY = rect.top + rect.height / 2;
+let dx = touch.clientX - centerX;
+let dy = touch.clientY - centerY;
+const maxR = 40;
+const dist = Math.hypot(dx, dy);
+if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+joyKnob.style.transform = translate(${dx}px, ${dy}px);
+input.dx = dx / maxR;
+input.dy = dy / maxR;
+}
+['pass', 'through', 'shoot', 'switch'].forEach(act => {
+const btn = document.getElementById('btn-' + act);
+btn.addEventListener('touchstart', e => { e.preventDefault(); executeAction(act.toUpperCase()); });
+btn.addEventListener('mousedown', e => { e.preventDefault(); executeAction(act.toUpperCase()); });
+});
+const keys = {};
+window.addEventListener('keydown', e => {
+keys[e.code] = true;
+if (e.code === 'KeyS') executeAction('PASS');
+if (e.code === 'KeyW') executeAction('THROUGH');
+if (e.code === 'KeyD' || e.code === 'Space') executeAction('SHOOT');
+if (e.code === 'KeyQ') executeAction('SWITCH');
+});
+window.addEventListener('keyup', e => keys[e.code] = false);
+function update(dt) {
+if (gameState !== 'PLAYING' && gameState !== 'CELEBRATION') return;
