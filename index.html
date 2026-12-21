@@ -1,473 +1,125 @@
-
-
-html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MLK Football — Official 2D Edition</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-  body { background: #0a192f; color: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; touch-action: none; }
-  canvas { display: block; width: 100vw; height: 100vh; }
-
-  /* UI Overlay & Menus */
-  #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-  .menu-screen {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(135deg, rgba(10,25,47,0.96), rgba(17,34,64,0.96));
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    pointer-events: auto; z-index: 20; padding: 20px; text-align: center;
-  }
-  .hidden { display: none !important; }
-  h1 { font-size: 2.4rem; color: #00e676; text-shadow: 0 0 15px rgba(0,230,118,0.5); margin-bottom: 8px; letter-spacing: 2px; }
-  .subtitle { color: #8892b0; margin-bottom: 20px; font-size: 0.95rem; }
-  .setup-box { background: rgba(255,255,255,0.06); padding: 18px; border-radius: 12px; width: 100%; max-width: 400px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.12); }
-  .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; font-size: 0.95rem; }
-  select, button {
-    padding: 9px 14px; border-radius: 8px; border: none; font-size: 0.95rem; font-weight: bold; cursor: pointer;
-  }
-  select { background: #1d2d50; color: #fff; border: 1px solid #00e676; }
-  .btn-primary {
-    background: #00e676; color: #0a192f; font-size: 1.15rem; padding: 13px 34px;
-    box-shadow: 0 4px 15px rgba(0,230,118,0.4); transition: transform 0.1s;
-  }
-  .btn-primary:active { transform: scale(0.95); }
-
-  /* Top Scoreboard */
-  #scoreboard {
-    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-    background: rgba(0,0,0,0.82); border: 2px solid #00e676; border-radius: 8px;
-    display: flex; align-items: center; padding: 5px 14px; gap: 12px; font-weight: bold; z-index: 10;
-  }
-  .team-badge { padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; }
-  #score-text { font-size: 1.25rem; color: #ffeb3b; }
-  #timer-text { font-size: 0.9rem; color: #00e676; }
-  #pause-btn {
-    position: absolute; top: 10px; right: 15px; pointer-events: auto;
-    background: rgba(0,0,0,0.75); color: #fff; border: 1px solid #fff; padding: 6px 12px; font-size: 0.8rem; z-index: 10;
-  }
-
-  /* Event Banner (Goal, Foul, Offside) */
-  #event-banner {
-    position: absolute; top: 24%; left: 50%; transform: translate(-50%, -50%);
-    background: rgba(0, 230, 118, 0.92); color: #0a192f; padding: 10px 26px;
-    border-radius: 30px; font-size: 1.6rem; font-weight: 900; letter-spacing: 1.5px;
-    box-shadow: 0 0 25px rgba(0,230,118,0.8); z-index: 15;
-  }
-
-  /* Mobile Touch Controls */
-  #controls { position: absolute; bottom: 0; left: 0; width: 100%; height: 180px; pointer-events: none; z-index: 10; }
-  #joystick-zone {
-    position: absolute; bottom: 25px; left: 25px; width: 125px; height: 125px;
-    background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3);
-    border-radius: 50%; pointer-events: auto;
-  }
-  #joystick-knob {
-    position: absolute; top: 37.5px; left: 37.5px; width: 50px; height: 50px;
-    background: rgba(0,230,118,0.85); border-radius: 50%; box-shadow: 0 0 10px #000;
-  }
-  #action-buttons {
-    position: absolute; bottom: 20px; right: 20px; width: 205px; height: 140px; pointer-events: auto;
-  }
-  .act-btn {
-    position: absolute; width: 58px; height: 58px; border-radius: 50%;
-    border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 0.72rem;
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-  }
-  .act-btn:active { transform: scale(0.9); opacity: 0.85; }
-  #btn-pass { bottom: 5px; left: 10px; background: rgba(33, 150, 243, 0.88); }
-  #btn-through { top: 5px; left: 55px; background: rgba(255, 193, 7, 0.9); color: #000; }
-  #btn-shoot { top: 25px; right: 5px; background: rgba(244, 67, 54, 0.9); width: 65px; height: 65px; }
-  #btn-switch { bottom: 5px; right: 75px; background: rgba(156, 39, 176, 0.88); }
-</style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VerifyCustomer BD - কাস্টমার যাচাই</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:Arial;background:#f1f5f9}.chat{max-height:220px;overflow-y:auto}</style>
 </head>
-<body>
-
-<canvas id="gameCanvas"></canvas>
-
-<div id="ui-layer">
-  <!-- Start Menu -->
-  <div id="start-menu" class="menu-screen">
-    <h1>MLK FOOTBALL</h1>
-    <p class="subtitle">OFFICIAL 2D STADIUM EDITION</p>
-    <div class="setup-box">
-      <div class="row">
-        <label>আপনার দল (Home):</label>
-        <select id="home-team">
-          <option value="ARG">Argentina (ARG)</option>
-          <option value="BAN">Bangladesh (BAN)</option>
-          <option value="BRA">Brazil (BRA)</option>
-          <option value="FRA">France (FRA)</option>
-        </select>
-      </div>
-      <div class="row">
-        <label>প্রতিপক্ষ (Away):</label>
-        <select id="away-team">
-          <option value="BRA">Brazil (BRA)</option>
-          <option value="ARG">Argentina (ARG)</option>
-          <option value="ESP">Spain (ESP)</option>
-          <option value="GER">Germany (GER)</option>
-        </select>
-      </div>
-      <div class="row">
-        <label>ফর্মেশন (Formation):</label>
-        <select id="formation-select">
-          <option value="4-3-3">4-3-3 Attack</option>
-          <option value="4-4-2">4-4-2 Classic</option>
-        </select>
-      </div>
-      <div class="row">
-        <label>ধারাভাষ্য (Commentary):</label>
-        <select id="lang-select">
-          <option value="en-US">English (Messi! Goooal!)</option>
-          <option value="bn-BD">বাংলা (গোল! দারুণ শট!)</option>
-        </select>
-      </div>
-    </div>
-    <button class="btn-primary" onclick="startMatch()">MATCH START</button>
-  </div>
-
-  <!-- Pause Menu -->
-  <div id="pause-menu" class="menu-screen hidden">
-    <h1>GAME PAUSED</h1>
-    <button class="btn-primary" onclick="togglePause()" style="margin-bottom:15px;">RESUME MATCH</button>
-    <button onclick="location.reload()" style="background:#f44336; color:#fff;">EXIT TO MENU</button>
-  </div>
-
-  <!-- Full Time Menu -->
-  <div id="fulltime-menu" class="menu-screen hidden">
-    <h1>FULL TIME</h1>
-    <h2 id="final-score-display" style="font-size:2.1rem; margin:15px 0; color:#ffeb3b;">ARG 0 - 0 BRA</h2>
-    <p id="match-summary" class="subtitle"></p>
-    <button class="btn-primary" onclick="location.reload()">PLAY AGAIN</button>
-  </div>
-
-  <!-- HUD -->
-  <div id="hud" class="hidden">
-    <div id="scoreboard">
-      <span id="home-badge" class="team-badge" style="background:#2196f3;">ARG</span>
-      <span id="score-text">0 - 0</span>
-      <span id="away-badge" class="team-badge" style="background:#ffeb3b; color:#000;">BRA</span>
-      <span id="timer-text">00:00</span>
-    </div>
-    <button id="pause-btn" onclick="togglePause()">PAUSE</button>
-    <div id="event-banner" class="hidden">GOOOAL!</div>
-
-    <!-- Mobile Controls -->
-    <div id="controls">
-      <div id="joystick-zone"><div id="joystick-knob"></div></div>
-      <div id="action-buttons">
-        <div id="btn-through" class="act-btn">THROUGH</div>
-        <div id="btn-shoot" class="act-btn">SHOOT</div>
-        <div id="btn-switch" class="act-btn">SWITCH<br>/SPRINT</div>
-        <div id="btn-pass" class="act-btn">PASS</div>
-      </div>
-    </div>
-  </div>
+<body class="p-3 max-w-md mx-auto">
+<div class="bg-slate-900 text-white p-4 rounded-2xl text-center">
+<h1 class="text-2xl font-black">🛡️ VERIFY <span class="text-amber-400">CUSTOMER</span> BD</h1>
+<p class="text-xs text-slate-300">নাম্বার দিলেই কাস্টমারের আসল ইতিহাস দেখুন</p>
+<div class="flex gap-2 mt-3">
+<input id="numInput" placeholder="01XXXXXXXXX" class="flex-1 px-3 py-3 rounded-xl text-black font-bold text-lg" maxlength="11" inputmode="numeric">
+<button onclick="searchCustomer()" class="bg-amber-400 text-black px-4 rounded-xl font-black">CHECK 🔍</button>
+</div>
+<p class="text-[10px] mt-2 text-slate-400">টেস্ট: 01712345678 | 01887654321 | 01911223344</p>
 </div>
 
+<div id="result" class="hidden mt-3">
+ <!-- PROFILE -->
+ <div class="bg-white p-4 rounded-2xl shadow">
+  <div class="flex justify-between items-start">
+   <div><h2 id="cName" class="font-black text-lg">রহিম উদ্দিন</h2><p id="cPhone" class="text-sm text-slate-500">01712345678</p><p id="cArea" class="text-xs">📍 ঢাকা, মিরপুর</p></div>
+   <div id="cScoreBox" class="text-center px-3 py-2 rounded-xl font-black"></div>
+  </div>
+  <div class="grid grid-cols-3 gap-2 mt-3 text-center text-xs">
+   <div class="bg-slate-100 p-2 rounded-xl"><b id="totalOrder" class="text-base block">0</b>মোট অর্ডার</div>
+   <div class="bg-emerald-100 p-2 rounded-xl"><b id="recvOrder" class="text-base block text-emerald-700">0</b>রিসিভ ✅</div>
+   <div class="bg-red-100 p-2 rounded-xl"><b id="cancelOrder" class="text-base block text-red-600">0</b>রিসিভ করেনি ❌</div>
+  </div>
+  <div class="mt-3"><div class="flex justify-between text-xs"><span>Trust Score</span><span id="scoreTxt">0%</span></div><div class="h-3 bg-slate-200 rounded-full mt-1"><div id="scoreBar" class="h-3 rounded-full" style="width:0%"></div></div></div>
+  <div id="alertBox" class="mt-3 p-2 rounded-xl text-xs font-bold"></div>
+ </div>
+
+ <!-- ORDER HISTORY -->
+ <div class="bg-white p-4 rounded-2xl shadow mt-3">
+  <h3 class="font-black">📦 অর্ডার হিস্ট্রি</h3>
+  <div id="orderList" class="mt-2 space-y-2 text-xs"></div>
+ </div>
+
+ <!-- CHAT HISTORY -->
+ <div class="bg-white p-4 rounded-2xl shadow mt-3">
+  <h3 class="font-black">💬 চ্যাট হিস্ট্রি - দোকানদারের সাথে</h3>
+  <div id="chatList" class="chat mt-2 space-y-2 text-xs"></div>
+ </div>
+
+ <!-- REPORT -->
+ <div class="bg-white p-4 rounded-2xl shadow mt-3">
+  <h3 class="font-black">📝 নতুন রিপোর্ট যোগ করুন</h3>
+  <select id="reportType" class="w-full border p-2 rounded-lg mt-2 text-sm">
+   <option value="received">✅ পার্সেল রিসিভ করছে</option>
+   <option value="cancelled">❌ পার্সেল রিসিভ করে নাই</option>
+   <option value="fake">🚨 ফেক অর্ডার / ফোন ধরে না</option>
+  </select>
+  <input id="reportNote" placeholder="যেমন: ডেলিভারি ম্যানকে বলছে পার্সেল আমার না" class="w-full border p-2 rounded-lg mt-2 text-sm">
+  <button onclick="addReport()" class="w-full bg-slate-900 text-white py-2.5 rounded-xl font-bold mt-2">রিপোর্ট জমা দিন</button>
+ </div>
+</div>
+
+<div id="notFound" class="hidden mt-3 bg-amber-100 p-4 rounded-2xl text-center text-sm font-bold">⚠️ এই নাম্বারে কোনো রেকর্ড পাওয়া যায়নি।<br><span class="font-normal text-xs">প্রথম অর্ডার হলে সাবধানে Advance নিয়ে পাঠান।</span>
+ <button onclick="addNewCustomer()" class="w-full bg-amber-400 py-2 rounded-xl mt-2 font-black">+ এই কাস্টমারকে প্রথম রিপোর্ট করুন</button></div>
+
 <script>
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-
-function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resize);
-resize();
-
-const PITCH = { width: 2200, height: 1400 };
-const GOAL = { width: 35, height: 220 };
-
-const TEAMS = {
-  ARG: { name: 'ARG', color: '#4fc3f7', stripe: '#ffffff', names: ['Martinez', 'Molina', 'Romero', 'Otamendi', 'Tagliafico', 'De Paul', 'Enzo', 'Mac Allister', 'Messi', 'Alvarez', 'Di Maria'] },
-  BRA: { name: 'BRA', color: '#ffeb3b', stripe: '#1b5e20', names: ['Alisson', 'Danilo', 'Marquinhos', 'Gabriel', 'Arana', 'Casemiro', 'Guimaraes', 'Paqueta', 'Rodrygo', 'Vinicius', 'Raphinha'] },
-  BAN: { name: 'BAN', color: '#006a4e', stripe: '#f42a41', names: ['Mitul', 'Topu', 'Tariq', 'Saad', 'Isa', 'Jamal', 'Sohel', 'Hridoy', 'Rakib', 'Morsalin', 'Foysal'] },
-  FRA: { name: 'FRA', color: '#1a237e', stripe: '#d50000', names: ['Maignan', 'Kounde', 'Saliba', 'Upamecano', 'Theo', 'Tchouameni', 'Camavinga', 'Griezmann', 'Dembele', 'Mbappe', 'Thuram'] },
-  ESP: { name: 'ESP', color: '#d50000', stripe: '#ffeb3b', names: ['Simon', 'Carvajal', 'Le Normand', 'Laporte', 'Cucurella', 'Rodri', 'Ruiz', 'Olmo', 'Yamal', 'Morata', 'Williams'] },
-  GER: { name: 'GER', color: '#ffffff', stripe: '#000000', names: ['Neuer', 'Kimmich', 'Rudiger', 'Tah', 'Mittelstadt', 'Andrich', 'Kroos', 'Musiala', 'Wirtz', 'Havertz', 'Sane'] }
+let DB = JSON.parse(localStorage.getItem('vcdb')||'null') || {
+ "01712345678":{name:"রহিম উদ্দিন",area:"ঢাকা, মিরপুর",orders:[
+  {date:"12 Dec 2026",item:"পাঞ্জাবি - ১টি - ১২০০৳",status:"received",shop:"StyleHouse BD"},
+  {date:"05 Dec 2026",item:"টি-শার্ট - ২টি - ৯০০৳",status:"received",shop:"Fashion Point"},
+  {date:"28 Nov 2026",item:"জিন্স প্যান্ট - ১টি",status:"received",shop:"StyleHouse BD"},
+ ],chats:[
+  {shop:"StyleHouse BD",msg:"ভাই পার্সেলটা পাইছি, খুব সুন্দর হইছে ❤️",time:"12 Dec, 4:20 PM",me:false},
+  {shop:"StyleHouse BD",msg:"আপনাকে ধন্যবাদ ভাই, আবার অর্ডার করবেন",time:"12 Dec, 4:25 PM",me:true},
+  {shop:"Fashion Point",msg:"ভাইয়া কালকে ডেলিভারি দিয়েন, বাসায় থাকবো",time:"05 Dec, 10 AM",me:false},
+ ]},
+ "01887654321":{name:"অজানা / ফেক নাম",area:"চট্টগ্রাম",orders:[
+  {date:"15 Dec 2026",item:"শাড়ি - ৩টি - ৩৫০০৳",status:"cancelled",shop:"Sari Ghor"},
+  {date:"10 Dec 2026",item:"কুর্তি - ৫টি - ৪০০০৳",status:"cancelled",shop:"Trendy Mart"},
+  {date:"02 Dec 2026",item:"জুতা - ২ জোড়া",status:"cancelled",shop:"Shoe Zone"},
+  {date:"25 Nov 2026",item:"বোরকা - ১টি",status:"received",shop:"Hijab House"},
+ ],chats:[
+  {shop:"Sari Ghor",msg:"আপু পার্সেলটা আসছে, রিসিভ করেন",time:"15 Dec, 2 PM",me:true},
+  {shop:"Sari Ghor",msg:"পার্সেল তো আমার না ভাই, অন্যজনের",time:"15 Dec, 2:10 PM",me:false},
+  {shop:"Trendy Mart",msg:"ফোন ধরেন না কেন? ৩ দিন ধরে কল দিচ্ছি",time:"10 Dec, 5 PM",me:true},
+  {shop:"Trendy Mart",msg:"Seen",time:"10 Dec, 5:05 PM",me:false},
+ ]},
+ "01911223344":{name:"সুমাইয়া আক্তার",area:"সিলেট",orders:[
+  {date:"14 Dec 2026",item:"কসমেটিক্স সেট - ১৫০০৳",status:"received",shop:"Beauty Box"},
+  {date:"01 Dec 2026",item:"থ্রি-পিস - ১টি",status:"cancelled",shop:"Dress Corner"},
+ ],chats:[
+  {shop:"Beauty Box",msg:"আপু প্রোডাক্ট পাইছি, অনেক ভালো",time:"14 Dec, 6 PM",me:false},
+ ]}
 };
-
-const AudioSys = {
-  ctx: null,
-  lang: 'en-US',
-  init() {
-    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    this.lang = document.getElementById('lang-select').value;
-  },
-  playTone(freq, type, duration, vol = 0.2) {
-    if (!this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start();
-    osc.stop(this.ctx.currentTime + duration);
-  },
-  kick() { this.playTone(120, 'triangle', 0.12, 0.3); },
-  whistle() {
-    this.playTone(2800, 'sine', 0.15, 0.2);
-    setTimeout(() => this.playTone(2900, 'sine', 0.25, 0.2), 180);
-Use code with caution.
-},
-cheer() {
-if (!this.ctx) return;
-const bufferSize = this.ctx.sampleRate * 1.5;
-const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-const data = buffer.getChannelData(0);
-for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-const noise = this.ctx.createBufferSource();
-noise.buffer = buffer;
-const filter = this.ctx.createBiquadFilter();
-filter.type = 'bandpass';
-filter.frequency.value = 800;
-const gain = this.ctx.createGain();
-gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 1.5);
-noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-noise.start();
-},
-speak(textEn, textBn) {
-if (!('speechSynthesis' in window)) return;
-window.speechSynthesis.cancel();
-const msg = new SpeechSynthesisUtterance(this.lang === 'bn-BD' ? textBn : textEn);
-msg.lang = this.lang;
-msg.rate = 1.1;
-window.speechSynthesis.speak(msg);
+function save(){localStorage.setItem('vcdb',JSON.stringify(DB))}
+let currentNum="";
+function searchCustomer(){
+ let n=document.getElementById('numInput').value.trim();
+ if(n.length<11){alert("সঠিক ১১ ডিজিটের নাম্বার দিন");return}
+ currentNum=n;
+ let c=DB[n];
+ if(!c){document.getElementById('result').classList.add('hidden');document.getElementById('notFound').classList.remove('hidden');return}
+ document.getElementById('notFound').classList.add('hidden');document.getElementById('result').classList.remove('hidden');
+ document.getElementById('cName').innerText=c.name;document.getElementById('cPhone').innerText=n;document.getElementById('cArea').innerText="📍 "+c.area;
+ let total=c.orders.length, recv=c.orders.filter(o=>o.status=='received').length, canc=total-recv;
+ let score= total? Math.round(recv/total*100):0;
+ document.getElementById('totalOrder').innerText=total;document.getElementById('recvOrder').innerText=recv;document.getElementById('cancelOrder').innerText=canc;
+ document.getElementById('scoreTxt').innerText=score+"%";
+ let box=document.getElementById('cScoreBox'), bar=document.getElementById('scoreBar'), alert=document.getElementById('alertBox');
+ box.innerText=score+"%\n"+(score>=80?"ভালো ✅":score>=50?"মাঝামাঝি ⚠️":"বাটপার 🚨");
+ if(score>=80){box.className="text-center px-3 py-2 rounded-xl font-black bg-emerald-100 text-emerald-700";bar.style.background="#10b981";bar.style.width=score+"%";alert.className="mt-3 p-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700";alert.innerText="✅ নিরাপদ কাস্টমার - নিশ্চিন্তে পার্সেল পাঠাতে পারেন।"}
+ else if(score>=50){box.className="text-center px-3 py-2 rounded-xl font-black bg-amber-100 text-amber-700";bar.style.background="#f59e0b";bar.style.width=score+"%";alert.className="mt-3 p-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-700";alert.innerText="⚠️ সাবধান - আগে বিকাশে ডেলিভারি চার্জ নিয়ে তারপর পাঠান।"}
+ else{box.className="text-center px-3 py-2 rounded-xl font-black bg-red-100 text-red-700";bar.style.background="#ef4444";bar.style.width=score+"%";alert.className="mt-3 p-2 rounded-xl text-xs font-bold bg-red-100 text-red-700";alert.innerText="🚨 DANGER! এই কাস্টমার "+canc+" বার পার্সেল নেয় নাই। Advance ছাড়া পাঠাবেন না!"}
+ document.getElementById('orderList').innerHTML=c.orders.map(o=>`<div class="flex justify-between bg-slate-50 p-2 rounded-lg"><div><b>${o.item}</b><br><span class="text-slate-500">${o.date} • ${o.shop}</span></div><span class="${o.status=='received'?'text-emerald-600':'text-red-600'} font-bold">${o.status=='received'?'✅ রিসিভ':'❌ নেয় নাই'}</span></div>`).join('');
+ document.getElementById('chatList').innerHTML=c.chats.map(ch=>`<div class="${ch.me?'bg-slate-900 text-white ml-8':'bg-slate-100 mr-8'} p-2 rounded-xl"><b class="text-[10px] opacity-70">${ch.shop}</b><br>${ch.msg}<br><span class="text-[10px] opacity-60">${ch.time}</span></div>`).join('');
 }
-};
-let gameState = 'MENU';
-let matchTime = 0;
-let score = { home: 0, away: 0 };
-let lastScorer = '';
-let jumbotronText = 'WELCOME TO MLK STADIUM';
-let netShake = { left: 0, right: 0 };
-let camera = { x: PITCH.width / 2, y: PITCH.height / 2, zoom: 0.72 };
-const ball = {
-x: PITCH.width / 2, y: PITCH.height / 2,
-vx: 0, vy: 0, z: 0, vz: 0,
-radius: 9, owner: null, lastTouchTeam: 'home',
-reset() {
-this.x = PITCH.width / 2; this.y = PITCH.height / 2;
-this.vx = 0; this.vy = 0; this.z = 0; this.vz = 0;
-this.owner = null;
+function addReport(){
+ let type=document.getElementById('reportType').value, note=document.getElementById('reportNote').value;
+ if(!currentNum) return alert("আগে নাম্বার চেক করুন");
+ let c=DB[currentNum]; if(!c){c={name:"নতুন কাস্টমার",area:"অজানা",orders:[],chats:[]};DB[currentNum]=c}
+ c.orders.push({date:new Date().toLocaleDateString('bn-BD'),item:note||"নতুন অর্ডার",status:type=='received'?'received':'cancelled',shop:"আপনার শপ"});
+ if(note) c.chats.push({shop:"আপনার শপ",msg:note,time:"এখন",me:false});
+ save(); searchCustomer(); alert("রিপোর্ট জমা হয়েছে! ✅ এখন সবাই এই নাম্বার চেক করলে দেখতে পারবে।");
 }
-};
-let players = [];
-let activePlayer = null;
-let referees = [];
-let crowdDots = [];
-const input = { dx: 0, dy: 0, sprint: false };
-function initStadium() {
-crowdDots = [];
-const colors = ['#ff5252', '#ffeb3b', '#40c4ff', '#69f0ae', '#ffffff', '#e040fb'];
-for (let i = 0; i < 600; i++) {
-let side = Math.floor(Math.random() * 4);
-let cx, cy;
-if (side === 0) { cx = Math.random() * (PITCH.width + 400) - 200; cy = -60 - Math.random() * 150; }
-else if (side === 1) { cx = Math.random() * (PITCH.width + 400) - 200; cy = PITCH.height + 60 + Math.random() * 150; }
-else if (side === 2) { cx = -60 - Math.random() * 150; cy = Math.random() * PITCH.height; }
-else { cx = PITCH.width + 60 + Math.random() * 150; cy = Math.random() * PITCH.height; }
-crowdDots.push({ x: cx, y: cy, color: colors[Math.floor(Math.random() * colors.length)], offset: Math.random() * 10 });
-}
-}
-const FORMATIONS = {
-'4-3-3': [
-[0.03, 0.50],
-[0.16, 0.15], [0.15, 0.38], [0.15, 0.62], [0.16, 0.85],
-[0.32, 0.25], [0.30, 0.50], [0.32, 0.75],
-[0.45, 0.20], [0.47, 0.50], [0.45, 0.80]
-],
-'4-4-2': [
-[0.03, 0.50],
-[0.16, 0.15], [0.15, 0.38], [0.15, 0.62], [0.16, 0.85],
-[0.32, 0.15], [0.31, 0.38], [0.31, 0.62], [0.32, 0.85],
-[0.46, 0.35], [0.46, 0.65]
-]
-};
-function createTeams() {
-players = [];
-const homeCode = document.getElementById('home-team').value;
-const awayCode = document.getElementById('away-team').value;
-const form = document.getElementById('formation-select').value;
-const coords = FORMATIONS[form];
-document.getElementById('home-badge').innerText = homeCode;
-document.getElementById('home-badge').style.background = TEAMS[homeCode].color;
-document.getElementById('home-badge').style.color = homeCode === 'GER' ? '#000' : '#fff';
-document.getElementById('away-badge').innerText = awayCode;
-document.getElementById('away-badge').style.background = TEAMS[awayCode].color;
-document.getElementById('away-badge').style.color = (awayCode === 'BRA' || awayCode === 'GER') ? '#000' : '#fff';
-coords.forEach((pos, idx) => {
-players.push({
-id: 'H' + idx, team: 'home', number: idx + 1, name: TEAMS[homeCode].names[idx],
-isGK: idx === 0, color: TEAMS[homeCode].color, stripe: TEAMS[homeCode].stripe,
-homeX: pos[0] * PITCH.width, homeY: pos[1] * PITCH.height,
-x: pos[0] * PITCH.width, y: pos[1] * PITCH.height,
-vx: 0, vy: 0, dir: 0, animFrame: 0, diveTimer: 0, cooldown: 0
-});
-});
-coords.forEach((pos, idx) => {
-players.push({
-id: 'A' + idx, team: 'away', number: idx + 1, name: TEAMS[awayCode].names[idx],
-isGK: idx === 0, color: TEAMS[awayCode].color, stripe: TEAMS[awayCode].stripe,
-homeX: (1 - pos[0]) * PITCH.width, homeY: (1 - pos[1]) * PITCH.height,
-x: (1 - pos[0]) * PITCH.width, y: (1 - pos[1]) * PITCH.height,
-vx: 0, vy: 0, dir: Math.PI, animFrame: 0, diveTimer: 0, cooldown: 0
-});
-});
-activePlayer = players[9];
-referees = [
-{ role: 'MAIN', x: PITCH.width / 2, y: PITCH.height / 2 - 120, flag: false },
-{ role: 'LINE1', x: PITCH.width * 0.25, y: -15, flag: false },
-{ role: 'LINE2', x: PITCH.width * 0.75, y: PITCH.height + 15, flag: false }
-];
-}
-function resetPositions(kickoffTeam) {
-ball.reset();
-players.forEach(p => {
-p.x = p.homeX; p.y = p.homeY; p.vx = 0; p.vy = 0; p.diveTimer = 0;
-});
-const striker = players.find(p => p.team === kickoffTeam && p.number === 10);
-if (striker) {
-striker.x = PITCH.width / 2; striker.y = PITCH.height / 2;
-ball.owner = striker;
-if (kickoffTeam === 'home') activePlayer = striker;
-}
-}
-function startMatch() {
-AudioSys.init();
-initStadium();
-createTeams();
-resetPositions('home');
-score = { home: 0, away: 0 };
-matchTime = 0;
-updateScoreUI();
-document.getElementById('start-menu').classList.add('hidden');
-document.getElementById('hud').classList.remove('hidden');
-gameState = 'PLAYING';
-AudioSys.whistle();
-AudioSys.speak('Kick off! Welcome to MLK Football.', 'খেলা শুরু হলো! এম এল কে ফুটবলে স্বাগতম।');
-}
-function togglePause() {
-if (gameState === 'PLAYING') {
-gameState = 'PAUSED';
-document.getElementById('pause-menu').classList.remove('hidden');
-} else if (gameState === 'PAUSED') {
-gameState = 'PLAYING';
-document.getElementById('pause-menu').classList.add('hidden');
-}
-}
-function showBanner(text, duration = 2000) {
-const b = document.getElementById('event-banner');
-b.innerText = text;
-jumbotronText = text;
-b.classList.remove('hidden');
-setTimeout(() => b.classList.add('hidden'), duration);
-}
-function updateScoreUI() {
-document.getElementById('score-text').innerText = ${score.home} - ${score.away};
-}
-function executeAction(type) {
-if (gameState !== 'PLAYING') return;
-if (type === 'SWITCH') {
-if (ball.owner && ball.owner.team === 'home') {
-input.sprint = true;
-setTimeout(() => input.sprint = false, 800);
-return;
-}
-let nearest = null, minDist = Infinity;
-players.forEach(p => {
-if (p.team === 'home' && !p.isGK) {
-let d = Math.hypot(p.x - ball.x, p.y - ball.y);
-if (d < minDist) { minDist = d; nearest = p; }
-}
-});
-if (nearest) activePlayer = nearest;
-return;
-}
-if (ball.owner !== activePlayer) return;
-const p = activePlayer;
-let targetAngle = p.dir;
-if (type === 'SHOOT') {
-const goalX = PITCH.width;
-const goalY = PITCH.height / 2 + (Math.random() * 140 - 70);
-targetAngle = Math.atan2(goalY - p.y, goalX - p.x);
-kickBall(p, targetAngle, 16, 4);
-AudioSys.speak(${p.name} shoots!, ${p.name} শট নিয়েছেন!);
-} else if (type === 'PASS' || type === 'THROUGH') {
-let bestMate = null, bestScore = -Infinity;
-players.forEach(mate => {
-if (mate.team === 'home' && mate !== p) {
-let dx = mate.x - p.x, dy = mate.y - p.y;
-let dist = Math.hypot(dx, dy);
-if (dist > 50 && dist < 800) {
-let angleDiff = Math.abs(Math.atan2(dy, dx) - p.dir);
-if (angleDiff > Math.PI) angleDiff = 2 * Math.PI - angleDiff;
-let sc = (Math.PI - angleDiff) * 200 - dist * 0.3;
-if (sc > bestScore) { bestScore = sc; bestMate = mate; }
-}
-}
-});
-if (bestMate) {
-let leadX = type === 'THROUGH' ? bestMate.x + 110 : bestMate.x;
-targetAngle = Math.atan2(bestMate.y - p.y, leadX - p.x);
-if (type === 'THROUGH') activePlayer = bestMate;
-}
-kickBall(p, targetAngle, type === 'THROUGH' ? 13 : 11, 1);
-}
-}
-function kickBall(player, angle, speed, loft) {
-ball.owner = null;
-ball.lastTouchTeam = player.team;
-player.cooldown = 20;
-ball.vx = Math.cos(angle) * speed;
-ball.vy = Math.sin(angle) * speed;
-ball.vz = loft;
-AudioSys.kick();
-}
-const joyZone = document.getElementById('joystick-zone');
-const joyKnob = document.getElementById('joystick-knob');
-let joyActive = false;
-joyZone.addEventListener('touchstart', e => { e.preventDefault(); joyActive = true; handleJoy(e.touches[0]); });
-joyZone.addEventListener('touchmove', e => { e.preventDefault(); if (joyActive) handleJoy(e.touches[0]); });
-joyZone.addEventListener('touchend', () => {
-joyActive = false; input.dx = 0; input.dy = 0;
-joyKnob.style.transform = translate(0px, 0px);
-});
-function handleJoy(touch) {
-const rect = joyZone.getBoundingClientRect();
-const centerX = rect.left + rect.width / 2;
-const centerY = rect.top + rect.height / 2;
-let dx = touch.clientX - centerX;
-let dy = touch.clientY - centerY;
-const maxR = 40;
-const dist = Math.hypot(dx, dy);
-if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-joyKnob.style.transform = translate(${dx}px, ${dy}px);
-input.dx = dx / maxR;
-input.dy = dy / maxR;
-}
-['pass', 'through', 'shoot', 'switch'].forEach(act => {
-const btn = document.getElementById('btn-' + act);
-btn.addEventListener('touchstart', e => { e.preventDefault(); executeAction(act.toUpperCase()); });
-btn.addEventListener('mousedown', e => { e.preventDefault(); executeAction(act.toUpperCase()); });
-});
-const keys = {};
-window.addEventListener('keydown', e => {
-keys[e.code] = true;
-if (e.code === 'KeyS') executeAction('PASS');
-if (e.code === 'KeyW') executeAction('THROUGH');
-if (e.code === 'KeyD' || e.code === 'Space') executeAction('SHOOT');
-if (e.code === 'KeyQ') executeAction('SWITCH');
-});
-window.addEventListener('keyup', e => keys[e.code] = false);
-function update(dt) {
-if (gameState !== 'PLAYING' && gameState !== 'CELEBRATION') return;
+function addNewCustomer(){let n=document.getElementById('numInput').value;DB[n]={name:"নতুন কাস্টমার",area:"অজানা",orders:[],chats:[]};save();searchCustomer();}
+</script>
+</body></html>
