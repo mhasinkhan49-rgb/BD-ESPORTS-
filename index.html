@@ -1,125 +1,493 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VerifyCustomer BD - কাস্টমার যাচাই</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>body{font-family:Arial;background:#f1f5f9}.chat{max-height:220px;overflow-y:auto}</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>M4 Turbo Drift</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070b14;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #fff;
+    }
+    #game {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .panel {
+      background: rgba(10, 16, 30, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .badge {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 1px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00a2ff, #6c2bd9, #ff2a55);
+      margin-bottom: 6px;
+    }
+    .stat {
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .stat span {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 8, 16, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 20;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(16,25,46,0.96), rgba(9,13,26,0.98));
+      border: 1px solid rgba(56,189,248,0.45);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+    }
+    .logo {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #38bdf8, #ffffff, #ff2a55);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0 0 6px;
+    }
+    .sub {
+      color: #94a3b8;
+      font-size: 14px;
+      margin: 0 0 18px;
+    }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(90deg, #0284c7, #2563eb, #e11d48);
+      cursor: pointer;
+    }
+    .controls {
+      position: fixed;
+      bottom: 16px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .touch-group {
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .tbtn {
+      width: 66px;
+      height: 66px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+    .tbtn.active, .tbtn:active {
+      background: rgba(56, 189, 248, 0.35);
+      border-color: #38bdf8;
+    }
+    .tbtn.nitro {
+      width: 82px;
+      background: rgba(225, 29, 72, 0.32);
+      border-color: #fb7185;
+      font-size: 14px;
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="p-3 max-w-md mx-auto">
-<div class="bg-slate-900 text-white p-4 rounded-2xl text-center">
-<h1 class="text-2xl font-black">🛡️ VERIFY <span class="text-amber-400">CUSTOMER</span> BD</h1>
-<p class="text-xs text-slate-300">নাম্বার দিলেই কাস্টমারের আসল ইতিহাস দেখুন</p>
-<div class="flex gap-2 mt-3">
-<input id="numInput" placeholder="01XXXXXXXXX" class="flex-1 px-3 py-3 rounded-xl text-black font-bold text-lg" maxlength="11" inputmode="numeric">
-<button onclick="searchCustomer()" class="bg-amber-400 text-black px-4 rounded-xl font-black">CHECK 🔍</button>
-</div>
-<p class="text-[10px] mt-2 text-slate-400">টেস্ট: 01712345678 | 01887654321 | 01911223344</p>
-</div>
+<body>
+  <canvas id="game"></canvas>
 
-<div id="result" class="hidden mt-3">
- <!-- PROFILE -->
- <div class="bg-white p-4 rounded-2xl shadow">
-  <div class="flex justify-between items-start">
-   <div><h2 id="cName" class="font-black text-lg">রহিম উদ্দিন</h2><p id="cPhone" class="text-sm text-slate-500">01712345678</p><p id="cArea" class="text-xs">📍 ঢাকা, মিরপুর</p></div>
-   <div id="cScoreBox" class="text-center px-3 py-2 rounded-xl font-black"></div>
+  <div class="hud">
+    <div class="panel">
+      <div class="badge">M4 TURBO</div>
+      <div class="stat">স্কোর: <span id="score">0</span></div>
+      <div class="stat">বেস্ট: <span id="best">0</span></div>
+      <div class="stat">স্পিড: <span id="speed">0</span> km/h</div>
+    </div>
+    <div class="panel" style="min-width:120px; text-align:right;">
+      <div class="stat">ড্রিফট: <span id="drift">0</span></div>
+      <div class="stat">নাইট্রো: <span id="nitroVal">100%</span></div>
+    </div>
   </div>
-  <div class="grid grid-cols-3 gap-2 mt-3 text-center text-xs">
-   <div class="bg-slate-100 p-2 rounded-xl"><b id="totalOrder" class="text-base block">0</b>মোট অর্ডার</div>
-   <div class="bg-emerald-100 p-2 rounded-xl"><b id="recvOrder" class="text-base block text-emerald-700">0</b>রিসিভ ✅</div>
-   <div class="bg-red-100 p-2 rounded-xl"><b id="cancelOrder" class="text-base block text-red-600">0</b>রিসিভ করেনি ❌</div>
+
+  <div class="controls">
+    <div class="touch-group">
+      <button class="tbtn" id="btnLeft">◀</button>
+      <button class="tbtn" id="btnRight">▶</button>
+    </div>
+    <div class="touch-group">
+      <button class="tbtn nitro" id="btnNitro">NITRO</button>
+    </div>
   </div>
-  <div class="mt-3"><div class="flex justify-between text-xs"><span>Trust Score</span><span id="scoreTxt">0%</span></div><div class="h-3 bg-slate-200 rounded-full mt-1"><div id="scoreBar" class="h-3 rounded-full" style="width:0%"></div></div></div>
-  <div id="alertBox" class="mt-3 p-2 rounded-xl text-xs font-bold"></div>
- </div>
 
- <!-- ORDER HISTORY -->
- <div class="bg-white p-4 rounded-2xl shadow mt-3">
-  <h3 class="font-black">📦 অর্ডার হিস্ট্রি</h3>
-  <div id="orderList" class="mt-2 space-y-2 text-xs"></div>
- </div>
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <div class="logo">M4 DRIFT</div>
+      <p class="sub" id="overlaySub">ট্রাফিক এড়িয়ে ড্রিফট করুন ও নাইট্রো দিয়ে হাই-স্কোর গড়ুন।<br>কিবোর্ড: A/D বা ←/→, Space = Nitro</p>
+      <button class="btn" id="startBtn">গেম শুরু করুন</button>
+    </div>
+  </div>
 
- <!-- CHAT HISTORY -->
- <div class="bg-white p-4 rounded-2xl shadow mt-3">
-  <h3 class="font-black">💬 চ্যাট হিস্ট্রি - দোকানদারের সাথে</h3>
-  <div id="chatList" class="chat mt-2 space-y-2 text-xs"></div>
- </div>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
 
- <!-- REPORT -->
- <div class="bg-white p-4 rounded-2xl shadow mt-3">
-  <h3 class="font-black">📝 নতুন রিপোর্ট যোগ করুন</h3>
-  <select id="reportType" class="w-full border p-2 rounded-lg mt-2 text-sm">
-   <option value="received">✅ পার্সেল রিসিভ করছে</option>
-   <option value="cancelled">❌ পার্সেল রিসিভ করে নাই</option>
-   <option value="fake">🚨 ফেক অর্ডার / ফোন ধরে না</option>
-  </select>
-  <input id="reportNote" placeholder="যেমন: ডেলিভারি ম্যানকে বলছে পার্সেল আমার না" class="w-full border p-2 rounded-lg mt-2 text-sm">
-  <button onclick="addReport()" class="w-full bg-slate-900 text-white py-2.5 rounded-xl font-bold mt-2">রিপোর্ট জমা দিন</button>
- </div>
-</div>
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const speedEl = document.getElementById('speed');
+    const driftEl = document.getElementById('drift');
+    const nitroValEl = document.getElementById('nitroVal');
+    const overlay = document.getElementById('overlay');
+    const overlaySub = document.getElementById('overlaySub');
+    const startBtn = document.getElementById('startBtn');
 
-<div id="notFound" class="hidden mt-3 bg-amber-100 p-4 rounded-2xl text-center text-sm font-bold">⚠️ এই নাম্বারে কোনো রেকর্ড পাওয়া যায়নি।<br><span class="font-normal text-xs">প্রথম অর্ডার হলে সাবধানে Advance নিয়ে পাঠান।</span>
- <button onclick="addNewCustomer()" class="w-full bg-amber-400 py-2 rounded-xl mt-2 font-black">+ এই কাস্টমারকে প্রথম রিপোর্ট করুন</button></div>
+    let bestScore = Number(localStorage.getItem('m4_best_score') || 0);
+    bestEl.textContent = bestScore;
 
-<script>
-let DB = JSON.parse(localStorage.getItem('vcdb')||'null') || {
- "01712345678":{name:"রহিম উদ্দিন",area:"ঢাকা, মিরপুর",orders:[
-  {date:"12 Dec 2026",item:"পাঞ্জাবি - ১টি - ১২০০৳",status:"received",shop:"StyleHouse BD"},
-  {date:"05 Dec 2026",item:"টি-শার্ট - ২টি - ৯০০৳",status:"received",shop:"Fashion Point"},
-  {date:"28 Nov 2026",item:"জিন্স প্যান্ট - ১টি",status:"received",shop:"StyleHouse BD"},
- ],chats:[
-  {shop:"StyleHouse BD",msg:"ভাই পার্সেলটা পাইছি, খুব সুন্দর হইছে ❤️",time:"12 Dec, 4:20 PM",me:false},
-  {shop:"StyleHouse BD",msg:"আপনাকে ধন্যবাদ ভাই, আবার অর্ডার করবেন",time:"12 Dec, 4:25 PM",me:true},
-  {shop:"Fashion Point",msg:"ভাইয়া কালকে ডেলিভারি দিয়েন, বাসায় থাকবো",time:"05 Dec, 10 AM",me:false},
- ]},
- "01887654321":{name:"অজানা / ফেক নাম",area:"চট্টগ্রাম",orders:[
-  {date:"15 Dec 2026",item:"শাড়ি - ৩টি - ৩৫০০৳",status:"cancelled",shop:"Sari Ghor"},
-  {date:"10 Dec 2026",item:"কুর্তি - ৫টি - ৪০০০৳",status:"cancelled",shop:"Trendy Mart"},
-  {date:"02 Dec 2026",item:"জুতা - ২ জোড়া",status:"cancelled",shop:"Shoe Zone"},
-  {date:"25 Nov 2026",item:"বোরকা - ১টি",status:"received",shop:"Hijab House"},
- ],chats:[
-  {shop:"Sari Ghor",msg:"আপু পার্সেলটা আসছে, রিসিভ করেন",time:"15 Dec, 2 PM",me:true},
-  {shop:"Sari Ghor",msg:"পার্সেল তো আমার না ভাই, অন্যজনের",time:"15 Dec, 2:10 PM",me:false},
-  {shop:"Trendy Mart",msg:"ফোন ধরেন না কেন? ৩ দিন ধরে কল দিচ্ছি",time:"10 Dec, 5 PM",me:true},
-  {shop:"Trendy Mart",msg:"Seen",time:"10 Dec, 5:05 PM",me:false},
- ]},
- "01911223344":{name:"সুমাইয়া আক্তার",area:"সিলেট",orders:[
-  {date:"14 Dec 2026",item:"কসমেটিক্স সেট - ১৫০০৳",status:"received",shop:"Beauty Box"},
-  {date:"01 Dec 2026",item:"থ্রি-পিস - ১টি",status:"cancelled",shop:"Dress Corner"},
- ],chats:[
-  {shop:"Beauty Box",msg:"আপু প্রোডাক্ট পাইছি, অনেক ভালো",time:"14 Dec, 6 PM",me:false},
- ]}
-};
-function save(){localStorage.setItem('vcdb',JSON.stringify(DB))}
-let currentNum="";
-function searchCustomer(){
- let n=document.getElementById('numInput').value.trim();
- if(n.length<11){alert("সঠিক ১১ ডিজিটের নাম্বার দিন");return}
- currentNum=n;
- let c=DB[n];
- if(!c){document.getElementById('result').classList.add('hidden');document.getElementById('notFound').classList.remove('hidden');return}
- document.getElementById('notFound').classList.add('hidden');document.getElementById('result').classList.remove('hidden');
- document.getElementById('cName').innerText=c.name;document.getElementById('cPhone').innerText=n;document.getElementById('cArea').innerText="📍 "+c.area;
- let total=c.orders.length, recv=c.orders.filter(o=>o.status=='received').length, canc=total-recv;
- let score= total? Math.round(recv/total*100):0;
- document.getElementById('totalOrder').innerText=total;document.getElementById('recvOrder').innerText=recv;document.getElementById('cancelOrder').innerText=canc;
- document.getElementById('scoreTxt').innerText=score+"%";
- let box=document.getElementById('cScoreBox'), bar=document.getElementById('scoreBar'), alert=document.getElementById('alertBox');
- box.innerText=score+"%\n"+(score>=80?"ভালো ✅":score>=50?"মাঝামাঝি ⚠️":"বাটপার 🚨");
- if(score>=80){box.className="text-center px-3 py-2 rounded-xl font-black bg-emerald-100 text-emerald-700";bar.style.background="#10b981";bar.style.width=score+"%";alert.className="mt-3 p-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700";alert.innerText="✅ নিরাপদ কাস্টমার - নিশ্চিন্তে পার্সেল পাঠাতে পারেন।"}
- else if(score>=50){box.className="text-center px-3 py-2 rounded-xl font-black bg-amber-100 text-amber-700";bar.style.background="#f59e0b";bar.style.width=score+"%";alert.className="mt-3 p-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-700";alert.innerText="⚠️ সাবধান - আগে বিকাশে ডেলিভারি চার্জ নিয়ে তারপর পাঠান।"}
- else{box.className="text-center px-3 py-2 rounded-xl font-black bg-red-100 text-red-700";bar.style.background="#ef4444";bar.style.width=score+"%";alert.className="mt-3 p-2 rounded-xl text-xs font-bold bg-red-100 text-red-700";alert.innerText="🚨 DANGER! এই কাস্টমার "+canc+" বার পার্সেল নেয় নাই। Advance ছাড়া পাঠাবেন না!"}
- document.getElementById('orderList').innerHTML=c.orders.map(o=>`<div class="flex justify-between bg-slate-50 p-2 rounded-lg"><div><b>${o.item}</b><br><span class="text-slate-500">${o.date} • ${o.shop}</span></div><span class="${o.status=='received'?'text-emerald-600':'text-red-600'} font-bold">${o.status=='received'?'✅ রিসিভ':'❌ নেয় নাই'}</span></div>`).join('');
- document.getElementById('chatList').innerHTML=c.chats.map(ch=>`<div class="${ch.me?'bg-slate-900 text-white ml-8':'bg-slate-100 mr-8'} p-2 rounded-xl"><b class="text-[10px] opacity-70">${ch.shop}</b><br>${ch.msg}<br><span class="text-[10px] opacity-60">${ch.time}</span></div>`).join('');
-}
-function addReport(){
- let type=document.getElementById('reportType').value, note=document.getElementById('reportNote').value;
- if(!currentNum) return alert("আগে নাম্বার চেক করুন");
- let c=DB[currentNum]; if(!c){c={name:"নতুন কাস্টমার",area:"অজানা",orders:[],chats:[]};DB[currentNum]=c}
- c.orders.push({date:new Date().toLocaleDateString('bn-BD'),item:note||"নতুন অর্ডার",status:type=='received'?'received':'cancelled',shop:"আপনার শপ"});
- if(note) c.chats.push({shop:"আপনার শপ",msg:note,time:"এখন",me:false});
- save(); searchCustomer(); alert("রিপোর্ট জমা হয়েছে! ✅ এখন সবাই এই নাম্বার চেক করলে দেখতে পারবে।");
-}
-function addNewCustomer(){let n=document.getElementById('numInput').value;DB[n]={name:"নতুন কাস্টমার",area:"অজানা",orders:[],chats:[]};save();searchCustomer();}
-</script>
-</body></html>
+    let W = 0, H = 0, roadX = 0, roadW = 0;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      roadW = Math.min(W * 0.86, 420);
+      roadX = (W - roadW) / 2;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const input = { left: false, right: false, nitro: false };
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = true;
+      if (e.code === 'Space' || e.key === 'Shift') input.nitro = true;
+    });
+    window.addEventListener('keyup', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = false;
+      if (e.code === 'Space' || e.key === 'Shift') input.nitro = false;
+    });
+
+    function bindTouch(id, key) {
+      const el = document.getElementById(id);
+      const on = e => { e.preventDefault(); input[key] = true; el.classList.add('active'); };
+      const off = e => { e.preventDefault(); input[key] = false; el.classList.remove('active'); };
+      el.addEventListener('touchstart', on, { passive: false });
+      el.addEventListener('touchend', off, { passive: false });
+      el.addEventListener('touchcancel', off, { passive: false });
+      el.addEventListener('mousedown', on);
+      window.addEventListener('mouseup', off);
+    }
+    bindTouch('btnLeft', 'left');
+    bindTouch('btnRight', 'right');
+    bindTouch('btnNitro', 'nitro');
+
+    let state = 'menu';
+    let score = 0, driftPoints = 0, nitro = 100, stripeOffset = 0, spawnTimer = 0;
+    let particles = [], traffic = [];
+
+    const player = {
+      x: 0,
+      y: 0,
+      vx: 0,
+      angle: 0,
+      w: 52,
+      h: 98,
+      speed: 7
+    };
+
+    function resetGame() {
+      score = 0;
+      driftPoints = 0;
+      nitro = 100;
+      traffic = [];
+      particles = [];
+      spawnTimer = 0;
+      player.x = W / 2;
+      player.y = H - 150;
+      player.vx = 0;
+      player.angle = 0;
+      player.speed = 7.5;
+      state = 'playing';
+      overlay.classList.add('hidden');
+    }
+
+    startBtn.addEventListener('click', resetGame);
+
+    function spawnTraffic() {
+      const lanes = 3;
+      const laneW = roadW / lanes;
+      const lane = Math.floor(Math.random() * lanes);
+      const colors = ['#ef4444', '#f59e0b', '#10b981', '#a855f7', '#e2e8f0'];
+      traffic.push({
+        x: roadX + lane * laneW + laneW / 2,
+        y: -120,
+        w: 48,
+        h: 92,
+        speed: 3.5 + Math.random() * 2.5 + Math.min(score / 1800, 3.5),
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+
+    function drawCar(x, y, w, h, angle, isPlayer, color = '#ef4444') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.roundRect(-w/2 + 4, -h/2 + 6, w, h, 12);
+      ctx.fill();
+
+      // Body
+      ctx.fillStyle = isPlayer ? '#f8fafc' : color;
+      ctx.beginPath();
+      ctx.roundRect(-w/2, -h/2, w, h, 12);
+      ctx.fill();
+
+      // M-stripes for M4
+      if (isPlayer) {
+        const stripeW = 5;
+        ctx.fillStyle = '#00a2ff';
+        ctx.fillRect(-9, -h/2 + 2, stripeW, h - 4);
+        ctx.fillStyle = '#6c2bd9';
+        ctx.fillRect(-3, -h/2 + 2, stripeW, h - 4);
+        ctx.fillStyle = '#ff2a55';
+        ctx.fillRect(3, -h/2 + 2, stripeW, h - 4);
+      }
+
+      // Windshield & cabin
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(-w/2 + 7, -h/2 + 20, w - 14, h - 44, 7);
+      ctx.fill();
+
+      // Headlights
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(-w/2 + 6, -h/2 + 2, 10, 5);
+      ctx.fillRect(w/2 - 16, -h/2 + 2, 10, 5);
+
+      // Taillights
+      ctx.fillStyle = '#ff2a55';
+      ctx.fillRect(-w/2 + 6, h/2 - 7, 11, 5);
+      ctx.fillRect(w/2 - 17, h/2 - 7, 11, 5);
+
+      ctx.restore();
+    }
+
+    function update() {
+      const usingNitro = input.nitro && nitro > 1;
+      const targetSpeed = state === 'playing'
+        ? (usingNitro ? 15.5 : 8.2 + Math.min(score / 2200, 5))
+        : 4.5;
+
+      player.speed += (targetSpeed - player.speed) * 0.08;
+      stripeOffset = (stripeOffset + player.speed * 1.6) % 70;
+
+      if (state === 'playing') {
+        const steerForce = usingNitro ? 0.95 : 0.78;
+        if (input.left) player.vx -= steerForce;
+        if (input.right) player.vx += steerForce;
+        player.vx *= 0.88;
+        player.x += player.vx;
+
+        const minX = roadX + player.w / 2 + 6;
+        const maxX = roadX + roadW - player.w / 2 - 6;
+        if (player.x < minX) { player.x = minX; player.vx = 0; }
+        if (player.x > maxX) { player.x = maxX; player.vx = 0; }
+
+        const targetAngle = (player.vx / 10) * 0.24;
+        player.angle += (targetAngle - player.angle) * 0.22;
+
+        if (usingNitro) {
+          nitro = Math.max(0, nitro - 0.95);
+          particles.push({
+            x: player.x + (Math.random() - 0.5) * 20,
+            y: player.y + player.h / 2 + 4,
+            r: 4 + Math.random() * 5,
+            life: 1,
+            color: Math.random() > 0.4 ? '#38bdf8' : '#ff2a55'
+          });
+        } else {
+          nitro = Math.min(100, nitro + 0.22);
+        }
+
+        if (Math.abs(player.vx) > 2.4) {
+          driftPoints += Math.abs(player.vx) * 0.4;
+          particles.push({
+            x: player.x - Math.sign(player.vx) * 18,
+            y: player.y + player.h / 2 - 8,
+            r: 3 + Math.random() * 3,
+            life: 0.75,
+            color: 'rgba(148,163,184,0.45)'
+          });
+        }
+
+        score += player.speed * 0.22 + (usingNitro ? 0.5 : 0);
+
+        spawnTimer -= player.speed * 0.16;
+        if (spawnTimer <= 0) {
+          spawnTraffic();
+          spawnTimer = Math.max(9.5, 19 - score / 450);
+        }
+
+        for (let i = traffic.length - 1; i >= 0; i--) {
+          const c = traffic[i];
+          c.y += player.speed - c.speed * 0.45;
+          if (c.y > H + 150) {
+            traffic.splice(i, 1);
+            score += 25;
+            continue;
+          }
+          const dx = Math.abs(c.x - player.x);
+          const dy = Math.abs(c.y - player.y);
+          if (dx < (c.w + player.w) * 0.42 && dy < (c.h + player.h) * 0.42) {
+            state = 'gameover';
+            const finalScore = Math.floor(score + driftPoints);
+            if (finalScore > bestScore) {
+              bestScore = finalScore;
+              localStorage.setItem('m4_best_score', String(bestScore));
+            }
+            bestEl.textContent = bestScore;
+            overlaySub.innerHTML = `ক্র্যাশ! আপনার স্কোর: <b>${finalScore}</b><br>বেস্ট স্কোর: <b>${bestScore}</b>`;
+            startBtn.textContent = 'আবার খেলুন';
+            overlay.classList.remove('hidden');
+          }
+        }
+      } else {
+        player.x = W / 2;
+        player.y = H - 150;
+        player.angle = 0;
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.y += player.speed * 0.65;
+        p.life -= 0.045;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      const totalScore = Math.floor(score + driftPoints);
+      scoreEl.textContent = totalScore;
+      driftEl.textContent = Math.floor(driftPoints);
+      speedEl.textContent = Math.floor(player.speed * 22);
+      nitroValEl.textContent = `${Math.floor(nitro)}%`;
+    }
+
+    function draw() {
+      // Night background
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, W, H);
+
+      // Road
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(roadX, 0, roadW, H);
+
+      // Side borders
+      ctx.fillStyle = '#00a2ff';
+      ctx.fillRect(roadX - 6, 0, 6, H);
+      ctx.fillRect(roadX + roadW, 0, 6, H);
+
+      // Lane lines
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([34, 36]);
+      ctx.lineDashOffset = -stripeOffset;
+      for (let l = 1; l < 3; l++) {
+        const lx = roadX + (roadW / 3) * l;
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, H);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Particles
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Traffic
+      for (const c of traffic) {
+        drawCar(c.x, c.y, c.w, c.h, 0, false, c.color);
+      }
+
+      // Player M4
+      drawCar(player.x, player.y, player.w, player.h, player.angle, true);
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
